@@ -25,6 +25,7 @@ import {
 } from '../../features/messages/messageInboxClient';
 import { useMessageInbox } from '../../features/messages/useMessageInbox';
 import { WorkspaceBar } from '../../features/session/WorkspaceBar';
+import { useWorkspace } from '../../features/session/useWorkspace';
 import type {
   ConversationSummary,
   PendingScenarioUpdate,
@@ -145,6 +146,8 @@ export default function MessagesTabScreen({
   onNavigateToLead,
 }: MessagesTabScreenProps) {
   const { colors } = useThemeColors();
+  // The switch sits flush under the header, so rounded corners would leave slivers.
+  const hasWorkspaceBar = useWorkspace().assisted.length > 0;
   const [screenState, setScreenState] = useState<ScreenState>({
     screen: 'list',
   });
@@ -645,7 +648,7 @@ export default function MessagesTabScreen({
     >
       <View style={[styles.container, { backgroundColor: colors.background }]}>
         <View
-          style={[styles.header, { backgroundColor: colors.headerBackground }]}
+          style={[styles.header, { backgroundColor: colors.headerBackground }, hasWorkspaceBar && styles.headerAboveBar]}
         >
           <StatusBar style="light" />
           <Text style={styles.headerTitle}>Messages</Text>
@@ -840,6 +843,11 @@ const styles = StyleSheet.create({
     paddingBottom: 24,
     borderBottomLeftRadius: 24,
     borderBottomRightRadius: 24,
+  },
+  headerAboveBar: {
+    paddingBottom: 8,
+    borderBottomLeftRadius: 0,
+    borderBottomRightRadius: 0,
   },
   headerTitle: {
     fontSize: 28,

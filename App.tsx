@@ -55,6 +55,8 @@ import { useSuperAdminMode } from './src/features/session/useSuperAdminMode';
 import { useWorkspace } from './src/features/session/useWorkspace';
 import { isAssisting, pickedLoanOfficerId } from './src/features/session/workspace';
 import { WorkspaceBar } from './src/features/session/WorkspaceBar';
+import { callbacksForWorkspace } from './src/features/session/callbackScope';
+import { useCallbackOwners } from './src/features/session/useCallbackOwners';
 import { TEXT_TEMPLATES, fillTemplate, getTemplateText, getTemplateName, type TemplateVariables } from './src/lib/textTemplates';
 import type { Lead, MetaLead, SelectedLeadRef, LoanOfficer, Realtor, Activity, AttentionBadge } from './src/lib/types/leads';
 import { STATUSES, STATUS_DISPLAY_MAP, STATUS_COLOR_MAP, getLeadAlert, formatStatus, getLeadLastTouchedValue, getTimeAgo, sortLeadsByLastTouchedDesc } from './src/lib/leadsHelpers';
@@ -266,6 +268,11 @@ function LeadsScreen({ onSignOut, session, notificationLead, onNotificationHandl
   const assistedLoId = hasWorkspace ? pickedLoanOfficerId(workspace) : null;
   const effectiveScope: UserCrmLeadScope = hasWorkspace ? (assisting ? 'assistant' : 'loan_officer') : crmLeadScope;
   const [newLeadOwnerId, setNewLeadOwnerId] = useState<string | null>(null);
+  // Your callbacks follow the switch, by whose lead each one is on.
+  const allCallbacks = useMemo(() => [...todayCallbacks, ...callbackHistory], [todayCallbacks, callbackHistory]);
+  const callbackOwners = useCallbackOwners(allCallbacks, hasWorkspace);
+  const shownCallbacks = hasWorkspace ? callbacksForWorkspace(todayCallbacks, callbackOwners, workspace) : todayCallbacks;
+  const shownCallbackHistory = hasWorkspace ? callbacksForWorkspace(callbackHistory, callbackOwners, workspace) : callbackHistory;
 
   const leadListQuery = useMemo<CrmLeadListQuery>(() => {
     return {
@@ -1628,7 +1635,7 @@ function LeadsScreen({ onSignOut, session, notificationLead, onNotificationHandl
     const trackedLeadsCount =
       facets?.tracked
       ?? [...leads, ...metaLeads].filter(l => l.is_tracked).length;
-    const callbacksDueToday = todayCallbacks.length;
+    const callbacksDueToday = shownCallbacks.length;
 
     // Leads that currently have an attention badge (AI-powered with fallback)
     const attentionLeadsCount =
@@ -2121,10 +2128,10 @@ function LeadsScreen({ onSignOut, session, notificationLead, onNotificationHandl
 
           {showCallbackHistory ? (
             <View style={styles.dashList}>
-              {callbackHistory.length === 0 ? (
+              {shownCallbackHistory.length === 0 ? (
                 <Text style={styles.dashboardEmptyText}>No completed callbacks yet.</Text>
               ) : (
-                callbackHistory.map((cb) => {
+                shownCallbackHistory.map((cb) => {
                   const when = cb.scheduled_for ? new Date(cb.scheduled_for) : null;
                   const completed = cb.completed_at ? new Date(cb.completed_at) : null;
                   const timeStr = when
@@ -2214,7 +2221,7 @@ function LeadsScreen({ onSignOut, session, notificationLead, onNotificationHandl
                     </>
                   )}
                 </View>
-              ) : todayCallbacks.length === 0 ? (
+              ) : shownCallbacks.length === 0 ? (
                 <View style={[styles.dashCard, styles.dashEmptyRow]}>
                   <Ionicons name="calendar-outline" size={18} color="#1D4ED8" />
                   <Text style={styles.dashEmptyText}>No callbacks scheduled today</Text>
@@ -2222,10 +2229,10 @@ function LeadsScreen({ onSignOut, session, notificationLead, onNotificationHandl
               ) : null}
 
               {/* Your own callbacks keep their swipe actions: Done and Delete. */}
-              {todayCallbacks.length > 0 ? (
+              {shownCallbacks.length > 0 ? (
                 <View style={styles.dashList}>
                   {usesCallQueue ? <Text style={styles.dashSubheading}>Your callbacks today · swipe to finish</Text> : null}
-              {todayCallbacks.length > 0 && todayCallbacks.map((cb) => {
+              {shownCallbacks.map((cb) => {
                 const when = cb.scheduled_for ? new Date(cb.scheduled_for) : null;
                 const timeStr = when
                   ? when.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
@@ -2572,7 +2579,8 @@ function LeadsScreen({ onSignOut, session, notificationLead, onNotificationHandl
           <View style={styles.leadsTabs}>
             {[
               { key: 'all' as const, label: 'All' },
-              { key: 'leads' as const, label: 'My leads' },
+              // While assisting, these are the loan officer's leads, not yours.
+              { key: 'leads' as const, label: assisting ? 'Leads' : 'My leads' },
               { key: 'meta' as const, label: 'Meta' },
             ].map((tab) => {
               const isActive = activeTab === tab.key;
