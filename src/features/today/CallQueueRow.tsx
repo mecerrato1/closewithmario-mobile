@@ -2,7 +2,7 @@ import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
-import { callbackWhen, callReason, type CallQueueItem } from './callQueue';
+import { callbackWhen, callReason, ownerLabel, type CallQueueItem } from './callQueue';
 
 type Props = {
   item: CallQueueItem;
@@ -15,10 +15,12 @@ type Props = {
 export function CallQueueRow({ item, first, onOpen, onCall, onText }: Props) {
   const late = item.bucket === 'overdue';
   const callback = callbackWhen(item);
+  const owner = ownerLabel(item);
   return (
     <View style={[styles.row, !first && styles.divider]}>
       <TouchableOpacity accessibilityRole="button" style={styles.body} onPress={onOpen}>
         <Text style={styles.name} numberOfLines={1}>{item.name}</Text>
+        {owner ? <Text style={styles.owner} numberOfLines={1}>{owner}</Text> : null}
         <Text style={[styles.reason, late && styles.late]} numberOfLines={2}>{callReason(item)}</Text>
         {callback ? <Text style={styles.reason}>{callback}</Text> : null}
       </TouchableOpacity>
@@ -43,5 +45,6 @@ const styles = StyleSheet.create({
   name: { color: '#0F172A', fontSize: 15, fontWeight: '600' },
   reason: { color: '#64748B', fontSize: 12, marginTop: 3 },
   late: { color: '#92400E' },
+  owner: { color: '#334155', fontSize: 12, fontWeight: '600', marginTop: 2 },
   action: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#E8F0FE', alignItems: 'center', justifyContent: 'center' },
 });

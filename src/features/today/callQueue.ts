@@ -2,7 +2,10 @@
 // what order (GET /api/crm/call-queue); this file only requests and words it, the same
 // way the web TodayView does.
 
-export type CallQueueBucket = 'overdue' | 'due_today' | 'new_lead' | 'reply_needed' | 'follow_up';
+export type CallQueueBucket = 'overdue' | 'due_today' | 'new_lead' | 'reply_needed' | 'follow_up' | 'check_in';
+type TodayBucket = Exclude<CallQueueBucket, 'check_in'>;
+/** check_in is present only when the server splits the list; it is never part of the Today total. */
+export type CallQueueCounts = Record<TodayBucket, number> & { check_in?: number };
 export type CallQueueFilter = 'all' | CallQueueBucket;
 export type CallQueueScope = 'mine' | 'all' | 'own' | 'assisting';
 
@@ -22,6 +25,8 @@ export type CallQueueItem = {
   callWindowFrom?: string | null;
   callWindowOpen?: boolean | null;
   callWindowTimeZone?: string | null;
+  /** Only on lists spanning several officers. null means unassigned; absent means not given. */
+  ownerName?: string | null;
 };
 
 export type CallQueuePage = {
@@ -30,7 +35,7 @@ export type CallQueuePage = {
   total: number;
   /** Every category. */
   allTotal: number;
-  counts: Record<CallQueueBucket, number>;
+  counts: CallQueueCounts;
 };
 
 export const CALL_QUEUE_FILTERS: { key: CallQueueFilter; label: string }[] = [
@@ -54,6 +59,8 @@ export function callQueuePath(options: {
     scope: options.scope,
     bucket: options.bucket,
     timeZone: options.timeZone,
+    // Keeps optional check-ins out of Today. Older servers ignore it.
+    checkIns: 'separate',
     limit: String(options.limit),
     offset: String(options.offset),
   });
@@ -65,7 +72,7 @@ export function callQueuePath(options: {
 export function parseCallQueuePage(body: unknown): CallQueuePage | null {
   const value = body as Partial<CallQueuePage> | null;
   if (!value || !Array.isArray(value.items) || typeof value.total !== 'number') return null;
-  const counts = (value.counts ?? {}) as Partial<Record<CallQueueBucket, number>>;
+  const counts = (value.counts ?? {}) as Partial<CallQueueCounts>;
   return {
     items: value.items,
     total: value.total,
@@ -76,11 +83,23 @@ export function parseCallQueuePage(body: unknown): CallQueuePage | null {
       new_lead: counts.new_lead ?? 0,
       reply_needed: counts.reply_needed ?? 0,
       follow_up: counts.follow_up ?? 0,
+      ...(typeof counts.check_in === 'number' ? { check_in: counts.check_in } : {}),
     },
   };
 }
 
+/** Never asks for check-ins unless the server has said it has them. */
+export function availableBucket(bucket: CallQueueFilter, checkInCount: number | undefined): CallQueueFilter {
+  return bucket === 'check_in' && checkInCount === undefined ? 'all' : bucket;
+}
+
+export function ownerLabel(item: CallQueueItem): string | null {
+  if (item.ownerName === undefined) return null;
+  return item.ownerName === null ? 'Unassigned' : `Loan officer: ${item.ownerName}`;
+}
+
 export function callSection(item: CallQueueItem): string {
+  if (item.bucket === 'check_in') return 'Worth checking in';
   if (item.callWindowUntil && item.callWindowOpen !== false) return 'Call window open';
   switch (item.bucket) {
     case 'overdue':
@@ -88,7 +107,7 @@ export function callSection(item: CallQueueItem): string {
     case 'due_today':
       return 'Later today';
     case 'reply_needed':
-      return 'Call requests';
+      return 'Waiting for a reply';
     case 'new_lead':
       return 'First contact';
     default:
@@ -126,6 +145,7 @@ const PROGRAM_REASONS = [
 
 /** Why this person is on the list. */
 export function callReason(item: CallQueueItem): string {
+  if (item.bucket === 'check_in') return item.reason;
   if (PROGRAM_REASONS.includes(item.reason)) return item.reason;
   if (item.callWindowOpen === false && item.reason !== 'Call window later today') return item.reason;
   return formatOpenCallWindow(item) || item.reason;
@@ -138,4 +158,34 @@ export function callbackWhen(item: CallQueueItem): string | null {
     month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit',
   });
   return `Callback ${when}`;
+}
+
+export type CallListRequest =
+  /** Waiting to learn whether a super admin has calls of their own. */
+  | { state: 'checking' }
+  /** A super admin who is not a loan officer has admin items, not a call list. */
+  | { state: 'none' }
+  | { state: 'list'; scope: CallQueueScope; loanOfficerId: string | null };
+
+/** Which list to ask the server for. The server still decides who is on it. */
+export function callListRequest(input: {
+  superAdmin: boolean;
+  /** The super admin's loan officer filter: an id, 'unassigned', or null for everyone. */
+  pickedLoanOfficer: string | null;
+  /** The super admin's own pipeline, or null while it is being looked up. */
+  ownPipeline: { hasProfile: boolean; assists: boolean } | null;
+  /** Everyone else: the My leads / Assisting switch. */
+  assisting: boolean;
+  hasOwnSwitch: boolean;
+  assistedLoanOfficerId: string | null;
+}): CallListRequest {
+  if (!input.superAdmin) {
+    const scope = input.assisting ? 'assisting' : input.hasOwnSwitch ? 'own' : 'mine';
+    return { state: 'list', scope, loanOfficerId: input.assistedLoanOfficerId };
+  }
+  const picked = input.pickedLoanOfficer;
+  if (picked && picked !== 'unassigned') return { state: 'list', scope: 'all', loanOfficerId: picked };
+  if (!input.ownPipeline) return { state: 'checking' };
+  if (!input.ownPipeline.hasProfile) return { state: 'none' };
+  return { state: 'list', scope: input.ownPipeline.assists ? 'own' : 'mine', loanOfficerId: null };
 }

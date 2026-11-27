@@ -10,7 +10,10 @@ import { TodayCallsScreen } from './src/features/today/TodayCallsScreen';
 import { useCallQueue } from './src/features/today/useCallQueue';
 import { GioScreen } from './src/features/gio/GioScreen';
 import { useGio } from './src/features/gio/useGio';
-import type { CallQueueFilter, CallQueueItem } from './src/features/today/callQueue';
+import { callListRequest, type CallQueueFilter, type CallQueueItem } from './src/features/today/callQueue';
+import { NeedsAdminCard } from './src/features/today/NeedsAdminCard';
+import { useAdminAttention } from './src/features/today/useAdminAttention';
+import { useOwnPipeline } from './src/features/today/useOwnPipeline';
 import { leadSourceLine } from './src/features/dashboard/leadSummary';
 import { isTextSuggestion, readableStatuses, suggestedMessage } from './src/features/leads/followUpText';
 import { fetchSenderContact } from './src/lib/senderContact';
@@ -408,16 +411,37 @@ function LeadsScreen({ onSignOut, session, notificationLead, onNotificationHandl
   const [showTodayCalls, setShowTodayCalls] = useState(false);
   const [todayBucket, setTodayBucket] = useState<CallQueueFilter>('all');
   const usesCallQueue = roleReady && userRole !== 'buyer' && userRole !== 'realtor';
-  const callQueueScope = userRole === 'super_admin'
-    ? 'all'
-    : assisting ? 'assisting' : hasWorkspace && workspace.hasOwn ? 'own' : 'mine';
-  const callQueueLoanOfficer = userRole === 'super_admin' ? selectedLOFilter : assistedLoId;
+  const isSuperAdmin = usesCallQueue && userRole === 'super_admin';
+  const ownPipeline = useOwnPipeline(session?.user?.id, session?.user?.email, isSuperAdmin);
+  const callList = callListRequest({
+    superAdmin: userRole === 'super_admin',
+    pickedLoanOfficer: selectedLOFilter,
+    ownPipeline: ownPipeline.pipeline,
+    assisting,
+    hasOwnSwitch: hasWorkspace && workspace.hasOwn,
+    assistedLoanOfficerId: assistedLoId,
+  });
+  const callQueueScope = callList.state === 'list' ? callList.scope : 'mine';
+  const callQueueLoanOfficer = callList.state === 'list' ? callList.loanOfficerId : null;
+  const showCallList = usesCallQueue && callList.state !== 'none';
   const todayCalls = useCallQueue({
-    enabled: usesCallQueue,
+    enabled: usesCallQueue && callList.state === 'list',
     scope: callQueueScope,
     loanOfficerId: callQueueLoanOfficer,
     pageSize: 3,
   });
+  const todayPage = callList.state === 'list' ? todayCalls.page : null;
+  const checkInCount = todayPage?.counts.check_in;
+  const adminAttention = useAdminAttention(session?.user?.id, isSuperAdmin);
+  // A super admin whose own profile could not be looked up retries that first.
+  const retryTodayCalls = () => {
+    if (ownPipeline.error) ownPipeline.retry();
+    void todayCalls.refresh();
+  };
+  const openTodayCalls = (bucket: CallQueueFilter) => {
+    setTodayBucket(bucket);
+    setShowTodayCalls(true);
+  };
   const gio = useGio(session?.user?.id, session?.user?.email, usesCallQueue);
   const [showGio, setShowGio] = useState(false);
   const openCallQueueItem = (item: CallQueueItem, action?: 'call' | 'text') =>
@@ -425,6 +449,15 @@ function LeadsScreen({ onSignOut, session, notificationLead, onNotificationHandl
       { source: item.leadSource === 'meta' ? 'meta' : 'lead', id: item.leadId },
       { action }
     );
+  const needsAdminCard = isSuperAdmin ? (
+    <NeedsAdminCard
+      data={adminAttention.data}
+      loading={adminAttention.loading}
+      failed={adminAttention.failed}
+      onRetry={() => void adminAttention.refresh()}
+      onOpenLead={(leadId) => openLeadFromSelection({ source: 'meta', id: leadId })}
+    />
+  ) : null;
 
   const dashboardOnScreen =
     showDashboard && !showTodayCalls && !selectedLead && !showTeamManagement && !showAdsLibrary &&
@@ -708,6 +741,7 @@ function LeadsScreen({ onSignOut, session, notificationLead, onNotificationHandl
     setPendingLeadAction(null);
     refreshTodayCallbacks(); // Refresh callbacks when returning to dashboard
     void todayCalls.refresh();
+    void adminAttention.refresh();
     void refreshLeadDirectory();
   };
 
@@ -1591,9 +1625,12 @@ function LeadsScreen({ onSignOut, session, notificationLead, onNotificationHandl
         loanOfficerId={callQueueLoanOfficer}
         bucket={todayBucket}
         onBucketChange={setTodayBucket}
+        checkInCount={checkInCount}
+        adminCard={needsAdminCard}
         onBack={() => {
           setShowTodayCalls(false);
           void todayCalls.refresh();
+          void adminAttention.refresh();
         }}
         onOpen={openCallQueueItem}
       />
@@ -2059,7 +2096,8 @@ function LeadsScreen({ onSignOut, session, notificationLead, onNotificationHandl
               refreshing={refreshing} 
               onRefresh={() => {
                 void onRefresh();
-                void todayCalls.refresh();
+                retryTodayCalls();
+                void adminAttention.refresh();
                 void leadAvailability.refresh();
               }}
               progressViewOffset={DASHBOARD_HEADER_EXPANDED} // Ensure spinner shows below header
@@ -2083,7 +2121,7 @@ function LeadsScreen({ onSignOut, session, notificationLead, onNotificationHandl
           <View style={styles.dashSectionHeader}>
             <Text style={[styles.dashSectionTitle, { color: colors.textPrimary }]}>
               {showCallbackHistory ? 'Callback history' : 'Today'}
-              {!showCallbackHistory && todayCalls.page ? ` · ${todayCalls.page.allTotal} to call` : ''}
+              {!showCallbackHistory && todayPage ? ` · ${todayPage.allTotal} to call` : ''}
             </Text>
             <TouchableOpacity accessibilityRole="button"
               hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
@@ -2186,11 +2224,12 @@ function LeadsScreen({ onSignOut, session, notificationLead, onNotificationHandl
             </View>
           ) : (
             <>
-              {usesCallQueue ? (
+              {needsAdminCard}
+              {showCallList ? (
                 <View style={styles.dashCard}>
-                  {!todayCalls.page ? (
-                    todayCalls.error ? (
-                      <TouchableOpacity accessibilityRole="button" style={styles.dashEmptyRow} onPress={() => void todayCalls.refresh()}>
+                  {!todayPage ? (
+                    todayCalls.error || ownPipeline.error ? (
+                      <TouchableOpacity accessibilityRole="button" style={styles.dashEmptyRow} onPress={retryTodayCalls}>
                         <Text style={styles.dashEmptyText}>Couldn't load today's calls. Tap to retry.</Text>
                       </TouchableOpacity>
                     ) : (
@@ -2198,14 +2237,21 @@ function LeadsScreen({ onSignOut, session, notificationLead, onNotificationHandl
                         <Text style={styles.dashEmptyText}>Loading today's calls…</Text>
                       </View>
                     )
-                  ) : todayCalls.page.items.length === 0 ? (
-                    <View style={styles.dashEmptyRow}>
-                      <Ionicons name="checkmark-circle-outline" size={18} color="#047857" />
-                      <Text style={styles.dashEmptyText}>You're caught up for today</Text>
-                    </View>
+                  ) : todayPage.items.length === 0 ? (
+                    <>
+                      <View style={styles.dashEmptyRow}>
+                        <Ionicons name="checkmark-circle-outline" size={18} color="#047857" />
+                        <Text style={styles.dashEmptyText}>You're caught up for today</Text>
+                      </View>
+                      {checkInCount ? (
+                        <TouchableOpacity accessibilityRole="button" style={styles.dashSeeAll} onPress={() => openTodayCalls('check_in')}>
+                          <Text style={styles.dashSectionLink}>See check-ins ({checkInCount})</Text>
+                        </TouchableOpacity>
+                      ) : null}
+                    </>
                   ) : (
                     <>
-                      {todayCalls.page.items.map((item, index) => (
+                      {todayPage.items.map((item, index) => (
                         <CallQueueRow
                           key={`${item.leadSource}-${item.leadId}`}
                           item={item}
@@ -2215,13 +2261,13 @@ function LeadsScreen({ onSignOut, session, notificationLead, onNotificationHandl
                           onText={() => openCallQueueItem(item, 'text')}
                         />
                       ))}
-                      <TouchableOpacity accessibilityRole="button" style={styles.dashSeeAll} onPress={() => setShowTodayCalls(true)}>
-                        <Text style={styles.dashSectionLink}>See all {todayCalls.page.allTotal}</Text>
+                      <TouchableOpacity accessibilityRole="button" style={styles.dashSeeAll} onPress={() => openTodayCalls(todayBucket === 'check_in' ? 'all' : todayBucket)}>
+                        <Text style={styles.dashSectionLink}>See all {todayPage.allTotal}</Text>
                       </TouchableOpacity>
                     </>
                   )}
                 </View>
-              ) : shownCallbacks.length === 0 ? (
+              ) : !usesCallQueue && shownCallbacks.length === 0 ? (
                 <View style={[styles.dashCard, styles.dashEmptyRow]}>
                   <Ionicons name="calendar-outline" size={18} color="#1D4ED8" />
                   <Text style={styles.dashEmptyText}>No callbacks scheduled today</Text>
