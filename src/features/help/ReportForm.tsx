@@ -12,8 +12,8 @@ export default function ReportForm({ report }: { report: ReturnType<typeof usePr
     return (
       <View style={s.sent}>
         <Ionicons name="checkmark-circle" size={44} color="#047857" />
-        <Text style={s.sentTitle}>Report sent</Text>
-        <Text style={s.hint}>Thank you. If we have a question, we'll reply to your account email.</Text>
+        <Text style={s.sentTitle}>Message sent</Text>
+        <Text style={s.hint}>Thank you. If we need to reply, we'll write to your account email.</Text>
       </View>
     );
   }
@@ -21,11 +21,11 @@ export default function ReportForm({ report }: { report: ReturnType<typeof usePr
   return (
     <View style={s.form}>
       <TextInput
-        accessibilityLabel="What happened?"
+        accessibilityLabel="How can we help, or what went wrong?"
         style={s.input}
         value={report.message}
         onChangeText={report.setMessage}
-        placeholder="What happened? What were you trying to do?"
+        placeholder="How can we help, or what went wrong?"
         placeholderTextColor="#94A3B8"
         multiline
         maxLength={MAX_MESSAGE_LENGTH}
@@ -59,7 +59,7 @@ export default function ReportForm({ report }: { report: ReturnType<typeof usePr
         disabled={!report.canSend}
         onPress={report.send}
       >
-        {report.sending ? <ActivityIndicator color="#FFFFFF" /> : <Text style={s.sendText}>Send report</Text>}
+        {report.sending ? <ActivityIndicator color="#FFFFFF" /> : <Text style={s.sendText}>Send</Text>}
       </TouchableOpacity>
     </View>
   );

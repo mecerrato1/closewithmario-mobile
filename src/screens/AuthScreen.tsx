@@ -28,6 +28,7 @@ import { supabase } from '../lib/supabase';
 import { ALLOW_SIGNUP } from '../lib/featureFlags';
 import { appDetails } from '../features/help/appDetails';
 import { versionLabel } from '../features/help/problemReport';
+import { openPrivacyPolicy } from '../features/help/openPrivacyPolicy';
 import * as WebBrowser from 'expo-web-browser';
 import { makeRedirectUri } from 'expo-auth-session';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -628,7 +629,10 @@ export default function AuthScreen({ onAuth }: AuthScreenProps) {
 
           {/* Version */}
           <Text style={s.versionText}>
-            v{versionLabel(installedVersion)}
+            <Text accessibilityRole="link" style={s.bottomHintLink} onPress={openPrivacyPolicy}>
+              Privacy Policy
+            </Text>
+            {'  ·  '}v{versionLabel(installedVersion)}
           </Text>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -655,7 +659,7 @@ const s = StyleSheet.create({
   // Logo
   logoRow: {
     alignItems: 'center',
-    marginBottom: 16,
+    marginBottom: 8,
   },
 
   // Tagline
@@ -672,7 +676,7 @@ const s = StyleSheet.create({
     justifyContent: 'center',
     gap: 8,
     alignItems: 'center',
-    marginBottom: 20,
+    marginBottom: 10,
   },
   welcomeGio: {
     width: 52,
@@ -688,8 +692,8 @@ const s = StyleSheet.create({
   // Login Card
   loginCard: {
     borderRadius: 22,
-    padding: 20,
-    gap: 16,
+    padding: 18,
+    gap: 12,
     shadowColor: brand.colors.accentText,
     shadowOffset: { width: 0, height: 10 },
     shadowOpacity: 0.12,
@@ -866,7 +870,7 @@ const s = StyleSheet.create({
     fontWeight: '700',
   },
   versionText: {
-    fontSize: 10,
+    fontSize: 12,
     color: '#94A3B8',
     textAlign: 'center',
     marginTop: 8,

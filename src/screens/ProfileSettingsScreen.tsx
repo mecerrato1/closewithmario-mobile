@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useCallback } from 'react';
+import { openPrivacyPolicy } from '../features/help/openPrivacyPolicy';
 import {
   View,
   Text,
@@ -1052,6 +1053,16 @@ export default function ProfileSettingsScreen({ session, onBack, onSignOut, real
             </View>
 
             <SecuritySettings onSignOut={onSignOut} />
+
+        <View style={[localStyles.card, { backgroundColor: colors.cardBackground, borderColor: colors.border }]}>
+          <TouchableOpacity accessibilityRole="link" style={localStyles.menuRow} onPress={openPrivacyPolicy}>
+            <View style={localStyles.menuRowLeft}>
+              <Ionicons name="shield-outline" size={20} color="#2563EB" />
+              <Text style={[localStyles.menuRowText, { color: colors.textPrimary }]}>Privacy Policy</Text>
+            </View>
+            <Ionicons name="chevron-forward" size={18} color={colors.textSecondary} />
+          </TouchableOpacity>
+        </View>
 
         <View style={[localStyles.card, { backgroundColor: colors.cardBackground, borderColor: colors.border }]}>
           <TouchableOpacity style={localStyles.menuRow} onPress={onSignOut}>

@@ -1,5 +1,4 @@
 export const SUPPORT_EMAIL = 'info@agentloconnect.com';
-export const SUPPORT_URL = 'https://www.agentloconnect.com/support';
 export const PRIVACY_URL = 'https://www.agentloconnect.com/privacy';
 
 export type AppDetails = {
