@@ -26,7 +26,8 @@ import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useThemeColors } from '../styles/theme';
 import { supabase } from '../lib/supabase';
 import { ALLOW_SIGNUP } from '../lib/featureFlags';
-import Constants from 'expo-constants';
+import { appDetails } from '../features/help/appDetails';
+import { versionLabel } from '../features/help/problemReport';
 import * as WebBrowser from 'expo-web-browser';
 import { makeRedirectUri } from 'expo-auth-session';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -396,12 +397,7 @@ export default function AuthScreen({ onAuth }: AuthScreenProps) {
   const isAnyLoading = authLoading || biometricLoading;
   const showBiometricSection = mode === 'signIn';
   const biometricReady = biometricAvailable && biometricEnabled;
-  const appVersion = Constants.expoConfig?.version;
-  const appBuild =
-    Constants.expoConfig?.ios?.buildNumber ??
-    (typeof Constants.expoConfig?.android?.versionCode === 'number'
-      ? String(Constants.expoConfig.android.versionCode)
-      : null);
+  const installedVersion = appDetails();
   const biometricHelperText = biometricReady
     ? biometricEmail
       ? `Use ${biometricType} for ${biometricEmail}.`
@@ -632,7 +628,7 @@ export default function AuthScreen({ onAuth }: AuthScreenProps) {
 
           {/* Version */}
           <Text style={s.versionText}>
-            {appBuild ? `v${appVersion} (Build ${appBuild})` : `v${appVersion}`}
+            v{versionLabel(installedVersion)}
           </Text>
         </ScrollView>
       </KeyboardAvoidingView>

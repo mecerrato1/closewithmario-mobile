@@ -68,6 +68,7 @@ import TeamManagementScreen from './src/screens/TeamManagementScreen';
 import AdsLibraryScreen from './src/screens/AdsLibraryScreen';
 import MortgageCalculatorScreen from './src/screens/MortgageCalculatorScreen';
 import ProfileSettingsScreen from './src/screens/ProfileSettingsScreen';
+import HelpSheet from './src/features/help/HelpSheet';
 import { AppLockProvider, useAppLock } from './src/contexts/AppLockContext';
 import { useAiLeadAttention } from './src/hooks/useAiLeadAttention';
 import LockScreen from './src/screens/LockScreen';
@@ -213,6 +214,7 @@ function LeadsScreen({ onSignOut, session, notificationLead, onNotificationHandl
   const [showAdsLibrary, setShowAdsLibrary] = useState(false);
   const [showProfileMenu, setShowProfileMenu] = useState(false);
   const [showProfileSettings, setShowProfileSettings] = useState(false);
+  const [showHelp, setShowHelp] = useState(false);
   const [teamMemberId, setTeamMemberId] = useState<string | null>(null);
   const [crmLeadScope, setCrmLeadScope] = useState<UserCrmLeadScope>('all');
   const [selectedLOFilter, setSelectedLOFilter] = useState<string | null>(null); // null = all LOs
@@ -708,6 +710,7 @@ function LeadsScreen({ onSignOut, session, notificationLead, onNotificationHandl
     seenLeadsTabPresses.current = leadsTabPresses;
     if (selectedLead) closeSelectedLead();
     setShowProfileSettings(false);
+    setShowHelp(false);
     setShowTodayCalls(false);
     setShowDashboard(false);
   }, [leadsTabPresses]);
@@ -1889,6 +1892,19 @@ function LeadsScreen({ onSignOut, session, notificationLead, onNotificationHandl
                 </View>
                 <Text style={[styles.profileMenuText, { color: colors.textPrimary }]}>Settings</Text>
               </TouchableOpacity>
+
+              <TouchableOpacity accessibilityRole="button"
+                style={styles.profileMenuItem}
+                onPress={() => {
+                  setShowProfileMenu(false);
+                  setShowHelp(true);
+                }}
+              >
+                <View style={styles.profileMenuIconContainer}>
+                  <Ionicons name="help-circle-outline" size={20} color={colors.textPrimary} />
+                </View>
+                <Text style={[styles.profileMenuText, { color: colors.textPrimary }]}>Help & Support</Text>
+              </TouchableOpacity>
               
               <View style={[styles.profileMenuDivider, { backgroundColor: colors.border }]} />
               
@@ -1907,6 +1923,8 @@ function LeadsScreen({ onSignOut, session, notificationLead, onNotificationHandl
             </View>
           </TouchableOpacity>
         </Modal>
+
+        <HelpSheet visible={showHelp} onClose={() => setShowHelp(false)} />
 
         {/* Compact header: the greeting row collapses into a slim bar on scroll */}
         <Animated.View style={[
