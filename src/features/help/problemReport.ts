@@ -13,20 +13,27 @@ export function versionLabel({ version, build }: Pick<AppDetails, 'version' | 'b
   return build ? `${version} (${build})` : version;
 }
 
-/** A pre-addressed email. It carries app and phone details only, never account or lead data. */
-export function problemReportUrl(details: AppDetails): string {
-  const body = [
-    'What happened?',
-    '',
-    '',
-    'What were you trying to do?',
-    '',
-    '',
-    '---',
-    'Please keep the details below',
-    `App: ${versionLabel(details)}`,
-    `Device: ${details.device ?? 'Unknown'}`,
-    `System: ${details.system}`,
-  ].join('\r\n');
-  return `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent('App problem report')}&body=${encodeURIComponent(body)}`;
+export const MIN_MESSAGE_LENGTH = 5;
+export const MAX_MESSAGE_LENGTH = 4000;
+/** The server accepts a 2 MB image, which is this many base64 characters. */
+export const MAX_SCREENSHOT_BASE64 = Math.ceil((2 * 1024 * 1024) / 3) * 4;
+
+/** App and phone details only. The server adds who sent it; no lead data goes along. */
+export function reportPayload(message: string, details: AppDetails, screenshot: string | null) {
+  return {
+    message: message.trim(),
+    app: {
+      version: details.version.slice(0, 40),
+      build: (details.build ?? '').slice(0, 40),
+      device: (details.device ?? '').slice(0, 80),
+      system: details.system.slice(0, 40),
+    },
+    ...(screenshot ? { screenshot } : {}),
+  };
+}
+
+/** The server words its own refusals; anything else gets the address to write to. */
+export function reportErrorMessage(body: unknown): string {
+  const error = (body as { error?: unknown } | null)?.error;
+  return typeof error === 'string' && error ? error : `We could not send your report. Please email ${SUPPORT_EMAIL}.`;
 }

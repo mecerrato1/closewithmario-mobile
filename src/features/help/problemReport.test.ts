@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { problemReportUrl, versionLabel } from './problemReport';
+import { reportErrorMessage, reportPayload, versionLabel } from './problemReport';
 
 const details = { version: '1.4.0', build: '155', device: 'iPhone 16 Pro', system: 'iOS 26.1' };
 
@@ -9,16 +9,17 @@ test('version label includes the build when there is one', () => {
   assert.equal(versionLabel({ version: '1.4.0', build: null }), '1.4.0');
 });
 
-test('problem report is addressed to support and carries the app and phone details', () => {
-  const url = problemReportUrl(details);
-  assert.ok(url.startsWith('mailto:info@agentloconnect.com?subject=App%20problem%20report&body='));
-  const body = decodeURIComponent(url.split('&body=')[1]);
-  assert.match(body, /App: 1\.4\.0 \(155\)\r\nDevice: iPhone 16 Pro\r\nSystem: iOS 26\.1$/);
-  // Mail apps show "+" literally, so spaces must be percent-encoded.
-  assert.ok(!url.includes('+'));
+test('report carries the trimmed message, app details and optional screenshot', () => {
+  assert.deepEqual(reportPayload('  The list is blank \n', details, null), { message: 'The list is blank', app: details });
+  assert.equal(reportPayload('The list is blank', details, 'abc=').screenshot, 'abc=');
 });
 
-test('problem report still works when the phone model is unavailable', () => {
-  const body = decodeURIComponent(problemReportUrl({ ...details, device: null }));
-  assert.match(body, /Device: Unknown/);
+test('missing phone details are sent as empty text, which the server accepts', () => {
+  const { app } = reportPayload('The list is blank', { ...details, build: null, device: null }, null);
+  assert.deepEqual([app.build, app.device], ['', '']);
+});
+
+test('shows the server reason, or the support address when there is none', () => {
+  assert.equal(reportErrorMessage({ error: 'Too many reports.' }), 'Too many reports.');
+  assert.match(reportErrorMessage(null), /info@agentloconnect\.com/);
 });
