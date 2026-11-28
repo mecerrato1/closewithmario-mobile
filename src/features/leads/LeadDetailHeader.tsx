@@ -25,6 +25,8 @@ type Props<K extends string> = {
   onStatusPress: () => void;
   onCall?: () => void;
   onText?: () => void;
+  /** The lead opted out; says why Call and Text are greyed out. */
+  optedOut?: boolean;
   onSchedule: () => void;
   onEmail?: () => void;
   tabs: LeadDetailTab<K>[];
@@ -34,7 +36,7 @@ type Props<K extends string> = {
 
 export function LeadDetailHeader<K extends string>({
   name, phone, submitted, status, compact, position, onClose, onPrevious, onNext, onStatusPress,
-  onCall, onText, onSchedule, onEmail, tabs, activeTab, onTabPress,
+  onCall, onText, optedOut, onSchedule, onEmail, tabs, activeTab, onTabPress,
 }: Props<K>) {
   const statusColor = STATUS_COLOR_MAP[status || 'new'] ?? { bg: '#F1F5F9', text: '#475569' };
   const reached = pipelineProgress(status);
@@ -121,6 +123,10 @@ export function LeadDetailHeader<K extends string>({
         </>
       )}
 
+      {optedOut ? (
+        <Text style={styles.optedOut} accessibilityRole="alert">Do not call or text: this lead opted out.</Text>
+      ) : null}
+
       <View style={styles.tabs}>
         {tabs.map((tab) => {
           const active = tab.key === activeTab;
@@ -153,6 +159,7 @@ const styles = StyleSheet.create({
   name: { color: '#FFFFFF', fontSize: 22, fontWeight: '800' },
   nameCompact: { fontSize: 18 },
   phone: { color: '#94A3B8', fontSize: 13, marginTop: 1 },
+  optedOut: { color: '#FDBA74', fontSize: 13, fontWeight: '600', marginTop: 10 },
   position: { color: '#94A3B8', fontSize: 12, marginHorizontal: -6 },
   statusRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 8 },
   pill: { flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 999, paddingHorizontal: 11, paddingVertical: 5, backgroundColor: '#1E2638' },

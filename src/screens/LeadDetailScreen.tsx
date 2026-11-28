@@ -3363,6 +3363,9 @@ export function LeadDetailView({
       return;
     }
 
+    const digits = (value: string | null | undefined) => (value || '').replace(/\D/g, '').slice(-10);
+    if (digits(recipientPhone) === digits(record?.phone) && stopIfOptedOut()) return;
+
     const body = `Here is the payment scenario for ${fullName}: ${link.publicUrl}`;
     Linking.openURL(`sms:${recipientPhone}?body=${encodeURIComponent(body)}`);
   };
@@ -3917,6 +3920,9 @@ export function LeadDetailView({
   const status = record?.status || 'No status';
   const email = record?.email || '';
   const phone = record?.phone || '';
+  // A lead who opted out (STOP or marked by staff) is not called or texted from here,
+  // including through the phone's own dialer and Messages app.
+  const optedOut = record?.sms_opted_out === true;
   const contactCandidates = buildLeadContactCandidates({
     record,
     phone,
@@ -4372,7 +4378,7 @@ export function LeadDetailView({
   };
 
   const handleCall = async () => {
-    if (callableContactCandidates.length === 0) return;
+    if (stopIfOptedOut() || callableContactCandidates.length === 0) return;
 
     if (callableContactCandidates.length === 1) {
       await callSelectedContact(callableContactCandidates[0]);
@@ -4416,8 +4422,13 @@ export function LeadDetailView({
     }
   };
 
+  const stopIfOptedOut = () => {
+    if (optedOut) Alert.alert('Do not contact', 'This lead opted out. Calling and texting are off.');
+    return optedOut;
+  };
+
   const handleText = () => {
-    if (!phone) return;
+    if (!phone || stopIfOptedOut()) return;
     setTemplateMode('text');
     setShowTemplateModal(true);
   };
@@ -4442,6 +4453,7 @@ export function LeadDetailView({
     const template = templates.find(t => t.id === templateId);
     if (!template) return;
     if (!record) return;
+    if (templateMode === 'text' && stopIfOptedOut()) return;
     const r = record;
 
     preparingTemplateRef.current = true;
@@ -4676,6 +4688,7 @@ export function LeadDetailView({
   const handleCustomMessageSend = async () => {
     if (!customMessageText.trim()) return;
     if (!record) return;
+    if (templateMode === 'text' && stopIfOptedOut()) return;
     const r = record;
 
     const fname = r.first_name || 'there';
@@ -4754,7 +4767,7 @@ export function LeadDetailView({
   // Handle AI-suggested text action - extracts message from suggestion and sends with proper formatting
   const handleAiSuggestedText = async () => {
     if (!phone || !aiAttention?.suggestedAction) return;
-    if (!record) return;
+    if (!record || stopIfOptedOut()) return;
     const r = record;
     
     // Extract the quoted message from the AI suggestion
@@ -4830,7 +4843,7 @@ export function LeadDetailView({
   };
 
   // Check if AI suggestion is a "Send a text" recommendation
-  const canSendSuggestion = isTextSuggestion(aiAttention?.suggestedAction);
+  const canSendSuggestion = !optedOut && isTextSuggestion(aiAttention?.suggestedAction);
 
   // Load current loan officer info
   useEffect(() => {
@@ -5969,8 +5982,9 @@ export function LeadDetailView({
         onPrevious={hasPrevious ? handlePrevious : undefined}
         onNext={hasNext ? handleNext : undefined}
         onStatusPress={() => setShowStatusPicker(true)}
-        onCall={hasCallableContacts ? handleCall : undefined}
-        onText={phone ? handleText : undefined}
+        onCall={hasCallableContacts && !optedOut ? handleCall : undefined}
+        onText={phone && !optedOut ? handleText : undefined}
+        optedOut={optedOut}
         onSchedule={() => setShowCallbackModal(true)}
         onEmail={email ? handleEmail : undefined}
         tabs={[
@@ -6075,7 +6089,7 @@ export function LeadDetailView({
               const tone = aiPriorityColors || { dot: attentionBadge.color, bg: '#FEF2F2', border: attentionBadge.color };
               const label = attentionBadge.label.replace(/^[^A-Za-z0-9À-ÿ]+/, '').trim();
               const suggestion = aiAttention?.suggestedAction || '';
-              const canSend = Boolean(suggestion && phone && isTextSuggestion(suggestion));
+              const canSend = Boolean(suggestion && phone && !optedOut && isTextSuggestion(suggestion));
               return (
                 <View style={[leadTabStyles.attention, { backgroundColor: tone.bg, borderColor: tone.border }]}>
                   <Text style={leadTabStyles.attentionTitle}>{label}</Text>
