@@ -120,6 +120,8 @@ export type Lead = {
 export type MetaLead = {
   id: string;
   created_at: string;
+  /** When Meta or the website received the submission; created_at is when it was saved. */
+  created_time?: string | null;
   first_name: string | null;
   last_name: string | null;
   email: string | null;

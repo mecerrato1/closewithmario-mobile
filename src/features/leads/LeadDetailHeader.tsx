@@ -13,6 +13,8 @@ export type LeadDetailTab<K extends string> = { key: K; label: string; badge?: s
 type Props<K extends string> = {
   name: string;
   phone: string;
+  /** Where and when the lead came in, e.g. "Facebook · Nov 27, 2026 at 4:12 PM". */
+  submitted?: string;
   status: string | null;
   /** Only the name, call and text, and the tabs: used while scrolling and in conversations. */
   compact: boolean;
@@ -31,7 +33,7 @@ type Props<K extends string> = {
 };
 
 export function LeadDetailHeader<K extends string>({
-  name, phone, status, compact, position, onClose, onPrevious, onNext, onStatusPress,
+  name, phone, submitted, status, compact, position, onClose, onPrevious, onNext, onStatusPress,
   onCall, onText, onSchedule, onEmail, tabs, activeTab, onTabPress,
 }: Props<K>) {
   const statusColor = STATUS_COLOR_MAP[status || 'new'] ?? { bg: '#F1F5F9', text: '#475569' };
@@ -71,6 +73,7 @@ export function LeadDetailHeader<K extends string>({
         <View style={styles.title}>
           <Text style={[styles.name, compact && styles.nameCompact]} numberOfLines={1}>{name}</Text>
           {!compact && phone ? <Text style={styles.phone}>{phone}</Text> : null}
+          {!compact && submitted ? <Text style={styles.phone}>{submitted}</Text> : null}
         </View>
         {compact ? (
           <>

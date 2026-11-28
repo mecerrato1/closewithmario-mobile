@@ -36,6 +36,7 @@ import {
 } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { senderNames } from '../features/leads/senderName';
+import { submittedAtLabel } from '../features/leads/submittedAt';
 import { LeadDetailHeader } from '../features/leads/LeadDetailHeader';
 import { StatusSheet } from '../features/leads/StatusSheet';
 import { activityPreview } from '../features/leads/leadPipeline';
@@ -5009,7 +5010,7 @@ export function LeadDetailView({
       ['Phone', phone ? formatPhoneNumber(phone) : null],
       ['Email', email],
       ['Source', dealSnapshotSourceLabel || (isMeta ? 'Meta ad' : lead.source)],
-      ['Added', new Date(record.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })],
+      [isMeta ? 'Submitted' : 'Added', submittedAtLabel(record as MetaLead)],
     ];
     return facts.flatMap(([label, value]) => (value ? [{ label, value: String(value) }] : []));
   })();
@@ -5963,6 +5964,7 @@ export function LeadDetailView({
         status={record.status || 'new'}
         compact={headerScrolled || activeDetailTab === 'messages' || activeDetailTab === 'dm'}
         position={`${currentIndex + 1}/${navigableList.length}`}
+        submitted={[dealSnapshotSourceLabel, submittedAtLabel(record as MetaLead)].filter(Boolean).join(' · ')}
         onClose={onBack}
         onPrevious={hasPrevious ? handlePrevious : undefined}
         onNext={hasNext ? handleNext : undefined}
