@@ -1,0 +1,285 @@
+// What the calculator screen asks for, and how those answers are handed to the
+// website's Scenario Builder math. No React, so it can be tested.
+import { computeScenario, type ComputeScenarioResult } from '../../lib/websiteMortgage/lib/mortgage/computeScenario';
+import {
+  CITY_OF_MIAMI_FTHB_BEDROOM_LIMITS,
+  getAvailableDpaPrograms,
+  getDpaAssistanceOptions,
+  getDpaPriceLimitWarning,
+  getMinBuyerContributionAmount,
+  getSalesPriceDerivedDpaAmount,
+  getStrictestDpaAdjustmentProgram,
+  type DpaProgram,
+} from '../../lib/websiteMortgage/lib/mortgage/closingCostCalculator';
+import { getHometownHeroesLimitNote } from '../../lib/websiteMortgage/dpa/programs';
+import browardHpa from '../../lib/websiteMortgage/data/broward-hpa.json';
+
+export type LoanType = 'Conventional' | 'FHA' | 'VA';
+export type VaUsage = 'firstUse' | 'subsequentUse' | 'exempt';
+export type ProgramName = Exclude<DpaProgram, ''>;
+
+export const LOAN_TYPES: LoanType[] = ['Conventional', 'FHA', 'VA'];
+export const MIN_DOWN: Record<LoanType, number> = { Conventional: 3, FHA: 3.5, VA: 0 };
+export const TERMS = [30, 20, 15];
+
+export const CREDIT_BANDS = [
+  '760+', '740-759', '720-739', '700-719', '680-699', '660-679', '640-659', '620-639', 'Below 620',
+] as const;
+export type CreditBand = (typeof CREDIT_BANDS)[number];
+
+export const VA_USAGE_LABEL: Record<VaUsage, string> = {
+  firstUse: 'First use',
+  subsequentUse: 'Subsequent use',
+  exempt: 'Exempt (disabled veteran)',
+};
+
+export const BROWARD_CITIES = Object.entries(browardHpa.cities).map(([city, data]) => ({
+  city,
+  amount: (data as { assistance: number }).assistance,
+}));
+
+/** One assistance program. Dollar amounts are worked out from these on every run. */
+export type Assistance = {
+  program: ProgramName;
+  /** Which of the program's amounts, when it offers more than one. */
+  option: number;
+  /** Broward County HPA only. */
+  city?: string;
+  /** Custom program only. */
+  amount?: number;
+  monthlyPayment?: number;
+  minContributionPct?: number;
+};
+
+export type CalculatorForm = {
+  price: number;
+  loanType: LoanType;
+  downMode: 'percent' | 'dollar';
+  downValue: number;
+  termYears: number;
+  creditBand: CreditBand;
+  county: string;
+  /** Null estimates it from the price. */
+  annualTax: number | null;
+  annualIns: number;
+  monthlyHoa: number;
+  /** Null uses today's rate for the loan type. */
+  customRate: number | null;
+  vaUsage: VaUsage;
+  sellerCreditType: 'percentage' | 'dollar';
+  sellerCredit: number;
+  discountPoints: number;
+  buyerPaysSellerTransfer: boolean;
+  /** At most two, as on the website. */
+  assistance: Assistance[];
+};
+
+export const DEFAULT_FORM: CalculatorForm = {
+  price: 450000,
+  loanType: 'Conventional',
+  downMode: 'percent',
+  downValue: 3,
+  termYears: 30,
+  creditBand: '740-759',
+  county: 'Broward',
+  annualTax: null,
+  annualIns: 2400,
+  monthlyHoa: 0,
+  customRate: null,
+  vaUsage: 'firstUse',
+  sellerCreditType: 'percentage',
+  sellerCredit: 0,
+  discountPoints: 0,
+  buyerPaysSellerTransfer: false,
+  assistance: [],
+};
+
+/** The website's estimate when it has a price but no tax figure. */
+export const TAX_ESTIMATE_PCT = 1.5;
+
+export const yearlyTax = (form: CalculatorForm) =>
+  form.annualTax ?? Math.round((form.price * TAX_ESTIMATE_PCT) / 100);
+
+const creditScoreOf = (band: CreditBand) => (band === 'Below 620' ? 619 : parseInt(band, 10));
+
+export function downPercent(form: CalculatorForm): number {
+  if (form.downMode === 'percent') return form.downValue;
+  return form.price > 0 ? (form.downValue / form.price) * 100 : 0;
+}
+
+export function downDollars(form: CalculatorForm): number {
+  return form.downMode === 'dollar' ? form.downValue : (form.price * form.downValue) / 100;
+}
+
+/** Keeps the down payment between the loan type's minimum and the price. */
+export function clampDown(form: CalculatorForm): CalculatorForm {
+  const percent = downPercent(form);
+  const min = MIN_DOWN[form.loanType];
+  if (form.price > 0 && percent < min - 1e-9) {
+    return { ...form, downValue: form.downMode === 'percent' ? min : (form.price * min) / 100 };
+  }
+  if (form.price > 0 && percent > 100) {
+    return { ...form, downValue: form.downMode === 'percent' ? 100 : form.price };
+  }
+  return form;
+}
+
+/** A new loan type starts at its minimum down payment and today's rate. */
+export function withLoanType(form: CalculatorForm, loanType: LoanType): CalculatorForm {
+  if (loanType === form.loanType) return form;
+  return { ...form, loanType, downMode: 'percent', downValue: MIN_DOWN[loanType], customRate: null };
+}
+
+export function programsForCounty(county: string): ProgramName[] {
+  return getAvailableDpaPrograms(county) as ProgramName[];
+}
+
+export function withCounty(form: CalculatorForm, county: string): CalculatorForm {
+  const offered = programsForCounty(county);
+  return { ...form, county, assistance: form.assistance.filter((item) => offered.includes(item.program)) };
+}
+
+function scenario(
+  form: CalculatorForm,
+  noteRatePct: number,
+  funded: { item: Assistance; amount: number }[],
+) {
+  const [first, second] = funded;
+  return computeScenario({
+    loanType: form.loanType,
+    salesPrice: form.price,
+    downPaymentPct: downPercent(form),
+    noteRatePct,
+    termYears: form.termYears,
+    creditScore: creditScoreOf(form.creditBand),
+    annualTax: yearlyTax(form),
+    annualIns: form.annualIns,
+    monthlyHoa: form.monthlyHoa,
+    county: form.county,
+    state: 'FL',
+    calculatorState: {
+      vaLoanUsage: form.vaUsage,
+      sellerCredit: form.sellerCredit,
+      sellerCreditType: form.sellerCreditType,
+      discountPoints: form.discountPoints,
+      buyerPaysSellerTransfer: form.buyerPaysSellerTransfer,
+      useDpa: Boolean(first),
+      dpaProgram: first?.item.program ?? '',
+      dpaAmount: first?.amount ?? 0,
+      customDpaMonthlyPayment: first?.item.monthlyPayment ?? 0,
+      selectedBrowardCity: first?.item.city,
+      useSecondDpa: Boolean(second),
+      secondDpaProgram: second?.item.program ?? '',
+      secondDpaAmount: second?.amount ?? 0,
+      secondCustomDpaMonthlyPayment: second?.item.monthlyPayment ?? 0,
+      selectedSecondBrowardCity: second?.item.city,
+      customMinContributionPct: customMinimumPct(form),
+    },
+  });
+}
+
+const customMinimumPct = (form: CalculatorForm) =>
+  form.assistance.find((item) => item.program === 'Custom DPA Amount')?.minContributionPct ?? 0;
+
+/** The dollar choices a program offers for this loan. Empty for city and custom programs. */
+export function amountOptions(program: ProgramName, baseLoan: number, price: number): { label: string; amount: number }[] {
+  return getDpaAssistanceOptions(program, baseLoan, price).map((amount) => {
+    const bedrooms = program === 'City of Miami FTHB'
+      ? CITY_OF_MIAMI_FTHB_BEDROOM_LIMITS.find((limit) => limit.amount === amount)?.label
+      : undefined;
+    const money = formatMoney(amount);
+    return { amount, label: bedrooms ? `${bedrooms}, up to ${money}` : money };
+  });
+}
+
+export function assistanceAmount(item: Assistance, baseLoan: number, price: number): number {
+  if (item.program === 'Custom DPA Amount') return item.amount ?? 0;
+  if (item.program === 'Broward County HPA') return BROWARD_CITIES.find((c) => c.city === item.city)?.amount ?? 0;
+  const derived = getSalesPriceDerivedDpaAmount(item.program, price);
+  if (derived != null) return derived;
+  const options = getDpaAssistanceOptions(item.program, baseLoan, price);
+  return options[item.option] ?? options[0] ?? 0;
+}
+
+export type CalculatorResult = ComputeScenarioResult & {
+  /** Dollar amount of each entry in form.assistance, in order. */
+  assistanceAmounts: number[];
+  /** Plain-language notes about what the assistance rules did. */
+  notes: string[];
+};
+
+export function runCalculator(form: CalculatorForm, noteRatePct: number): CalculatorResult {
+  const plain = scenario(form, noteRatePct, []);
+  const assistanceAmounts = form.assistance.map((item) => assistanceAmount(item, plain.baseLoan, form.price));
+  const funded = form.assistance
+    .map((item, index) => ({ item, amount: assistanceAmounts[index] }))
+    .filter((entry) => entry.amount > 0);
+  if (funded.length === 0) return { ...plain, assistanceAmounts, notes: [] };
+
+  const result = scenario(form, noteRatePct, funded);
+  const notes: string[] = [];
+  if (result.effectiveLoan < result.baseLoan - 1) {
+    notes.push(`Program rules lowered the loan from ${formatMoney(result.baseLoan)} to ${formatMoney(result.effectiveLoan)}.`);
+  }
+  const strictest = getStrictestDpaAdjustmentProgram(funded[0].item.program, funded[1]?.item.program ?? '');
+  const minimum = getMinBuyerContributionAmount(strictest, form.price, customMinimumPct(form));
+  if (minimum > 0) notes.push(`Minimum from the buyer for ${strictest}: ${formatMoney(minimum)}.`);
+  for (const { item } of funded) {
+    const warning = getDpaPriceLimitWarning(item.program, form.price);
+    if (warning) notes.push(warning);
+    if (item.program.startsWith('Hometown Heroes')) {
+      const limit = getHometownHeroesLimitNote(plain.baseLoan);
+      if (limit) notes.push(limit);
+    }
+  }
+  if (result.cltv > 105.005) notes.push(`CLTV is ${result.cltv.toFixed(2)}%, over the 105% maximum.`);
+  return { ...result, assistanceAmounts, notes };
+}
+
+export function formatMoney(value: number, cents = false): string {
+  const [whole, fraction] = Math.abs(value).toFixed(cents ? 2 : 0).split('.');
+  const sign = value < 0 && Number(`${whole}.${fraction ?? 0}`) !== 0 ? '-' : '';
+  return `${sign}$${whole.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}${fraction ? `.${fraction}` : ''}`;
+}
+
+/** Up to three decimals, without trailing zeros: 3, 3.5, 4.444. */
+export const formatNumber = (value: number) => String(Math.round(value * 1000) / 1000);
+
+/** One key of the number pad applied to what has been typed so far. */
+export function pressKey(typed: string, key: string, decimals: number): string {
+  if (key === 'delete') return typed.slice(0, -1);
+  if (key === '.') {
+    if (decimals === 0 || typed.includes('.')) return typed;
+    return `${typed || '0'}.`;
+  }
+  const next = typed === '0' ? key : typed + key;
+  const [whole, fraction = ''] = next.split('.');
+  if (whole.length > 9 || fraction.length > decimals) return typed;
+  return next;
+}
+
+/** Closing-cost lines that add up to the closing-cost total. */
+export function closingCostLines(result: ComputeScenarioResult, fees: Record<string, number>): [string, number][] {
+  const c = result.closingCosts;
+  const lines: [string, number][] = [
+    ['Underwriting', fees.underwritingFee],
+    ['Processing', fees.processingFee],
+    ['Appraisal', fees.appraisalFee],
+    ['Tax service', fees.taxServiceFee],
+    ['Flood certificate', fees.floodCertFee],
+    ['Credit report', fees.creditReportFee],
+    ['Realtor fee', fees.realtorFee],
+    ['Buffer', fees.bufferFee],
+    ['Survey', fees.surveyFee],
+    ['Title closing', fees.titleClosingFee],
+    ['Title search', fees.titleSearchFee],
+    ['Endorsements', fees.endorsements],
+    ['Recording', fees.recordingFee],
+    ["Lender's title", c.lendersTitle],
+    ["Owner's title", c.ownersTitleBuyerSide],
+    ['Intangible tax', c.intangibleTax],
+    ['Doc stamps / deed tax', c.deedTax],
+    ['Assistance program fee', c.dpaProgramFee],
+  ];
+  return lines.filter(([, amount]) => amount > 0);
+}

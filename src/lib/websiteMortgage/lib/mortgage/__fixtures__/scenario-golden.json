@@ -1,0 +1,3078 @@
+{
+ "recordedFrom": "src/sections/admin/crm/utils (before the move)",
+ "clock": "2026-11-16T15:00:00.000Z",
+ "purchase": [
+  {
+   "id": "Conventional-down3-rate5.875-fico640",
+   "sha256": "fb7344e8fcc0977d2832f9a726dc3b696b1f37ccd85cbfff79c07729a9fec4ec",
+   "headline": {
+    "effectiveLoan": 388000,
+    "monthlyPI": 2295.1665211129584,
+    "monthlyMI": 533.5,
+    "totalPayment": 3628.6665211129584,
+    "aprRate": 7.243,
+    "cltv": 97,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "Conventional-down3-rate5.875-fico700",
+   "sha256": "e75798d885bbb805340e82b92a69c7723a6e720d5fb4e948aea454626f1d5551",
+   "headline": {
+    "effectiveLoan": 388000,
+    "monthlyPI": 2295.1665211129584,
+    "monthlyMI": 320.1,
+    "totalPayment": 3415.2665211129583,
+    "aprRate": 6.732,
+    "cltv": 97,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "Conventional-down3-rate5.875-fico780",
+   "sha256": "d6c5360f259892b91d7a8104d86f5c729ed5e9d032a1a8b1183f176c517680fb",
+   "headline": {
+    "effectiveLoan": 388000,
+    "monthlyPI": 2295.1665211129584,
+    "monthlyMI": 187.5333333333333,
+    "totalPayment": 3282.6998544462917,
+    "aprRate": 6.415,
+    "cltv": 97,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "Conventional-down3-rate7.25-fico640",
+   "sha256": "334364a7aba71197a62c9b265a5b6f0b7483937785d5fb37bc23d4ef09ff5917",
+   "headline": {
+    "effectiveLoan": 388000,
+    "monthlyPI": 2646.8439666180175,
+    "monthlyMI": 533.5,
+    "totalPayment": 3980.3439666180175,
+    "aprRate": 8.632,
+    "cltv": 97,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "Conventional-down3-rate7.25-fico700",
+   "sha256": "56a458e333c18a77a1ef708e9ef9a993c10242dd594db354a29058d82f24293a",
+   "headline": {
+    "effectiveLoan": 388000,
+    "monthlyPI": 2646.8439666180175,
+    "monthlyMI": 320.1,
+    "totalPayment": 3766.9439666180174,
+    "aprRate": 8.121,
+    "cltv": 97,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "Conventional-down3-rate7.25-fico780",
+   "sha256": "9455cf2e466aa15d471f3d0a95edc87886fe1b5b08412cf648d284e0009202c4",
+   "headline": {
+    "effectiveLoan": 388000,
+    "monthlyPI": 2646.8439666180175,
+    "monthlyMI": 187.5333333333333,
+    "totalPayment": 3634.377299951351,
+    "aprRate": 7.804,
+    "cltv": 97,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "Conventional-down5-rate5.875-fico640",
+   "sha256": "9508bcb92327a2d781803d9a94c0148bf70f66970be169ab57f206e89d7b1f6a",
+   "headline": {
+    "effectiveLoan": 380000,
+    "monthlyPI": 2247.843500059083,
+    "monthlyMI": 418,
+    "totalPayment": 3465.843500059083,
+    "aprRate": 6.989,
+    "cltv": 95,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "Conventional-down5-rate5.875-fico700",
+   "sha256": "b7731098baef4fac7d7064a0d67b2baad8b1ed8fb8a982a4adfcef3b0e391494",
+   "headline": {
+    "effectiveLoan": 380000,
+    "monthlyPI": 2247.843500059083,
+    "monthlyMI": 243.83333333333334,
+    "totalPayment": 3291.6768333924165,
+    "aprRate": 6.563,
+    "cltv": 95,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "Conventional-down5-rate5.875-fico780",
+   "sha256": "27f2010bb0adcb8137bc185ea8b11caa44fe63cc1afb222e6d1fe853b8582f79",
+   "headline": {
+    "effectiveLoan": 380000,
+    "monthlyPI": 2247.843500059083,
+    "monthlyMI": 145.66666666666666,
+    "totalPayment": 3193.5101667257495,
+    "aprRate": 6.323,
+    "cltv": 95,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "Conventional-down5-rate7.25-fico640",
+   "sha256": "7344149323cd077d5f99b3c1b8963d3b77490f0d7b6b43b7877422fb8ccd67e8",
+   "headline": {
+    "effectiveLoan": 380000,
+    "monthlyPI": 2592.2698642135224,
+    "monthlyMI": 418,
+    "totalPayment": 3810.2698642135224,
+    "aprRate": 8.379,
+    "cltv": 95,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "Conventional-down5-rate7.25-fico700",
+   "sha256": "12842d41d36a511a44c1c38a15dd5641290eefb94a65a554ff7724c6d8aea74e",
+   "headline": {
+    "effectiveLoan": 380000,
+    "monthlyPI": 2592.2698642135224,
+    "monthlyMI": 243.83333333333334,
+    "totalPayment": 3636.103197546856,
+    "aprRate": 7.953,
+    "cltv": 95,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "Conventional-down5-rate7.25-fico780",
+   "sha256": "25acea2220bd880ded417b41fd3b1066165f973a9397f15989ff44a53f859e55",
+   "headline": {
+    "effectiveLoan": 380000,
+    "monthlyPI": 2592.2698642135224,
+    "monthlyMI": 145.66666666666666,
+    "totalPayment": 3537.936530880189,
+    "aprRate": 7.713,
+    "cltv": 95,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "Conventional-down10-rate5.875-fico640",
+   "sha256": "338293555d084c7e8b9c1196d6f062f4fc997ec281cf2a602e0152d3e1c5a216",
+   "headline": {
+    "effectiveLoan": 360000,
+    "monthlyPI": 2129.535947424394,
+    "monthlyMI": 306.00000000000006,
+    "totalPayment": 3235.535947424394,
+    "aprRate": 6.761,
+    "cltv": 90,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "Conventional-down10-rate5.875-fico700",
+   "sha256": "85ff4b4467287b9c4a97868be566519a8b8caee4411fc5dd3958273f6c3cd9c6",
+   "headline": {
+    "effectiveLoan": 360000,
+    "monthlyPI": 2129.535947424394,
+    "monthlyMI": 162,
+    "totalPayment": 3091.535947424394,
+    "aprRate": 6.389,
+    "cltv": 90,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "Conventional-down10-rate5.875-fico780",
+   "sha256": "a14f3d473d87912ce8486c654452efa0d19acc0ced71556f2f243c0fbd4638fe",
+   "headline": {
+    "effectiveLoan": 360000,
+    "monthlyPI": 2129.535947424394,
+    "monthlyMI": 93,
+    "totalPayment": 3022.535947424394,
+    "aprRate": 6.211,
+    "cltv": 90,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "Conventional-down10-rate7.25-fico640",
+   "sha256": "a22de9010254de5a3efbba8eb6113eeabf1ec78e36fd6d9323512ef366f70a91",
+   "headline": {
+    "effectiveLoan": 360000,
+    "monthlyPI": 2455.8346082022845,
+    "monthlyMI": 306.00000000000006,
+    "totalPayment": 3561.8346082022845,
+    "aprRate": 8.151,
+    "cltv": 90,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "Conventional-down10-rate7.25-fico700",
+   "sha256": "8b18ea044994858856c31e870a8b43eac2682067dcae72d40f2142eb06a16f03",
+   "headline": {
+    "effectiveLoan": 360000,
+    "monthlyPI": 2455.8346082022845,
+    "monthlyMI": 162,
+    "totalPayment": 3417.8346082022845,
+    "aprRate": 7.779,
+    "cltv": 90,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "Conventional-down10-rate7.25-fico780",
+   "sha256": "d7f0b8fa7dc8b1bc21e29649207c73410394bb137f6e4cde4ae6e65e8a9df8dd",
+   "headline": {
+    "effectiveLoan": 360000,
+    "monthlyPI": 2455.8346082022845,
+    "monthlyMI": 93,
+    "totalPayment": 3348.8346082022845,
+    "aprRate": 7.601,
+    "cltv": 90,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "Conventional-down15-rate5.875-fico640",
+   "sha256": "d5ebd6c351647c203022de7f57f85d1f2da0395303de628f0289fcf5b4894408",
+   "headline": {
+    "effectiveLoan": 340000,
+    "monthlyPI": 2011.2283947897056,
+    "monthlyMI": 212.5,
+    "totalPayment": 3023.728394789706,
+    "aprRate": 6.556,
+    "cltv": 85,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "Conventional-down15-rate5.875-fico700",
+   "sha256": "a75453c87bb014181cc3d9b5e601cdebeff9132aa7984510d5ca056ef939260a",
+   "headline": {
+    "effectiveLoan": 340000,
+    "monthlyPI": 2011.2283947897056,
+    "monthlyMI": 104.83333333333333,
+    "totalPayment": 2916.061728123039,
+    "aprRate": 6.262,
+    "cltv": 85,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "Conventional-down15-rate5.875-fico780",
+   "sha256": "a6ef3f05212bfb5f5ec4492fee1adf61a0591db2acfab9bd9078899da82ea3db",
+   "headline": {
+    "effectiveLoan": 340000,
+    "monthlyPI": 2011.2283947897056,
+    "monthlyMI": 59.5,
+    "totalPayment": 2870.728394789706,
+    "aprRate": 6.138,
+    "cltv": 85,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "Conventional-down15-rate7.25-fico640",
+   "sha256": "c2be4ec50eba3be6fa1580bc4d83ea981030fecc83519e22dbfd40ee56e6c78a",
+   "headline": {
+    "effectiveLoan": 340000,
+    "monthlyPI": 2319.3993521910465,
+    "monthlyMI": 212.5,
+    "totalPayment": 3331.8993521910465,
+    "aprRate": 7.946,
+    "cltv": 85,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "Conventional-down15-rate7.25-fico700",
+   "sha256": "01c403bafee8ee4e30611b5476f4ceffb0770f772bc2685e82bf50f0c7cdd5b1",
+   "headline": {
+    "effectiveLoan": 340000,
+    "monthlyPI": 2319.3993521910465,
+    "monthlyMI": 104.83333333333333,
+    "totalPayment": 3224.23268552438,
+    "aprRate": 7.652,
+    "cltv": 85,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "Conventional-down15-rate7.25-fico780",
+   "sha256": "1de898f89cc404b8721cbc5cf70c77e5406e1f9f608111f13a870e870ccdb371",
+   "headline": {
+    "effectiveLoan": 340000,
+    "monthlyPI": 2319.3993521910465,
+    "monthlyMI": 59.5,
+    "totalPayment": 3178.8993521910465,
+    "aprRate": 7.528,
+    "cltv": 85,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "Conventional-down20-rate5.875-fico640",
+   "sha256": "f066fc4beca4dc7892f5254ea2d9738c0bc4b6d1fb3e8f8048e16b872e6d99e8",
+   "headline": {
+    "effectiveLoan": 320000,
+    "monthlyPI": 1892.9208421550172,
+    "monthlyMI": 0,
+    "totalPayment": 2692.9208421550175,
+    "aprRate": 5.981,
+    "cltv": 80,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "Conventional-down20-rate5.875-fico700",
+   "sha256": "f066fc4beca4dc7892f5254ea2d9738c0bc4b6d1fb3e8f8048e16b872e6d99e8",
+   "headline": {
+    "effectiveLoan": 320000,
+    "monthlyPI": 1892.9208421550172,
+    "monthlyMI": 0,
+    "totalPayment": 2692.9208421550175,
+    "aprRate": 5.981,
+    "cltv": 80,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "Conventional-down20-rate5.875-fico780",
+   "sha256": "f066fc4beca4dc7892f5254ea2d9738c0bc4b6d1fb3e8f8048e16b872e6d99e8",
+   "headline": {
+    "effectiveLoan": 320000,
+    "monthlyPI": 1892.9208421550172,
+    "monthlyMI": 0,
+    "totalPayment": 2692.9208421550175,
+    "aprRate": 5.981,
+    "cltv": 80,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "Conventional-down20-rate7.25-fico640",
+   "sha256": "6932ed3546051a0de970525c3543bf0f6d153678a24246a6e718b66f1c671f1b",
+   "headline": {
+    "effectiveLoan": 320000,
+    "monthlyPI": 2182.9640961798086,
+    "monthlyMI": 0,
+    "totalPayment": 2982.9640961798086,
+    "aprRate": 7.371,
+    "cltv": 80,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "Conventional-down20-rate7.25-fico700",
+   "sha256": "6932ed3546051a0de970525c3543bf0f6d153678a24246a6e718b66f1c671f1b",
+   "headline": {
+    "effectiveLoan": 320000,
+    "monthlyPI": 2182.9640961798086,
+    "monthlyMI": 0,
+    "totalPayment": 2982.9640961798086,
+    "aprRate": 7.371,
+    "cltv": 80,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "Conventional-down20-rate7.25-fico780",
+   "sha256": "6932ed3546051a0de970525c3543bf0f6d153678a24246a6e718b66f1c671f1b",
+   "headline": {
+    "effectiveLoan": 320000,
+    "monthlyPI": 2182.9640961798086,
+    "monthlyMI": 0,
+    "totalPayment": 2982.9640961798086,
+    "aprRate": 7.371,
+    "cltv": 80,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "Conventional-down25-rate5.875-fico640",
+   "sha256": "5963c470154e48aa37b82c9adb73d321ac9a104ba4e51c56952bc379ba217041",
+   "headline": {
+    "effectiveLoan": 300000,
+    "monthlyPI": 1774.6132895203284,
+    "monthlyMI": 0,
+    "totalPayment": 2574.613289520328,
+    "aprRate": 5.986,
+    "cltv": 75,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "Conventional-down25-rate5.875-fico700",
+   "sha256": "5963c470154e48aa37b82c9adb73d321ac9a104ba4e51c56952bc379ba217041",
+   "headline": {
+    "effectiveLoan": 300000,
+    "monthlyPI": 1774.6132895203284,
+    "monthlyMI": 0,
+    "totalPayment": 2574.613289520328,
+    "aprRate": 5.986,
+    "cltv": 75,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "Conventional-down25-rate5.875-fico780",
+   "sha256": "5963c470154e48aa37b82c9adb73d321ac9a104ba4e51c56952bc379ba217041",
+   "headline": {
+    "effectiveLoan": 300000,
+    "monthlyPI": 1774.6132895203284,
+    "monthlyMI": 0,
+    "totalPayment": 2574.613289520328,
+    "aprRate": 5.986,
+    "cltv": 75,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "Conventional-down25-rate7.25-fico640",
+   "sha256": "7c7c93293a8a6a0955d9cb58c8aed96b8810db73afd73f91730d576ee8a0bcc2",
+   "headline": {
+    "effectiveLoan": 300000,
+    "monthlyPI": 2046.5288401685702,
+    "monthlyMI": 0,
+    "totalPayment": 2846.5288401685702,
+    "aprRate": 7.377,
+    "cltv": 75,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "Conventional-down25-rate7.25-fico700",
+   "sha256": "7c7c93293a8a6a0955d9cb58c8aed96b8810db73afd73f91730d576ee8a0bcc2",
+   "headline": {
+    "effectiveLoan": 300000,
+    "monthlyPI": 2046.5288401685702,
+    "monthlyMI": 0,
+    "totalPayment": 2846.5288401685702,
+    "aprRate": 7.377,
+    "cltv": 75,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "Conventional-down25-rate7.25-fico780",
+   "sha256": "7c7c93293a8a6a0955d9cb58c8aed96b8810db73afd73f91730d576ee8a0bcc2",
+   "headline": {
+    "effectiveLoan": 300000,
+    "monthlyPI": 2046.5288401685702,
+    "monthlyMI": 0,
+    "totalPayment": 2846.5288401685702,
+    "aprRate": 7.377,
+    "cltv": 75,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "FHA-down3.5-rate5.875-fico640",
+   "sha256": "f31551188d9ac590ced605fe9fda53ce732371a4ce2e3ba496141d75ec3b5241",
+   "headline": {
+    "effectiveLoan": 392755,
+    "monthlyPI": 2323.2941417518555,
+    "monthlyMI": 175.91,
+    "totalPayment": 3299.2041417518553,
+    "aprRate": 6.651,
+    "cltv": 96.5,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "FHA-down3.5-rate5.875-fico700",
+   "sha256": "f31551188d9ac590ced605fe9fda53ce732371a4ce2e3ba496141d75ec3b5241",
+   "headline": {
+    "effectiveLoan": 392755,
+    "monthlyPI": 2323.2941417518555,
+    "monthlyMI": 175.91,
+    "totalPayment": 3299.2041417518553,
+    "aprRate": 6.651,
+    "cltv": 96.5,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "FHA-down3.5-rate5.875-fico780",
+   "sha256": "f31551188d9ac590ced605fe9fda53ce732371a4ce2e3ba496141d75ec3b5241",
+   "headline": {
+    "effectiveLoan": 392755,
+    "monthlyPI": 2323.2941417518555,
+    "monthlyMI": 175.91,
+    "totalPayment": 3299.2041417518553,
+    "aprRate": 6.651,
+    "cltv": 96.5,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "FHA-down3.5-rate7.25-fico640",
+   "sha256": "86470dd8dffcde1aad9184c476b626cd2fa421ca5aee793451ff22f5ee8b4123",
+   "headline": {
+    "effectiveLoan": 392755,
+    "monthlyPI": 2679.281448734689,
+    "monthlyMI": 176.14,
+    "totalPayment": 3655.421448734689,
+    "aprRate": 8.052,
+    "cltv": 96.5,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "FHA-down3.5-rate7.25-fico700",
+   "sha256": "86470dd8dffcde1aad9184c476b626cd2fa421ca5aee793451ff22f5ee8b4123",
+   "headline": {
+    "effectiveLoan": 392755,
+    "monthlyPI": 2679.281448734689,
+    "monthlyMI": 176.14,
+    "totalPayment": 3655.421448734689,
+    "aprRate": 8.052,
+    "cltv": 96.5,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "FHA-down3.5-rate7.25-fico780",
+   "sha256": "86470dd8dffcde1aad9184c476b626cd2fa421ca5aee793451ff22f5ee8b4123",
+   "headline": {
+    "effectiveLoan": 392755,
+    "monthlyPI": 2679.281448734689,
+    "monthlyMI": 176.14,
+    "totalPayment": 3655.421448734689,
+    "aprRate": 8.052,
+    "cltv": 96.5,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "FHA-down5-rate5.875-fico640",
+   "sha256": "d563f9d2067c1635b05ab83433f7ce0ea1b5fbd9780f02e4985a4dfd169e8515",
+   "headline": {
+    "effectiveLoan": 386650,
+    "monthlyPI": 2287.1807613101164,
+    "monthlyMI": 157.43,
+    "totalPayment": 3244.6107613101162,
+    "aprRate": 6.601,
+    "cltv": 95,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "FHA-down5-rate5.875-fico700",
+   "sha256": "d563f9d2067c1635b05ab83433f7ce0ea1b5fbd9780f02e4985a4dfd169e8515",
+   "headline": {
+    "effectiveLoan": 386650,
+    "monthlyPI": 2287.1807613101164,
+    "monthlyMI": 157.43,
+    "totalPayment": 3244.6107613101162,
+    "aprRate": 6.601,
+    "cltv": 95,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "FHA-down5-rate5.875-fico780",
+   "sha256": "d563f9d2067c1635b05ab83433f7ce0ea1b5fbd9780f02e4985a4dfd169e8515",
+   "headline": {
+    "effectiveLoan": 386650,
+    "monthlyPI": 2287.1807613101164,
+    "monthlyMI": 157.43,
+    "totalPayment": 3244.6107613101162,
+    "aprRate": 6.601,
+    "cltv": 95,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "FHA-down5-rate7.25-fico640",
+   "sha256": "bbf0a809c0a7653a58d69816d43b89670ebf7cdb90b0a4c2d2b579ad2a0b8a57",
+   "headline": {
+    "effectiveLoan": 386650,
+    "monthlyPI": 2637.6345868372587,
+    "monthlyMI": 157.64,
+    "totalPayment": 3595.2745868372585,
+    "aprRate": 8.002,
+    "cltv": 95,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "FHA-down5-rate7.25-fico700",
+   "sha256": "bbf0a809c0a7653a58d69816d43b89670ebf7cdb90b0a4c2d2b579ad2a0b8a57",
+   "headline": {
+    "effectiveLoan": 386650,
+    "monthlyPI": 2637.6345868372587,
+    "monthlyMI": 157.64,
+    "totalPayment": 3595.2745868372585,
+    "aprRate": 8.002,
+    "cltv": 95,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "FHA-down5-rate7.25-fico780",
+   "sha256": "bbf0a809c0a7653a58d69816d43b89670ebf7cdb90b0a4c2d2b579ad2a0b8a57",
+   "headline": {
+    "effectiveLoan": 386650,
+    "monthlyPI": 2637.6345868372587,
+    "monthlyMI": 157.64,
+    "totalPayment": 3595.2745868372585,
+    "aprRate": 8.002,
+    "cltv": 95,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "FHA-down10-rate5.875-fico640",
+   "sha256": "e487b76a2625c419117b907c8ba4f5261b7bae302fa07c1ae412fb0ea9bc0e95",
+   "headline": {
+    "effectiveLoan": 366300,
+    "monthlyPI": 2166.802826504321,
+    "monthlyMI": 149.15,
+    "totalPayment": 3115.952826504321,
+    "aprRate": 6.457,
+    "cltv": 90,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "FHA-down10-rate5.875-fico700",
+   "sha256": "e487b76a2625c419117b907c8ba4f5261b7bae302fa07c1ae412fb0ea9bc0e95",
+   "headline": {
+    "effectiveLoan": 366300,
+    "monthlyPI": 2166.802826504321,
+    "monthlyMI": 149.15,
+    "totalPayment": 3115.952826504321,
+    "aprRate": 6.457,
+    "cltv": 90,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "FHA-down10-rate5.875-fico780",
+   "sha256": "e487b76a2625c419117b907c8ba4f5261b7bae302fa07c1ae412fb0ea9bc0e95",
+   "headline": {
+    "effectiveLoan": 366300,
+    "monthlyPI": 2166.802826504321,
+    "monthlyMI": 149.15,
+    "totalPayment": 3115.952826504321,
+    "aprRate": 6.457,
+    "cltv": 90,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "FHA-down10-rate7.25-fico640",
+   "sha256": "9c0f5aa2ced140a6d9e19932aa97ea47183b748424ea200bf85fb2e7175a1ac2",
+   "headline": {
+    "effectiveLoan": 366300,
+    "monthlyPI": 2498.8117138458247,
+    "monthlyMI": 149.34,
+    "totalPayment": 3448.151713845825,
+    "aprRate": 7.871,
+    "cltv": 90,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "FHA-down10-rate7.25-fico700",
+   "sha256": "9c0f5aa2ced140a6d9e19932aa97ea47183b748424ea200bf85fb2e7175a1ac2",
+   "headline": {
+    "effectiveLoan": 366300,
+    "monthlyPI": 2498.8117138458247,
+    "monthlyMI": 149.34,
+    "totalPayment": 3448.151713845825,
+    "aprRate": 7.871,
+    "cltv": 90,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "FHA-down10-rate7.25-fico780",
+   "sha256": "9c0f5aa2ced140a6d9e19932aa97ea47183b748424ea200bf85fb2e7175a1ac2",
+   "headline": {
+    "effectiveLoan": 366300,
+    "monthlyPI": 2498.8117138458247,
+    "monthlyMI": 149.34,
+    "totalPayment": 3448.151713845825,
+    "aprRate": 7.871,
+    "cltv": 90,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "FHA-down20-rate5.875-fico640",
+   "sha256": "ccc07a6895238d54b79f1ba13a73d39124f4ec657fbefb550dd0d9772a40a784",
+   "headline": {
+    "effectiveLoan": 325600,
+    "monthlyPI": 1926.0469568927301,
+    "monthlyMI": 132.57,
+    "totalPayment": 2858.6169568927303,
+    "aprRate": 6.463,
+    "cltv": 80,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "FHA-down20-rate5.875-fico700",
+   "sha256": "ccc07a6895238d54b79f1ba13a73d39124f4ec657fbefb550dd0d9772a40a784",
+   "headline": {
+    "effectiveLoan": 325600,
+    "monthlyPI": 1926.0469568927301,
+    "monthlyMI": 132.57,
+    "totalPayment": 2858.6169568927303,
+    "aprRate": 6.463,
+    "cltv": 80,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "FHA-down20-rate5.875-fico780",
+   "sha256": "ccc07a6895238d54b79f1ba13a73d39124f4ec657fbefb550dd0d9772a40a784",
+   "headline": {
+    "effectiveLoan": 325600,
+    "monthlyPI": 1926.0469568927301,
+    "monthlyMI": 132.57,
+    "totalPayment": 2858.6169568927303,
+    "aprRate": 6.463,
+    "cltv": 80,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "FHA-down20-rate7.25-fico640",
+   "sha256": "f4f18618b3f547b360ba0d69740f3c4aaec1e3c3d71af5840744e59a32b8728a",
+   "headline": {
+    "effectiveLoan": 325600,
+    "monthlyPI": 2221.165967862955,
+    "monthlyMI": 132.75,
+    "totalPayment": 3153.915967862955,
+    "aprRate": 7.877,
+    "cltv": 80,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "FHA-down20-rate7.25-fico700",
+   "sha256": "f4f18618b3f547b360ba0d69740f3c4aaec1e3c3d71af5840744e59a32b8728a",
+   "headline": {
+    "effectiveLoan": 325600,
+    "monthlyPI": 2221.165967862955,
+    "monthlyMI": 132.75,
+    "totalPayment": 3153.915967862955,
+    "aprRate": 7.877,
+    "cltv": 80,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "FHA-down20-rate7.25-fico780",
+   "sha256": "f4f18618b3f547b360ba0d69740f3c4aaec1e3c3d71af5840744e59a32b8728a",
+   "headline": {
+    "effectiveLoan": 325600,
+    "monthlyPI": 2221.165967862955,
+    "monthlyMI": 132.75,
+    "totalPayment": 3153.915967862955,
+    "aprRate": 7.877,
+    "cltv": 80,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "VA-down0-rate5.875-fico640",
+   "sha256": "1bb80ac06779aebb3e7572ba43ec31810df54529d61f507e5b45684cfb1dcb7a",
+   "headline": {
+    "effectiveLoan": 408600,
+    "monthlyPI": 2417.023300326687,
+    "monthlyMI": 0,
+    "totalPayment": 3217.023300326687,
+    "aprRate": 6.164,
+    "cltv": 99.99999999999999,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "VA-down0-rate5.875-fico700",
+   "sha256": "1bb80ac06779aebb3e7572ba43ec31810df54529d61f507e5b45684cfb1dcb7a",
+   "headline": {
+    "effectiveLoan": 408600,
+    "monthlyPI": 2417.023300326687,
+    "monthlyMI": 0,
+    "totalPayment": 3217.023300326687,
+    "aprRate": 6.164,
+    "cltv": 99.99999999999999,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "VA-down0-rate5.875-fico780",
+   "sha256": "1bb80ac06779aebb3e7572ba43ec31810df54529d61f507e5b45684cfb1dcb7a",
+   "headline": {
+    "effectiveLoan": 408600,
+    "monthlyPI": 2417.023300326687,
+    "monthlyMI": 0,
+    "totalPayment": 3217.023300326687,
+    "aprRate": 6.164,
+    "cltv": 99.99999999999999,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "VA-down0-rate7.25-fico640",
+   "sha256": "7a97e762b3570f637314f1d23de6483f777e3f51a02731779af77ba6d75cb3d9",
+   "headline": {
+    "effectiveLoan": 408600,
+    "monthlyPI": 2787.372280309593,
+    "monthlyMI": 0,
+    "totalPayment": 3587.372280309593,
+    "aprRate": 7.57,
+    "cltv": 99.99999999999999,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "VA-down0-rate7.25-fico700",
+   "sha256": "7a97e762b3570f637314f1d23de6483f777e3f51a02731779af77ba6d75cb3d9",
+   "headline": {
+    "effectiveLoan": 408600,
+    "monthlyPI": 2787.372280309593,
+    "monthlyMI": 0,
+    "totalPayment": 3587.372280309593,
+    "aprRate": 7.57,
+    "cltv": 99.99999999999999,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "VA-down0-rate7.25-fico780",
+   "sha256": "7a97e762b3570f637314f1d23de6483f777e3f51a02731779af77ba6d75cb3d9",
+   "headline": {
+    "effectiveLoan": 408600,
+    "monthlyPI": 2787.372280309593,
+    "monthlyMI": 0,
+    "totalPayment": 3587.372280309593,
+    "aprRate": 7.57,
+    "cltv": 99.99999999999999,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "VA-down5-rate5.875-fico640",
+   "sha256": "57a19dd6aef5ef7d45c71782af85d4e274c9cd3307e3268d978342b8d65ed876",
+   "headline": {
+    "effectiveLoan": 385700,
+    "monthlyPI": 2281.561152559969,
+    "monthlyMI": 0,
+    "totalPayment": 3081.561152559969,
+    "aprRate": 6.107,
+    "cltv": 95.00000000000001,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "VA-down5-rate5.875-fico700",
+   "sha256": "57a19dd6aef5ef7d45c71782af85d4e274c9cd3307e3268d978342b8d65ed876",
+   "headline": {
+    "effectiveLoan": 385700,
+    "monthlyPI": 2281.561152559969,
+    "monthlyMI": 0,
+    "totalPayment": 3081.561152559969,
+    "aprRate": 6.107,
+    "cltv": 95.00000000000001,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "VA-down5-rate5.875-fico780",
+   "sha256": "57a19dd6aef5ef7d45c71782af85d4e274c9cd3307e3268d978342b8d65ed876",
+   "headline": {
+    "effectiveLoan": 385700,
+    "monthlyPI": 2281.561152559969,
+    "monthlyMI": 0,
+    "totalPayment": 3081.561152559969,
+    "aprRate": 6.107,
+    "cltv": 95.00000000000001,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "VA-down5-rate7.25-fico640",
+   "sha256": "394ba9b938904a84fc1c1ae094f2f8783f483dcd05a4434a94d5b612538a4c85",
+   "headline": {
+    "effectiveLoan": 385700,
+    "monthlyPI": 2631.153912176725,
+    "monthlyMI": 0,
+    "totalPayment": 3431.153912176725,
+    "aprRate": 7.508,
+    "cltv": 95.00000000000001,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "VA-down5-rate7.25-fico700",
+   "sha256": "394ba9b938904a84fc1c1ae094f2f8783f483dcd05a4434a94d5b612538a4c85",
+   "headline": {
+    "effectiveLoan": 385700,
+    "monthlyPI": 2631.153912176725,
+    "monthlyMI": 0,
+    "totalPayment": 3431.153912176725,
+    "aprRate": 7.508,
+    "cltv": 95.00000000000001,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "VA-down5-rate7.25-fico780",
+   "sha256": "394ba9b938904a84fc1c1ae094f2f8783f483dcd05a4434a94d5b612538a4c85",
+   "headline": {
+    "effectiveLoan": 385700,
+    "monthlyPI": 2631.153912176725,
+    "monthlyMI": 0,
+    "totalPayment": 3431.153912176725,
+    "aprRate": 7.508,
+    "cltv": 95.00000000000001,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "VA-down10-rate5.875-fico640",
+   "sha256": "e543e8234c89c01cfe27e35d12715609f83351e393903520ad78203d20ddf3c9",
+   "headline": {
+    "effectiveLoan": 364500,
+    "monthlyPI": 2156.155146767199,
+    "monthlyMI": 0,
+    "totalPayment": 2956.155146767199,
+    "aprRate": 6.088,
+    "cltv": 90,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "VA-down10-rate5.875-fico700",
+   "sha256": "e543e8234c89c01cfe27e35d12715609f83351e393903520ad78203d20ddf3c9",
+   "headline": {
+    "effectiveLoan": 364500,
+    "monthlyPI": 2156.155146767199,
+    "monthlyMI": 0,
+    "totalPayment": 2956.155146767199,
+    "aprRate": 6.088,
+    "cltv": 90,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "VA-down10-rate5.875-fico780",
+   "sha256": "e543e8234c89c01cfe27e35d12715609f83351e393903520ad78203d20ddf3c9",
+   "headline": {
+    "effectiveLoan": 364500,
+    "monthlyPI": 2156.155146767199,
+    "monthlyMI": 0,
+    "totalPayment": 2956.155146767199,
+    "aprRate": 6.088,
+    "cltv": 90,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "VA-down10-rate7.25-fico640",
+   "sha256": "18b53cfe969af07207be3807bc2efb25e58d6397272468ce0457228e186218c4",
+   "headline": {
+    "effectiveLoan": 364500,
+    "monthlyPI": 2486.532540804813,
+    "monthlyMI": 0,
+    "totalPayment": 3286.532540804813,
+    "aprRate": 7.487,
+    "cltv": 90,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "VA-down10-rate7.25-fico700",
+   "sha256": "18b53cfe969af07207be3807bc2efb25e58d6397272468ce0457228e186218c4",
+   "headline": {
+    "effectiveLoan": 364500,
+    "monthlyPI": 2486.532540804813,
+    "monthlyMI": 0,
+    "totalPayment": 3286.532540804813,
+    "aprRate": 7.487,
+    "cltv": 90,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "VA-down10-rate7.25-fico780",
+   "sha256": "18b53cfe969af07207be3807bc2efb25e58d6397272468ce0457228e186218c4",
+   "headline": {
+    "effectiveLoan": 364500,
+    "monthlyPI": 2486.532540804813,
+    "monthlyMI": 0,
+    "totalPayment": 3286.532540804813,
+    "aprRate": 7.487,
+    "cltv": 90,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "USDA-down0-rate5.875-fico640",
+   "sha256": "d8e62039e0a1931698bead160299afbfb2f64b695781cf7d66febb0fe03d8048",
+   "headline": {
+    "effectiveLoan": 404040.4,
+    "monthlyPI": 2390.0515444770313,
+    "monthlyMI": 117.17,
+    "totalPayment": 3307.2215444770313,
+    "aprRate": 6.414,
+    "cltv": 100,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "USDA-down0-rate5.875-fico700",
+   "sha256": "d8e62039e0a1931698bead160299afbfb2f64b695781cf7d66febb0fe03d8048",
+   "headline": {
+    "effectiveLoan": 404040.4,
+    "monthlyPI": 2390.0515444770313,
+    "monthlyMI": 117.17,
+    "totalPayment": 3307.2215444770313,
+    "aprRate": 6.414,
+    "cltv": 100,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "USDA-down0-rate5.875-fico780",
+   "sha256": "d8e62039e0a1931698bead160299afbfb2f64b695781cf7d66febb0fe03d8048",
+   "headline": {
+    "effectiveLoan": 404040.4,
+    "monthlyPI": 2390.0515444770313,
+    "monthlyMI": 117.17,
+    "totalPayment": 3307.2215444770313,
+    "aprRate": 6.414,
+    "cltv": 100,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "USDA-down0-rate7.25-fico640",
+   "sha256": "a3c138a16def611262992e555fc3d35f3de239e9940bf488896afec5ec8f19f5",
+   "headline": {
+    "effectiveLoan": 404040.4,
+    "monthlyPI": 2756.267770644151,
+    "monthlyMI": 117.33,
+    "totalPayment": 3673.597770644151,
+    "aprRate": 7.811,
+    "cltv": 100,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "USDA-down0-rate7.25-fico700",
+   "sha256": "a3c138a16def611262992e555fc3d35f3de239e9940bf488896afec5ec8f19f5",
+   "headline": {
+    "effectiveLoan": 404040.4,
+    "monthlyPI": 2756.267770644151,
+    "monthlyMI": 117.33,
+    "totalPayment": 3673.597770644151,
+    "aprRate": 7.811,
+    "cltv": 100,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "USDA-down0-rate7.25-fico780",
+   "sha256": "a3c138a16def611262992e555fc3d35f3de239e9940bf488896afec5ec8f19f5",
+   "headline": {
+    "effectiveLoan": 404040.4,
+    "monthlyPI": 2756.267770644151,
+    "monthlyMI": 117.33,
+    "totalPayment": 3673.597770644151,
+    "aprRate": 7.811,
+    "cltv": 100,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "USDA-down2-rate5.875-fico640",
+   "sha256": "773efb3c96c1faf31b095b2c184f0f53ada16e81dfc8d7cbfa4ba025b4a08fa2",
+   "headline": {
+    "effectiveLoan": 395959.6,
+    "monthlyPI": 2342.2505609105115,
+    "monthlyMI": 114.83,
+    "totalPayment": 3257.0805609105114,
+    "aprRate": 6.415,
+    "cltv": 98,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "USDA-down2-rate5.875-fico700",
+   "sha256": "773efb3c96c1faf31b095b2c184f0f53ada16e81dfc8d7cbfa4ba025b4a08fa2",
+   "headline": {
+    "effectiveLoan": 395959.6,
+    "monthlyPI": 2342.2505609105115,
+    "monthlyMI": 114.83,
+    "totalPayment": 3257.0805609105114,
+    "aprRate": 6.415,
+    "cltv": 98,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "USDA-down2-rate5.875-fico780",
+   "sha256": "773efb3c96c1faf31b095b2c184f0f53ada16e81dfc8d7cbfa4ba025b4a08fa2",
+   "headline": {
+    "effectiveLoan": 395959.6,
+    "monthlyPI": 2342.2505609105115,
+    "monthlyMI": 114.83,
+    "totalPayment": 3257.0805609105114,
+    "aprRate": 6.415,
+    "cltv": 98,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "USDA-down2-rate7.25-fico640",
+   "sha256": "5e9243f675b0411362446cc5875874f6b4c38ffdf0e3a7e7e6b29a2c6f8049db",
+   "headline": {
+    "effectiveLoan": 395959.6,
+    "monthlyPI": 2701.14246980537,
+    "monthlyMI": 114.98,
+    "totalPayment": 3616.12246980537,
+    "aprRate": 7.813,
+    "cltv": 98,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "USDA-down2-rate7.25-fico700",
+   "sha256": "5e9243f675b0411362446cc5875874f6b4c38ffdf0e3a7e7e6b29a2c6f8049db",
+   "headline": {
+    "effectiveLoan": 395959.6,
+    "monthlyPI": 2701.14246980537,
+    "monthlyMI": 114.98,
+    "totalPayment": 3616.12246980537,
+    "aprRate": 7.813,
+    "cltv": 98,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "USDA-down2-rate7.25-fico780",
+   "sha256": "5e9243f675b0411362446cc5875874f6b4c38ffdf0e3a7e7e6b29a2c6f8049db",
+   "headline": {
+    "effectiveLoan": 395959.6,
+    "monthlyPI": 2701.14246980537,
+    "monthlyMI": 114.98,
+    "totalPayment": 3616.12246980537,
+    "aprRate": 7.813,
+    "cltv": 98,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "Jumbo-down10-rate5.875-fico640",
+   "sha256": "0ca2b24cc7190a1aeb647b1d9fc3e6fad5b326452c748d09e8ee955ed8990a83",
+   "headline": {
+    "effectiveLoan": 360000,
+    "monthlyPI": 2129.535947424394,
+    "monthlyMI": 0,
+    "totalPayment": 2929.535947424394,
+    "aprRate": 5.971,
+    "cltv": 90,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "Jumbo-down10-rate5.875-fico700",
+   "sha256": "0ca2b24cc7190a1aeb647b1d9fc3e6fad5b326452c748d09e8ee955ed8990a83",
+   "headline": {
+    "effectiveLoan": 360000,
+    "monthlyPI": 2129.535947424394,
+    "monthlyMI": 0,
+    "totalPayment": 2929.535947424394,
+    "aprRate": 5.971,
+    "cltv": 90,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "Jumbo-down10-rate5.875-fico780",
+   "sha256": "0ca2b24cc7190a1aeb647b1d9fc3e6fad5b326452c748d09e8ee955ed8990a83",
+   "headline": {
+    "effectiveLoan": 360000,
+    "monthlyPI": 2129.535947424394,
+    "monthlyMI": 0,
+    "totalPayment": 2929.535947424394,
+    "aprRate": 5.971,
+    "cltv": 90,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "Jumbo-down10-rate7.25-fico640",
+   "sha256": "6a2f6c81bc8f870b21b6e49986d637ce5e1f260ab318620f80e7090d3bd52840",
+   "headline": {
+    "effectiveLoan": 360000,
+    "monthlyPI": 2455.8346082022845,
+    "monthlyMI": 0,
+    "totalPayment": 3255.8346082022845,
+    "aprRate": 7.361,
+    "cltv": 90,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "Jumbo-down10-rate7.25-fico700",
+   "sha256": "6a2f6c81bc8f870b21b6e49986d637ce5e1f260ab318620f80e7090d3bd52840",
+   "headline": {
+    "effectiveLoan": 360000,
+    "monthlyPI": 2455.8346082022845,
+    "monthlyMI": 0,
+    "totalPayment": 3255.8346082022845,
+    "aprRate": 7.361,
+    "cltv": 90,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "Jumbo-down10-rate7.25-fico780",
+   "sha256": "6a2f6c81bc8f870b21b6e49986d637ce5e1f260ab318620f80e7090d3bd52840",
+   "headline": {
+    "effectiveLoan": 360000,
+    "monthlyPI": 2455.8346082022845,
+    "monthlyMI": 0,
+    "totalPayment": 3255.8346082022845,
+    "aprRate": 7.361,
+    "cltv": 90,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "Jumbo-down20-rate5.875-fico640",
+   "sha256": "f066fc4beca4dc7892f5254ea2d9738c0bc4b6d1fb3e8f8048e16b872e6d99e8",
+   "headline": {
+    "effectiveLoan": 320000,
+    "monthlyPI": 1892.9208421550172,
+    "monthlyMI": 0,
+    "totalPayment": 2692.9208421550175,
+    "aprRate": 5.981,
+    "cltv": 80,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "Jumbo-down20-rate5.875-fico700",
+   "sha256": "f066fc4beca4dc7892f5254ea2d9738c0bc4b6d1fb3e8f8048e16b872e6d99e8",
+   "headline": {
+    "effectiveLoan": 320000,
+    "monthlyPI": 1892.9208421550172,
+    "monthlyMI": 0,
+    "totalPayment": 2692.9208421550175,
+    "aprRate": 5.981,
+    "cltv": 80,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "Jumbo-down20-rate5.875-fico780",
+   "sha256": "f066fc4beca4dc7892f5254ea2d9738c0bc4b6d1fb3e8f8048e16b872e6d99e8",
+   "headline": {
+    "effectiveLoan": 320000,
+    "monthlyPI": 1892.9208421550172,
+    "monthlyMI": 0,
+    "totalPayment": 2692.9208421550175,
+    "aprRate": 5.981,
+    "cltv": 80,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "Jumbo-down20-rate7.25-fico640",
+   "sha256": "6932ed3546051a0de970525c3543bf0f6d153678a24246a6e718b66f1c671f1b",
+   "headline": {
+    "effectiveLoan": 320000,
+    "monthlyPI": 2182.9640961798086,
+    "monthlyMI": 0,
+    "totalPayment": 2982.9640961798086,
+    "aprRate": 7.371,
+    "cltv": 80,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "Jumbo-down20-rate7.25-fico700",
+   "sha256": "6932ed3546051a0de970525c3543bf0f6d153678a24246a6e718b66f1c671f1b",
+   "headline": {
+    "effectiveLoan": 320000,
+    "monthlyPI": 2182.9640961798086,
+    "monthlyMI": 0,
+    "totalPayment": 2982.9640961798086,
+    "aprRate": 7.371,
+    "cltv": 80,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "Jumbo-down20-rate7.25-fico780",
+   "sha256": "6932ed3546051a0de970525c3543bf0f6d153678a24246a6e718b66f1c671f1b",
+   "headline": {
+    "effectiveLoan": 320000,
+    "monthlyPI": 2182.9640961798086,
+    "monthlyMI": 0,
+    "totalPayment": 2982.9640961798086,
+    "aprRate": 7.371,
+    "cltv": 80,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "Jumbo-down30-rate5.875-fico640",
+   "sha256": "e79076f7e1fa23e251f66c8f79aa635aa72c4bd55f7c3164c42b3f7d4df58be8",
+   "headline": {
+    "effectiveLoan": 280000,
+    "monthlyPI": 1656.30573688564,
+    "monthlyMI": 0,
+    "totalPayment": 2456.30573688564,
+    "aprRate": 5.993,
+    "cltv": 70,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "Jumbo-down30-rate5.875-fico700",
+   "sha256": "e79076f7e1fa23e251f66c8f79aa635aa72c4bd55f7c3164c42b3f7d4df58be8",
+   "headline": {
+    "effectiveLoan": 280000,
+    "monthlyPI": 1656.30573688564,
+    "monthlyMI": 0,
+    "totalPayment": 2456.30573688564,
+    "aprRate": 5.993,
+    "cltv": 70,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "Jumbo-down30-rate5.875-fico780",
+   "sha256": "e79076f7e1fa23e251f66c8f79aa635aa72c4bd55f7c3164c42b3f7d4df58be8",
+   "headline": {
+    "effectiveLoan": 280000,
+    "monthlyPI": 1656.30573688564,
+    "monthlyMI": 0,
+    "totalPayment": 2456.30573688564,
+    "aprRate": 5.993,
+    "cltv": 70,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "Jumbo-down30-rate7.25-fico640",
+   "sha256": "71c535c96704e7e7d21bcceed5e18026dcfdbc7facee3808abdc43c34dc5a3fc",
+   "headline": {
+    "effectiveLoan": 280000,
+    "monthlyPI": 1910.0935841573323,
+    "monthlyMI": 0,
+    "totalPayment": 2710.0935841573323,
+    "aprRate": 7.384,
+    "cltv": 70,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "Jumbo-down30-rate7.25-fico700",
+   "sha256": "71c535c96704e7e7d21bcceed5e18026dcfdbc7facee3808abdc43c34dc5a3fc",
+   "headline": {
+    "effectiveLoan": 280000,
+    "monthlyPI": 1910.0935841573323,
+    "monthlyMI": 0,
+    "totalPayment": 2710.0935841573323,
+    "aprRate": 7.384,
+    "cltv": 70,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "Jumbo-down30-rate7.25-fico780",
+   "sha256": "71c535c96704e7e7d21bcceed5e18026dcfdbc7facee3808abdc43c34dc5a3fc",
+   "headline": {
+    "effectiveLoan": 280000,
+    "monthlyPI": 1910.0935841573323,
+    "monthlyMI": 0,
+    "totalPayment": 2710.0935841573323,
+    "aprRate": 7.384,
+    "cltv": 70,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "DSCR-down20-rate5.875-fico640",
+   "sha256": "f066fc4beca4dc7892f5254ea2d9738c0bc4b6d1fb3e8f8048e16b872e6d99e8",
+   "headline": {
+    "effectiveLoan": 320000,
+    "monthlyPI": 1892.9208421550172,
+    "monthlyMI": 0,
+    "totalPayment": 2692.9208421550175,
+    "aprRate": 5.981,
+    "cltv": 80,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "DSCR-down20-rate5.875-fico700",
+   "sha256": "f066fc4beca4dc7892f5254ea2d9738c0bc4b6d1fb3e8f8048e16b872e6d99e8",
+   "headline": {
+    "effectiveLoan": 320000,
+    "monthlyPI": 1892.9208421550172,
+    "monthlyMI": 0,
+    "totalPayment": 2692.9208421550175,
+    "aprRate": 5.981,
+    "cltv": 80,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "DSCR-down20-rate5.875-fico780",
+   "sha256": "f066fc4beca4dc7892f5254ea2d9738c0bc4b6d1fb3e8f8048e16b872e6d99e8",
+   "headline": {
+    "effectiveLoan": 320000,
+    "monthlyPI": 1892.9208421550172,
+    "monthlyMI": 0,
+    "totalPayment": 2692.9208421550175,
+    "aprRate": 5.981,
+    "cltv": 80,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "DSCR-down20-rate7.25-fico640",
+   "sha256": "6932ed3546051a0de970525c3543bf0f6d153678a24246a6e718b66f1c671f1b",
+   "headline": {
+    "effectiveLoan": 320000,
+    "monthlyPI": 2182.9640961798086,
+    "monthlyMI": 0,
+    "totalPayment": 2982.9640961798086,
+    "aprRate": 7.371,
+    "cltv": 80,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "DSCR-down20-rate7.25-fico700",
+   "sha256": "6932ed3546051a0de970525c3543bf0f6d153678a24246a6e718b66f1c671f1b",
+   "headline": {
+    "effectiveLoan": 320000,
+    "monthlyPI": 2182.9640961798086,
+    "monthlyMI": 0,
+    "totalPayment": 2982.9640961798086,
+    "aprRate": 7.371,
+    "cltv": 80,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "DSCR-down20-rate7.25-fico780",
+   "sha256": "6932ed3546051a0de970525c3543bf0f6d153678a24246a6e718b66f1c671f1b",
+   "headline": {
+    "effectiveLoan": 320000,
+    "monthlyPI": 2182.9640961798086,
+    "monthlyMI": 0,
+    "totalPayment": 2982.9640961798086,
+    "aprRate": 7.371,
+    "cltv": 80,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "DSCR-down25-rate5.875-fico640",
+   "sha256": "5963c470154e48aa37b82c9adb73d321ac9a104ba4e51c56952bc379ba217041",
+   "headline": {
+    "effectiveLoan": 300000,
+    "monthlyPI": 1774.6132895203284,
+    "monthlyMI": 0,
+    "totalPayment": 2574.613289520328,
+    "aprRate": 5.986,
+    "cltv": 75,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "DSCR-down25-rate5.875-fico700",
+   "sha256": "5963c470154e48aa37b82c9adb73d321ac9a104ba4e51c56952bc379ba217041",
+   "headline": {
+    "effectiveLoan": 300000,
+    "monthlyPI": 1774.6132895203284,
+    "monthlyMI": 0,
+    "totalPayment": 2574.613289520328,
+    "aprRate": 5.986,
+    "cltv": 75,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "DSCR-down25-rate5.875-fico780",
+   "sha256": "5963c470154e48aa37b82c9adb73d321ac9a104ba4e51c56952bc379ba217041",
+   "headline": {
+    "effectiveLoan": 300000,
+    "monthlyPI": 1774.6132895203284,
+    "monthlyMI": 0,
+    "totalPayment": 2574.613289520328,
+    "aprRate": 5.986,
+    "cltv": 75,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "DSCR-down25-rate7.25-fico640",
+   "sha256": "7c7c93293a8a6a0955d9cb58c8aed96b8810db73afd73f91730d576ee8a0bcc2",
+   "headline": {
+    "effectiveLoan": 300000,
+    "monthlyPI": 2046.5288401685702,
+    "monthlyMI": 0,
+    "totalPayment": 2846.5288401685702,
+    "aprRate": 7.377,
+    "cltv": 75,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "DSCR-down25-rate7.25-fico700",
+   "sha256": "7c7c93293a8a6a0955d9cb58c8aed96b8810db73afd73f91730d576ee8a0bcc2",
+   "headline": {
+    "effectiveLoan": 300000,
+    "monthlyPI": 2046.5288401685702,
+    "monthlyMI": 0,
+    "totalPayment": 2846.5288401685702,
+    "aprRate": 7.377,
+    "cltv": 75,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "DSCR-down25-rate7.25-fico780",
+   "sha256": "7c7c93293a8a6a0955d9cb58c8aed96b8810db73afd73f91730d576ee8a0bcc2",
+   "headline": {
+    "effectiveLoan": 300000,
+    "monthlyPI": 2046.5288401685702,
+    "monthlyMI": 0,
+    "totalPayment": 2846.5288401685702,
+    "aprRate": 7.377,
+    "cltv": 75,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "DSCR-down30-rate5.875-fico640",
+   "sha256": "e79076f7e1fa23e251f66c8f79aa635aa72c4bd55f7c3164c42b3f7d4df58be8",
+   "headline": {
+    "effectiveLoan": 280000,
+    "monthlyPI": 1656.30573688564,
+    "monthlyMI": 0,
+    "totalPayment": 2456.30573688564,
+    "aprRate": 5.993,
+    "cltv": 70,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "DSCR-down30-rate5.875-fico700",
+   "sha256": "e79076f7e1fa23e251f66c8f79aa635aa72c4bd55f7c3164c42b3f7d4df58be8",
+   "headline": {
+    "effectiveLoan": 280000,
+    "monthlyPI": 1656.30573688564,
+    "monthlyMI": 0,
+    "totalPayment": 2456.30573688564,
+    "aprRate": 5.993,
+    "cltv": 70,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "DSCR-down30-rate5.875-fico780",
+   "sha256": "e79076f7e1fa23e251f66c8f79aa635aa72c4bd55f7c3164c42b3f7d4df58be8",
+   "headline": {
+    "effectiveLoan": 280000,
+    "monthlyPI": 1656.30573688564,
+    "monthlyMI": 0,
+    "totalPayment": 2456.30573688564,
+    "aprRate": 5.993,
+    "cltv": 70,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "DSCR-down30-rate7.25-fico640",
+   "sha256": "71c535c96704e7e7d21bcceed5e18026dcfdbc7facee3808abdc43c34dc5a3fc",
+   "headline": {
+    "effectiveLoan": 280000,
+    "monthlyPI": 1910.0935841573323,
+    "monthlyMI": 0,
+    "totalPayment": 2710.0935841573323,
+    "aprRate": 7.384,
+    "cltv": 70,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "DSCR-down30-rate7.25-fico700",
+   "sha256": "71c535c96704e7e7d21bcceed5e18026dcfdbc7facee3808abdc43c34dc5a3fc",
+   "headline": {
+    "effectiveLoan": 280000,
+    "monthlyPI": 1910.0935841573323,
+    "monthlyMI": 0,
+    "totalPayment": 2710.0935841573323,
+    "aprRate": 7.384,
+    "cltv": 70,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "DSCR-down30-rate7.25-fico780",
+   "sha256": "71c535c96704e7e7d21bcceed5e18026dcfdbc7facee3808abdc43c34dc5a3fc",
+   "headline": {
+    "effectiveLoan": 280000,
+    "monthlyPI": 1910.0935841573323,
+    "monthlyMI": 0,
+    "totalPayment": 2710.0935841573323,
+    "aprRate": 7.384,
+    "cltv": 70,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "FHA-price150000",
+   "sha256": "858cb713b6c8285bc5bd52c794ffce24b38c7751110afb5c6ed955f8c5970a3b",
+   "headline": {
+    "effectiveLoan": 147283,
+    "monthlyPI": 930.9287470411441,
+    "monthlyMI": 66.01,
+    "totalPayment": 1796.938747041144,
+    "aprRate": 7.361,
+    "cltv": 96.5,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "FHA-price726200",
+   "sha256": "3f68496f820cf420b60f8b62c3783f8d178f96b506f6ad67f5de4ed623a8fcac",
+   "headline": {
+    "effectiveLoan": 713046,
+    "monthlyPI": 4506.935758795649,
+    "monthlyMI": 319.57,
+    "totalPayment": 5626.505758795649,
+    "aprRate": 7.267,
+    "cltv": 96.5,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "FHA-price1100000",
+   "sha256": "d081f7d3fe290b8612c5a8858344d19536ede2dcd4b469ab146df07b4751ef67",
+   "headline": {
+    "effectiveLoan": 1080076,
+    "monthlyPI": 6826.81502542188,
+    "monthlyMI": 660.08,
+    "totalPayment": 8286.89502542188,
+    "aprRate": 7.459,
+    "cltv": 96.5,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "Conventional-term15",
+   "sha256": "fd03c4ef9b88323513afd1d2dcfe2e8f465b509036943a0a2dd11f01d132a22a",
+   "headline": {
+    "effectiveLoan": 360000,
+    "monthlyPI": 3135.986515070516,
+    "monthlyMI": 111,
+    "totalPayment": 4046.986515070516,
+    "aprRate": 6.955,
+    "cltv": 90,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "FHA-term15",
+   "sha256": "d31e0cf6d58ca8620d51af38291e63ae0c18aa614118dcb250eeab9376e54145",
+   "headline": {
+    "effectiveLoan": 366300,
+    "monthlyPI": 3190.86627908425,
+    "monthlyMI": 44.17,
+    "totalPayment": 4035.03627908425,
+    "aprRate": 7.036,
+    "cltv": 90,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "VA-term15",
+   "sha256": "cb459d7b43749ae3c8be70d69d88ce9994558b6717592fa0f70129ecd55a4c5d",
+   "headline": {
+    "effectiveLoan": 364500,
+    "monthlyPI": 3175.1863465088973,
+    "monthlyMI": 0,
+    "totalPayment": 3975.1863465088973,
+    "aprRate": 6.868,
+    "cltv": 90,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "Conventional-term20",
+   "sha256": "7a472b5a8e709a43d82d5f385aa0b1cba0f9345c06a3812c5a9a027a9dee8c53",
+   "headline": {
+    "effectiveLoan": 360000,
+    "monthlyPI": 2684.0632878543597,
+    "monthlyMI": 111,
+    "totalPayment": 3595.0632878543597,
+    "aprRate": 6.921,
+    "cltv": 90,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "FHA-term20",
+   "sha256": "6d4649f3d4f967e1e109f0863ebecc0e1cfae7dcc335d990203d0e161dffa942",
+   "headline": {
+    "effectiveLoan": 366300,
+    "monthlyPI": 2731.0343953918114,
+    "monthlyMI": 148.29,
+    "totalPayment": 3679.3243953918113,
+    "aprRate": 7.243,
+    "cltv": 90,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "VA-term20",
+   "sha256": "287f121ea340c8e2244aa16d059af183a7b51dbe6d443465cd04aba4d792bf43",
+   "headline": {
+    "effectiveLoan": 364500,
+    "monthlyPI": 2717.6140789525393,
+    "monthlyMI": 0,
+    "totalPayment": 3517.6140789525393,
+    "aprRate": 6.794,
+    "cltv": 90,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "VA-usage-firstUse",
+   "sha256": "3e17e7bc731edcc7b7c39bf99d52758a9d8ea5b0214b1bf914696a9610361524",
+   "headline": {
+    "effectiveLoan": 408600,
+    "monthlyPI": 2582.6299439922564,
+    "monthlyMI": 0,
+    "totalPayment": 3382.6299439922564,
+    "aprRate": 6.802,
+    "cltv": 99.99999999999999,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "VA-usage-subsequentUse",
+   "sha256": "98aa21135dfd9547b55f11c8dd189be0d96c03c02e7d9eafd749a549d042397d",
+   "headline": {
+    "effectiveLoan": 413200,
+    "monthlyPI": 2611.7050730729325,
+    "monthlyMI": 0,
+    "totalPayment": 3411.7050730729325,
+    "aprRate": 6.913,
+    "cltv": 100.00000000000003,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "VA-usage-exempt",
+   "sha256": "c00fced47021c3ddd6ec4ed905fb9bb61d871cd79865727eafce05fd317bacf1",
+   "headline": {
+    "effectiveLoan": 400000,
+    "monthlyPI": 2528.272093971861,
+    "monthlyMI": 0,
+    "totalPayment": 3328.272093971861,
+    "aprRate": 6.595,
+    "cltv": 100,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "FHA-ufmip-cash",
+   "sha256": "4b4c09b3fef7972bc1aea75852f37b82ba9584f4a25ee5b8b0059440070bcc42",
+   "headline": {
+    "effectiveLoan": 386000,
+    "monthlyPI": 2439.782570682846,
+    "monthlyMI": 176.02,
+    "totalPayment": 3415.802570682846,
+    "aprRate": 7.301,
+    "cltv": 96.5,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "Conventional-buydown-1/0",
+   "sha256": "163ef0efac23760bd25dd53a5a88a7fdd88fab430cbeb5e7f796b74efeb379b3",
+   "headline": {
+    "effectiveLoan": 360000,
+    "monthlyPI": 2275.444884574675,
+    "monthlyMI": 111,
+    "totalPayment": 3186.444884574675,
+    "aprRate": 6.889,
+    "cltv": 90,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "FHA-buydown-1/0",
+   "sha256": "4a0fc43a405291f0ee70c3e60a829a4637f79b0a06a3f98ee81bf47d0fcf0498",
+   "headline": {
+    "effectiveLoan": 392755,
+    "monthlyPI": 2482.478765669796,
+    "monthlyMI": 176.02,
+    "totalPayment": 3458.498765669796,
+    "aprRate": 7.287,
+    "cltv": 96.5,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "Conventional-buydown-1.5/0.5",
+   "sha256": "e4def11c12b4f60627d2b860e143f3bb27cbc1933f305e140bf921306d836544",
+   "headline": {
+    "effectiveLoan": 360000,
+    "monthlyPI": 2275.444884574675,
+    "monthlyMI": 111,
+    "totalPayment": 3186.444884574675,
+    "aprRate": 6.889,
+    "cltv": 90,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "FHA-buydown-1.5/0.5",
+   "sha256": "d32c758f57a644d8ce023514e6c19e89280f59d79d36dae5ace881bfd86ce536",
+   "headline": {
+    "effectiveLoan": 392755,
+    "monthlyPI": 2482.478765669796,
+    "monthlyMI": 176.02,
+    "totalPayment": 3458.498765669796,
+    "aprRate": 7.287,
+    "cltv": 96.5,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "Conventional-buydown-2/1",
+   "sha256": "fcdb1a3496ae505d733e835ebafc5b127c311c2d9471794bfbedd948e23c085a",
+   "headline": {
+    "effectiveLoan": 360000,
+    "monthlyPI": 2275.444884574675,
+    "monthlyMI": 111,
+    "totalPayment": 3186.444884574675,
+    "aprRate": 6.889,
+    "cltv": 90,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "FHA-buydown-2/1",
+   "sha256": "cbc847f4dadb40c1dc3edd016ae278b6f02e6aafdabde799b73815c70b0eb71f",
+   "headline": {
+    "effectiveLoan": 392755,
+    "monthlyPI": 2482.478765669796,
+    "monthlyMI": 176.02,
+    "totalPayment": 3458.498765669796,
+    "aprRate": 7.287,
+    "cltv": 96.5,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "Conventional-buydown-3/2/1",
+   "sha256": "a4ee4caf4a67d3cc70033c56797b66465467ce7eadb8dd2cdbdb0c3f312cf5fe",
+   "headline": {
+    "effectiveLoan": 360000,
+    "monthlyPI": 2275.444884574675,
+    "monthlyMI": 111,
+    "totalPayment": 3186.444884574675,
+    "aprRate": 6.898,
+    "cltv": 90,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "FHA-buydown-3/2/1",
+   "sha256": "f3daadefa70917facebfea13216c1744626b285eb99c3dc0ad81d2ec25fa6506",
+   "headline": {
+    "effectiveLoan": 392755,
+    "monthlyPI": 2482.478765669796,
+    "monthlyMI": 176.02,
+    "totalPayment": 3458.498765669796,
+    "aprRate": 7.3,
+    "cltv": 96.5,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "DPA-FL Assist 10k TBA-FHA",
+   "sha256": "7b2bf3c1ed1b0f7949a5e178b73ea13cf1d978c5c36906d63aaa56dc6c785289",
+   "headline": {
+    "effectiveLoan": 392755,
+    "monthlyPI": 2482.478765669796,
+    "monthlyMI": 176.02,
+    "totalPayment": 3458.498765669796,
+    "aprRate": 7.305,
+    "cltv": 99,
+    "dpaTotalAmount": 10000
+   }
+  },
+  {
+   "id": "DPA-FL Assist 10k Bond-FHA",
+   "sha256": "7b2bf3c1ed1b0f7949a5e178b73ea13cf1d978c5c36906d63aaa56dc6c785289",
+   "headline": {
+    "effectiveLoan": 392755,
+    "monthlyPI": 2482.478765669796,
+    "monthlyMI": 176.02,
+    "totalPayment": 3458.498765669796,
+    "aprRate": 7.305,
+    "cltv": 99,
+    "dpaTotalAmount": 10000
+   }
+  },
+  {
+   "id": "DPA-FL HLP 12,500 TBA-Conventional",
+   "sha256": "e7e0e4e8dcfa4b22f9289f1ce73249884d541f664db3c154f1770ea1eac72bf9",
+   "headline": {
+    "effectiveLoan": 388000,
+    "monthlyPI": 2452.4239311527053,
+    "monthlyMI": 226.33333333333334,
+    "totalPayment": 3520.9176678589843,
+    "aprRate": 7.156,
+    "cltv": 99.5,
+    "dpaTotalAmount": 10000
+   }
+  },
+  {
+   "id": "DPA-FL HLP 12,500 Bond-FHA",
+   "sha256": "68ee021c7844ae44bd847528aafcf8821980b98fd7b175c5192544273236d4a0",
+   "headline": {
+    "effectiveLoan": 392755,
+    "monthlyPI": 2482.478765669796,
+    "monthlyMI": 176.02,
+    "totalPayment": 3500.6591690427413,
+    "aprRate": 7.305,
+    "cltv": 99,
+    "dpaTotalAmount": 10000
+   }
+  },
+  {
+   "id": "DPA-Hometown Heroes TBA-FHA",
+   "sha256": "bade3e592b08539a5143e35137f938f8bbbafd28997463d7d038b824e7d2c5ec",
+   "headline": {
+    "effectiveLoan": 392755,
+    "monthlyPI": 2482.478765669796,
+    "monthlyMI": 176.02,
+    "totalPayment": 3458.498765669796,
+    "aprRate": 7.305,
+    "cltv": 101.4095,
+    "dpaTotalAmount": 19638
+   }
+  },
+  {
+   "id": "DPA-Hometown Heroes Bond-Conventional",
+   "sha256": "dfe0508e028a3e206ea0198049c770bd580fbceb86c4bead2a3339cf6dda0310",
+   "headline": {
+    "effectiveLoan": 388000,
+    "monthlyPI": 2452.4239311527053,
+    "monthlyMI": 226.33333333333334,
+    "totalPayment": 3478.757264486039,
+    "aprRate": 7.156,
+    "cltv": 101.85,
+    "dpaTotalAmount": 19400
+   }
+  },
+  {
+   "id": "DPA-FL Plus TBA 3% 4% 5%-FHA",
+   "sha256": "7b2bf3c1ed1b0f7949a5e178b73ea13cf1d978c5c36906d63aaa56dc6c785289",
+   "headline": {
+    "effectiveLoan": 392755,
+    "monthlyPI": 2482.478765669796,
+    "monthlyMI": 176.02,
+    "totalPayment": 3458.498765669796,
+    "aprRate": 7.305,
+    "cltv": 99,
+    "dpaTotalAmount": 10000
+   }
+  },
+  {
+   "id": "DPA-PHCD-FHA",
+   "sha256": "5142fbb3d68858e08caef95b4adccc0bab588bf3396bb98eeb8c84e4dc036052",
+   "headline": {
+    "effectiveLoan": 392755,
+    "monthlyPI": 2482.478765669796,
+    "monthlyMI": 176.02,
+    "totalPayment": 3458.498765669796,
+    "aprRate": 7.301,
+    "cltv": 99,
+    "dpaTotalAmount": 10000
+   }
+  },
+  {
+   "id": "DPA-MDEAT-Conventional",
+   "sha256": "4d94675f4acdee8b6652ba0326d686c9aec24a152deb804b2b65dd8987b6dc31",
+   "headline": {
+    "effectiveLoan": 388000,
+    "monthlyPI": 2452.4239311527053,
+    "monthlyMI": 226.33333333333334,
+    "totalPayment": 3478.757264486039,
+    "aprRate": 7.152,
+    "cltv": 99.5,
+    "dpaTotalAmount": 10000
+   }
+  },
+  {
+   "id": "DPA-Access Zero 5%-FHA",
+   "sha256": "4fa943695d042bbb76cde2a5ead718a2934bd0f5198ab86a3d475012ee3c88ff",
+   "headline": {
+    "effectiveLoan": 392755,
+    "monthlyPI": 2482.478765669796,
+    "monthlyMI": 176.02,
+    "totalPayment": 3706.470143418818,
+    "aprRate": 7.301,
+    "cltv": 101.49999999999999,
+    "dpaTotalAmount": 20000
+   }
+  },
+  {
+   "id": "DPA-Access Zero 3.5%-FHA",
+   "sha256": "6ee584f97c74657da847e423a0baea8f284e1a429dc52613a0a5d16dfe92a468",
+   "headline": {
+    "effectiveLoan": 392755,
+    "monthlyPI": 2482.478765669796,
+    "monthlyMI": 176.02,
+    "totalPayment": 3632.0787300941115,
+    "aprRate": 7.301,
+    "cltv": 100,
+    "dpaTotalAmount": 14000
+   }
+  },
+  {
+   "id": "DPA-MIMA-FHA",
+   "sha256": "5db2d2c8c3ae121fac017fe734b62bac58b1b167c52ed7cd12c5f27a1acef1d0",
+   "headline": {
+    "effectiveLoan": 389847,
+    "monthlyPI": 2464.098227546621,
+    "monthlyMI": 174.72,
+    "totalPayment": 3438.8182275466206,
+    "aprRate": 7.301,
+    "cltv": 103.28574692874693,
+    "dpaTotalAmount": 30000
+   }
+  },
+  {
+   "id": "DPA-Custom DPA Amount-Conventional",
+   "sha256": "3f2de0b755a1e6c73291ffab116955ade60a4339ad427d985656a9943fe0c802",
+   "headline": {
+    "effectiveLoan": 380000,
+    "monthlyPI": 2401.8584892732683,
+    "monthlyMI": 174.16666666666666,
+    "totalPayment": 3451.025155939935,
+    "aprRate": 7.037,
+    "cltv": 98.75,
+    "dpaTotalAmount": 15000
+   }
+  },
+  {
+   "id": "DPA-stacked-HHH-PHCD",
+   "sha256": "2cdd9068d5b594309ce379395f296531f29f93053f62e8f8b6bcd0a4b9b1d922",
+   "headline": {
+    "effectiveLoan": 357433,
+    "monthlyPI": 2259.219698411611,
+    "monthlyMI": 145.63,
+    "totalPayment": 3204.849698411611,
+    "aprRate": 7.12,
+    "cltv": 102.73111916461917,
+    "dpaTotalAmount": 59638
+   }
+  },
+  {
+   "id": "Broward-HPA",
+   "sha256": "01f8edcb1d76bf68331265319a156b7066e0be9402ad335e5e333fa046980507",
+   "headline": {
+    "effectiveLoan": 330030,
+    "monthlyPI": 2086.0140979338335,
+    "monthlyMI": 134.46,
+    "totalPayment": 3020.4740979338335,
+    "aprRate": 7.12,
+    "cltv": 101.08869533169533,
+    "dpaTotalAmount": 80000
+   }
+  },
+  {
+   "id": "FL-Broward",
+   "sha256": "e8273db9e7f3d1b76fa7584d9faa313f05e5d35d6dc4b4a680e3c13843d8b245",
+   "headline": {
+    "effectiveLoan": 360000,
+    "monthlyPI": 2275.444884574675,
+    "monthlyMI": 111,
+    "totalPayment": 3186.444884574675,
+    "aprRate": 6.889,
+    "cltv": 90,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "FL-Orange",
+   "sha256": "0a0cb2c6cdd6e42581703b6190c878903bf74540347e5ac255cd10e1b6118f4e",
+   "headline": {
+    "effectiveLoan": 360000,
+    "monthlyPI": 2275.444884574675,
+    "monthlyMI": 111,
+    "totalPayment": 3186.444884574675,
+    "aprRate": 6.889,
+    "cltv": 90,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "FL-Hillsborough",
+   "sha256": "0a0cb2c6cdd6e42581703b6190c878903bf74540347e5ac255cd10e1b6118f4e",
+   "headline": {
+    "effectiveLoan": 360000,
+    "monthlyPI": 2275.444884574675,
+    "monthlyMI": 111,
+    "totalPayment": 3186.444884574675,
+    "aprRate": 6.889,
+    "cltv": 90,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "FL-Palm Beach",
+   "sha256": "0a0cb2c6cdd6e42581703b6190c878903bf74540347e5ac255cd10e1b6118f4e",
+   "headline": {
+    "effectiveLoan": 360000,
+    "monthlyPI": 2275.444884574675,
+    "monthlyMI": 111,
+    "totalPayment": 3186.444884574675,
+    "aprRate": 6.889,
+    "cltv": 90,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "FL-Duval",
+   "sha256": "0a0cb2c6cdd6e42581703b6190c878903bf74540347e5ac255cd10e1b6118f4e",
+   "headline": {
+    "effectiveLoan": 360000,
+    "monthlyPI": 2275.444884574675,
+    "monthlyMI": 111,
+    "totalPayment": 3186.444884574675,
+    "aprRate": 6.889,
+    "cltv": 90,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "State-GA",
+   "sha256": "41210ea1a710f9fffb02481d7ca07573da4a0af00b9face4de06be498a010e62",
+   "headline": {
+    "effectiveLoan": 360000,
+    "monthlyPI": 2275.444884574675,
+    "monthlyMI": 111,
+    "totalPayment": 3186.444884574675,
+    "aprRate": 6.889,
+    "cltv": 90,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "State-MD",
+   "sha256": "4590804bf9949dd50d30cff5698376ffd734eb3d5a4455b04be12704931e7628",
+   "headline": {
+    "effectiveLoan": 360000,
+    "monthlyPI": 2275.444884574675,
+    "monthlyMI": 111,
+    "totalPayment": 3186.444884574675,
+    "aprRate": 6.889,
+    "cltv": 90,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "State-TN",
+   "sha256": "896d3aa0c296d67b356c64e539a33e15c68bc5d24136361d49e8af9e433ffae6",
+   "headline": {
+    "effectiveLoan": 360000,
+    "monthlyPI": 2275.444884574675,
+    "monthlyMI": 111,
+    "totalPayment": 3186.444884574675,
+    "aprRate": 6.889,
+    "cltv": 90,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "State-TX",
+   "sha256": "61e2101e802b3198a47f709331f6913919cebf2686756fec8fde69be8cd581ba",
+   "headline": {
+    "effectiveLoan": 360000,
+    "monthlyPI": 2275.444884574675,
+    "monthlyMI": 111,
+    "totalPayment": 3186.444884574675,
+    "aprRate": 6.889,
+    "cltv": 90,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "State-NC",
+   "sha256": "9d3237e0299559e5f85550150744bf1909293f1a0699aa7e976c4ef1998fbb78",
+   "headline": {
+    "effectiveLoan": 360000,
+    "monthlyPI": 2275.444884574675,
+    "monthlyMI": 111,
+    "totalPayment": 3186.444884574675,
+    "aprRate": 6.889,
+    "cltv": 90,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "State-NJ",
+   "sha256": "2e2b6acfe9aec62d08a5fa64cbbd6925a7d8d81302bcaa9fab96200e2bdd75da",
+   "headline": {
+    "effectiveLoan": 360000,
+    "monthlyPI": 2275.444884574675,
+    "monthlyMI": 111,
+    "totalPayment": 3186.444884574675,
+    "aprRate": 6.889,
+    "cltv": 90,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "Conventional-interest-only",
+   "sha256": "a43b3dd04f3275cb3aa29f2958a11890fd75c1a331ef9144412c4a2dc85a90ae",
+   "headline": {
+    "effectiveLoan": 320000,
+    "monthlyPI": 1733.3333333333333,
+    "monthlyMI": 0,
+    "totalPayment": 2533.333333333333,
+    "aprRate": 6.612,
+    "cltv": 80,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "DSCR-interest-only-prepay",
+   "sha256": "55641a5c45eb9b22a60a100936cd4802eb8b78a8fe6f1f99d041f49b12b87cae",
+   "headline": {
+    "effectiveLoan": 300000,
+    "monthlyPI": 1625,
+    "monthlyMI": 0,
+    "totalPayment": 2425,
+    "aprRate": 6.618,
+    "cltv": 75,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "Conventional-waive-escrows",
+   "sha256": "c7fc93f6121f48bbab922d97d7649a41ffa0b4f5aaeca68f4d0bd3309b235102",
+   "headline": {
+    "effectiveLoan": 320000,
+    "monthlyPI": 2022.6176751774892,
+    "monthlyMI": 0,
+    "totalPayment": 2022.6176751774892,
+    "aprRate": 6.612,
+    "cltv": 80,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "Conventional-waive-escrows-with-mi",
+   "sha256": "c772a673ea810bd1448dbc68765a0c07f7739548154436c26df5e261cc2f01f3",
+   "headline": {
+    "effectiveLoan": 380000,
+    "monthlyPI": 2401.8584892732683,
+    "monthlyMI": 174.16666666666666,
+    "totalPayment": 2576.025155939935,
+    "aprRate": 7.024,
+    "cltv": 95,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "Conventional-custom-mi",
+   "sha256": "ab3374981f4f73314c6a88b51edc6c3ad5344fe251befdc50d0fe18423ba2407",
+   "headline": {
+    "effectiveLoan": 380000,
+    "monthlyPI": 2401.8584892732683,
+    "monthlyMI": 110.83333333333331,
+    "totalPayment": 3312.691822606602,
+    "aprRate": 6.869,
+    "cltv": 95,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "Conventional-mi-buyout-points",
+   "sha256": "c72e19a78c53bd51eb78e8875547a5ad4645a315b09e783329fb6265e7ade2f7",
+   "headline": {
+    "effectiveLoan": 380000,
+    "monthlyPI": 2401.8584892732683,
+    "monthlyMI": 174.16666666666666,
+    "totalPayment": 3376.025155939935,
+    "aprRate": 7.151,
+    "cltv": 95,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "Conventional-points",
+   "sha256": "04ef76e7aa67f27549e4589ea63f60ee99ad71791bc4519f41b4f407d764b333",
+   "headline": {
+    "effectiveLoan": 360000,
+    "monthlyPI": 2275.444884574675,
+    "monthlyMI": 111,
+    "totalPayment": 3186.444884574675,
+    "aprRate": 7.04,
+    "cltv": 90,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "Conventional-credits-emd-grant",
+   "sha256": "cd654fd2554958fff70e9d88d5e6f37eb20b48e5e5a11b0de51513ee154eb9f2",
+   "headline": {
+    "effectiveLoan": 360000,
+    "monthlyPI": 2275.444884574675,
+    "monthlyMI": 111,
+    "totalPayment": 3186.444884574675,
+    "aprRate": 6.889,
+    "cltv": 90,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "Conventional-buyer-pays-transfer",
+   "sha256": "c396d9e6cb8a61d00601cb8949da05fa08805c03aa6a45c362f3d33f5465fea8",
+   "headline": {
+    "effectiveLoan": 360000,
+    "monthlyPI": 2275.444884574675,
+    "monthlyMI": 111,
+    "totalPayment": 3186.444884574675,
+    "aprRate": 6.889,
+    "cltv": 90,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "Conventional-flood-hoa",
+   "sha256": "fb406b0fbda360cbb189ed1ad0b547376724c3a067fbe224790074b54135b79e",
+   "headline": {
+    "effectiveLoan": 360000,
+    "monthlyPI": 2275.444884574675,
+    "monthlyMI": 111,
+    "totalPayment": 3786.444884574675,
+    "aprRate": 6.889,
+    "cltv": 90,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "Conventional-new-construction",
+   "sha256": "670e05b6e5c9c91181cdeb49f10a95bbfa32910fa377ff206183236e3cdf1d8d",
+   "headline": {
+    "effectiveLoan": 360000,
+    "monthlyPI": 2275.444884574675,
+    "monthlyMI": 111,
+    "totalPayment": 3186.444884574675,
+    "aprRate": 6.889,
+    "cltv": 90,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "Conventional-prepaid-overrides",
+   "sha256": "16b8af091e510d3e25e99ba5e1e6b3305c60d532a44a86dbf0d44f73bece05ce",
+   "headline": {
+    "effectiveLoan": 360000,
+    "monthlyPI": 2275.444884574675,
+    "monthlyMI": 111,
+    "totalPayment": 3186.444884574675,
+    "aprRate": 6.889,
+    "cltv": 90,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "USDA-financed-fee",
+   "sha256": "04d22c1a50613bf198a05eabdec507b10913f7481b265330d31c2ad26b9d8811",
+   "headline": {
+    "effectiveLoan": 404040.4,
+    "monthlyPI": 2553.810170393071,
+    "monthlyMI": 117.25,
+    "totalPayment": 3471.060170393071,
+    "aprRate": 7.049,
+    "cltv": 100,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "USDA-cash-fee",
+   "sha256": "6133a6c47a481476a5fc970cbefacd845abba95ae7acc872fe8d2f165463e47e",
+   "headline": {
+    "effectiveLoan": 400000,
+    "monthlyPI": 2528.272093971861,
+    "monthlyMI": 116.08,
+    "totalPayment": 3444.352093971861,
+    "aprRate": 7.049,
+    "cltv": 100,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "USDA-partial-fee",
+   "sha256": "61d37b4a6e8dcf3faa284ae8a60e15aa55ee623f025f8ce58403dc38256dfcf4",
+   "headline": {
+    "effectiveLoan": 402525.25,
+    "monthlyPI": 2544.2333917351175,
+    "monthlyMI": 116.81,
+    "totalPayment": 3461.0433917351174,
+    "aprRate": 7.049,
+    "cltv": 100,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "Zero-price",
+   "sha256": "3e42d3ea5879da22f62b5f7e0f76f55793a3462d87d0342ef0da03b84bb41343",
+   "headline": {
+    "effectiveLoan": 0,
+    "monthlyPI": 0,
+    "monthlyMI": 0,
+    "totalPayment": 800,
+    "aprRate": 6.5,
+    "cltv": 0,
+    "dpaTotalAmount": 0
+   }
+  },
+  {
+   "id": "Zero-rate",
+   "sha256": "129d52b5b3898ec6184205da927774ca75a7ad0191ed85d5883a2fb0b5acd828",
+   "headline": {
+    "effectiveLoan": 360000,
+    "monthlyPI": 0,
+    "monthlyMI": 111,
+    "totalPayment": 911,
+    "aprRate": 0,
+    "cltv": 90,
+    "dpaTotalAmount": 0
+   }
+  }
+ ],
+ "refinance": [
+  {
+   "id": "Conventional-rate-term",
+   "sha256": "5443e6bd53618a24eca1172a7ccb7a12c58d760f9419034b836a7d87dc7a83b7",
+   "headline": {
+    "finalLoanAmount": 313766.0693333295,
+    "monthlyPI": 1931.911657987116,
+    "monthlyMI": 0,
+    "totalMonthlyPayment": 2790.244991320449,
+    "cashToClose": 3.818058758042753e-9,
+    "aprRate": 6.337
+   }
+  },
+  {
+   "id": "Conventional-cashout",
+   "sha256": "b778d212b923ec47bb712b1f2a685f2601b8ff59714f4d05729d149bda5ad5b0",
+   "headline": {
+    "finalLoanAmount": 360000,
+    "monthlyPI": 2216.58192153502,
+    "monthlyMI": 0,
+    "totalMonthlyPayment": 3074.915254868353,
+    "cashToClose": -45630.00913242009,
+    "aprRate": 6.325
+   }
+  },
+  {
+   "id": "Conventional-specific",
+   "sha256": "3b74ab849f4339efa6b36c051f1c09ef83fd247f9c7dbefb57b9c7a394d2f43c",
+   "headline": {
+    "finalLoanAmount": 328964.7069298959,
+    "monthlyPI": 2025.492283899648,
+    "monthlyMI": 0,
+    "totalMonthlyPayment": 2883.825617232981,
+    "cashToClose": -14999.999999996064,
+    "aprRate": 6.333
+   }
+  },
+  {
+   "id": "Conventional-custom",
+   "sha256": "2fd9a27ea2e2ca149a9d50d21070bb7deecb57681fb0a39a5220aa5848234d94",
+   "headline": {
+    "finalLoanAmount": 320000,
+    "monthlyPI": 1970.2950413644623,
+    "monthlyMI": 0,
+    "totalMonthlyPayment": 2828.6283746977956,
+    "cashToClose": -6152.748858447489,
+    "aprRate": 6.335
+   }
+  },
+  {
+   "id": "Conventional-rate5.5",
+   "sha256": "b1c44513ea1b903fb2d0d1d60df69170c90c0bbc7d9f56c0737d9a7a69f0b2f6",
+   "headline": {
+    "finalLoanAmount": 313668.09917392954,
+    "monthlyPI": 1780.9729678437736,
+    "monthlyMI": 0,
+    "totalMonthlyPayment": 2639.306301177107,
+    "cashToClose": 2.3992470232769847e-9,
+    "aprRate": 5.583
+   }
+  },
+  {
+   "id": "Conventional-rate7.75",
+   "sha256": "3f60261b8d066df1789bde315d2b45efcd044eaebfa05db22f93109f0f5ed581",
+   "headline": {
+    "finalLoanAmount": 313962.2014406526,
+    "monthlyPI": 2249.263657547595,
+    "monthlyMI": 0,
+    "totalMonthlyPayment": 3107.596990880928,
+    "cashToClose": 8.840288501232862e-9,
+    "aprRate": 7.845
+   }
+  },
+  {
+   "id": "FHA-rate-term",
+   "sha256": "4ab1665878294be0496e5c5a10d104c4283adde013609741f9b793c1c6ef65f6",
+   "headline": {
+    "finalLoanAmount": 319256,
+    "monthlyPI": 1965.7141053932896,
+    "monthlyMI": 130.04,
+    "totalMonthlyPayment": 2954.0874387266226,
+    "cashToClose": 0.9800000038180587,
+    "aprRate": 6.849
+   }
+  },
+  {
+   "id": "FHA-cashout",
+   "sha256": "cb68048642c79fa0dbd32d6654d6ed9eec4236c379efbbd4b5a42dc018e14202",
+   "headline": {
+    "finalLoanAmount": 360000,
+    "monthlyPI": 2216.58192153502,
+    "monthlyMI": 146.64,
+    "totalMonthlyPayment": 3221.5552548683527,
+    "cashToClose": -39518.49614160857,
+    "aprRate": 6.843
+   }
+  },
+  {
+   "id": "FHA-specific",
+   "sha256": "3e3b521d806cfd48c3d95f64c19b60eb52d35387204d1f082c28d31b0af4094c",
+   "headline": {
+    "finalLoanAmount": 334721,
+    "monthlyPI": 2060.9347704392317,
+    "monthlyMI": 136.34,
+    "totalMonthlyPayment": 3055.608103772565,
+    "cashToClose": -14999.409999996064,
+    "aprRate": 6.847
+   }
+  },
+  {
+   "id": "FHA-custom",
+   "sha256": "1ebc1c56793ecb0cb567abf316fc026a26ba317106d2c490bb38f7b8f21385b1",
+   "headline": {
+    "finalLoanAmount": 325600,
+    "monthlyPI": 2004.7752045883403,
+    "monthlyMI": 132.63,
+    "totalMonthlyPayment": 2995.7385379216735,
+    "cashToClose": -6152.748858447489,
+    "aprRate": 6.848
+   }
+  },
+  {
+   "id": "FHA-rate5.5",
+   "sha256": "8d564255606d5d394d33c2d7427e33c6e904e8c5d4895b3160f16be32e056a9c",
+   "headline": {
+    "finalLoanAmount": 319157,
+    "monthlyPI": 1812.1383430290462,
+    "monthlyMI": 129.9,
+    "totalMonthlyPayment": 2800.3716763623793,
+    "cashToClose": 0.290000002399247,
+    "aprRate": 6.079
+   }
+  },
+  {
+   "id": "FHA-rate7.75",
+   "sha256": "352299f225847daca9937e846f0a67cb8c267eed4b13eb9e0cb784047c68cf47",
+   "headline": {
+    "finalLoanAmount": 319456,
+    "monthlyPI": 2288.621903173106,
+    "monthlyMI": 130.3,
+    "totalMonthlyPayment": 3277.2552365064394,
+    "cashToClose": 0.5400000088402885,
+    "aprRate": 8.392
+   }
+  },
+  {
+   "id": "VA-rate-term",
+   "sha256": "1b32e7f9ef8d4e63ac12c00f723a710a2afefe4cef5a88a38df166b0f2039663",
+   "headline": {
+    "finalLoanAmount": 320512.03982399614,
+    "monthlyPI": 1973.4477586338394,
+    "monthlyMI": 0,
+    "totalMonthlyPayment": 2831.7810919671724,
+    "cashToClose": 3.818058758042753e-9,
+    "aprRate": 6.335
+   }
+  },
+  {
+   "id": "VA-cashout",
+   "sha256": "f23f87fb443988afe990a3e47af99c54631b6bd1203a642b4fbcb85a3382978d",
+   "headline": {
+    "finalLoanAmount": 405000,
+    "monthlyPI": 2493.6546617268973,
+    "monthlyMI": 0,
+    "totalMonthlyPayment": 3351.9879950602303,
+    "cashToClose": -81628.89228974309,
+    "aprRate": 6.317
+   }
+  },
+  {
+   "id": "VA-specific",
+   "sha256": "bbda3483a37aa98119af9e413345055c98e5c9585b51c83fe01b21006bf4e1dc",
+   "headline": {
+    "finalLoanAmount": 336037.4481288887,
+    "monthlyPI": 2069.0403680034906,
+    "monthlyMI": 0,
+    "totalMonthlyPayment": 2927.3737013368236,
+    "cashToClose": -14999.999999996064,
+    "aprRate": 6.331
+   }
+  },
+  {
+   "id": "VA-custom",
+   "sha256": "efe4227f8bcf812c6b3d1927fb302831ac6d6e65d3fb704e0ce70b674164e0d3",
+   "headline": {
+    "finalLoanAmount": 326880,
+    "monthlyPI": 2012.6563847537982,
+    "monthlyMI": 0,
+    "totalMonthlyPayment": 2870.989718087131,
+    "cashToClose": -6152.748858447489,
+    "aprRate": 6.333
+   }
+  },
+  {
+   "id": "VA-rate5.5",
+   "sha256": "405396ed56809c438e425b7a34c3eeddba4697650601b59d10b5ad30278ebd11",
+   "headline": {
+    "finalLoanAmount": 320411.963306169,
+    "monthlyPI": 1819.2638866524146,
+    "monthlyMI": 0,
+    "totalMonthlyPayment": 2677.597219985748,
+    "cashToClose": 2.3992470232769847e-9,
+    "aprRate": 5.581
+   }
+  },
+  {
+   "id": "VA-rate7.75",
+   "sha256": "debb94652364f2f76aeade6b2ca501ad97089a1e61d36a7caa8ce363a3c40201",
+   "headline": {
+    "finalLoanAmount": 320712.38877162663,
+    "monthlyPI": 2297.6228261848682,
+    "monthlyMI": 0,
+    "totalMonthlyPayment": 3155.9561595182013,
+    "cashToClose": 8.840288501232862e-9,
+    "aprRate": 7.843
+   }
+  },
+  {
+   "id": "USDA-rate-term",
+   "sha256": "f5e0f67f663cf1c4ab2b5b0cb002cf191b021f84e8677794c0f7684c29fe4f10",
+   "headline": {
+    "finalLoanAmount": 317003.96,
+    "monthlyPI": 1951.8479077528073,
+    "monthlyMI": 91.97,
+    "totalMonthlyPayment": 2902.1512410861405,
+    "cashToClose": 0,
+    "aprRate": 6.815
+   }
+  },
+  {
+   "id": "USDA-cashout",
+   "sha256": "4f9045aa33ded61d873b89a8bac5dfb16d06d88e9628c1f817401a4a91a3c613",
+   "headline": {
+    "finalLoanAmount": 317003.96,
+    "monthlyPI": 1951.8479077528073,
+    "monthlyMI": 91.97,
+    "totalMonthlyPayment": 2902.1512410861405,
+    "cashToClose": 0,
+    "aprRate": 6.815
+   }
+  },
+  {
+   "id": "USDA-specific",
+   "sha256": "4f9045aa33ded61d873b89a8bac5dfb16d06d88e9628c1f817401a4a91a3c613",
+   "headline": {
+    "finalLoanAmount": 317003.96,
+    "monthlyPI": 1951.8479077528073,
+    "monthlyMI": 91.97,
+    "totalMonthlyPayment": 2902.1512410861405,
+    "cashToClose": 0,
+    "aprRate": 6.815
+   }
+  },
+  {
+   "id": "USDA-custom",
+   "sha256": "9d66e909f48aa7c4d8e11665e3d5911b9924b76d4b9d53f33b7a5cd0ec2e4117",
+   "headline": {
+    "finalLoanAmount": 317003.96,
+    "monthlyPI": 1951.8479077528073,
+    "monthlyMI": 91.97,
+    "totalMonthlyPayment": 2902.1512410861405,
+    "cashToClose": 0,
+    "aprRate": 6.815
+   }
+  },
+  {
+   "id": "USDA-rate5.5",
+   "sha256": "c4b8092997e02dfbf254d0513182ce463cd3b43d5746e25c5e17157afd09e762",
+   "headline": {
+    "finalLoanAmount": 316903.97,
+    "monthlyPI": 1799.3458864919978,
+    "monthlyMI": 91.87,
+    "totalMonthlyPayment": 2749.549219825331,
+    "cashToClose": 0.0031285388195101405,
+    "aprRate": 6.052
+   }
+  },
+  {
+   "id": "USDA-rate7.75",
+   "sha256": "3eece52d38fd56f21a18d80097f5ffca76c9862a8cc1be62b24e6bf0eb112c5f",
+   "headline": {
+    "finalLoanAmount": 317204.11,
+    "monthlyPI": 2272.4890874565863,
+    "monthlyMI": 92.15,
+    "totalMonthlyPayment": 3222.9724207899194,
+    "cashToClose": 0,
+    "aprRate": 8.341
+   }
+  },
+  {
+   "id": "Jumbo-rate-term",
+   "sha256": "5c1bf2a9f17276211477d8f5056898901774b7f3e9c36aff66f1f986e79f853b",
+   "headline": {
+    "finalLoanAmount": 313766.0693333295,
+    "monthlyPI": 1931.911657987116,
+    "monthlyMI": 0,
+    "totalMonthlyPayment": 2790.244991320449,
+    "cashToClose": 3.818058758042753e-9,
+    "aprRate": 6.337
+   }
+  },
+  {
+   "id": "Jumbo-cashout",
+   "sha256": "16b3e415cfe9e00ab22afff41f9398488daf7b7fe829aea46a3eda9e45d5fc9c",
+   "headline": {
+    "finalLoanAmount": 315000,
+    "monthlyPI": 1939.5091813431425,
+    "monthlyMI": 0,
+    "totalMonthlyPayment": 2797.8425146764757,
+    "cashToClose": -1218.0913242009137,
+    "aprRate": 6.336
+   }
+  },
+  {
+   "id": "Jumbo-specific",
+   "sha256": "16b3e415cfe9e00ab22afff41f9398488daf7b7fe829aea46a3eda9e45d5fc9c",
+   "headline": {
+    "finalLoanAmount": 315000,
+    "monthlyPI": 1939.5091813431425,
+    "monthlyMI": 0,
+    "totalMonthlyPayment": 2797.8425146764757,
+    "cashToClose": -1218.0913242009137,
+    "aprRate": 6.336
+   }
+  },
+  {
+   "id": "Jumbo-custom",
+   "sha256": "16b3e415cfe9e00ab22afff41f9398488daf7b7fe829aea46a3eda9e45d5fc9c",
+   "headline": {
+    "finalLoanAmount": 315000,
+    "monthlyPI": 1939.5091813431425,
+    "monthlyMI": 0,
+    "totalMonthlyPayment": 2797.8425146764757,
+    "cashToClose": -1218.0913242009137,
+    "aprRate": 6.336
+   }
+  },
+  {
+   "id": "Jumbo-rate5.5",
+   "sha256": "b79a6e8057e621df60acf39a58f72d7817ba17a1e69eecf963c142946d07f760",
+   "headline": {
+    "finalLoanAmount": 313668.09917392954,
+    "monthlyPI": 1780.9729678437736,
+    "monthlyMI": 0,
+    "totalMonthlyPayment": 2639.306301177107,
+    "cashToClose": 2.3992470232769847e-9,
+    "aprRate": 5.583
+   }
+  },
+  {
+   "id": "Jumbo-rate7.75",
+   "sha256": "ba37dbe637c4f06a662ef5ad5d9323874ebab8978d6196ab74773c4d74a57c5f",
+   "headline": {
+    "finalLoanAmount": 313962.2014406526,
+    "monthlyPI": 2249.263657547595,
+    "monthlyMI": 0,
+    "totalMonthlyPayment": 3107.596990880928,
+    "cashToClose": 8.840288501232862e-9,
+    "aprRate": 7.845
+   }
+  },
+  {
+   "id": "DSCR-rate-term",
+   "sha256": "eba0d04faed7417ad3eecd1a662dcd212d1be7c031a11ec69d071f79f1380cc4",
+   "headline": {
+    "finalLoanAmount": 313766.0693333295,
+    "monthlyPI": 1931.911657987116,
+    "monthlyMI": 0,
+    "totalMonthlyPayment": 2790.244991320449,
+    "cashToClose": 3.818058758042753e-9,
+    "aprRate": 6.337
+   }
+  },
+  {
+   "id": "DSCR-cashout",
+   "sha256": "16b3e415cfe9e00ab22afff41f9398488daf7b7fe829aea46a3eda9e45d5fc9c",
+   "headline": {
+    "finalLoanAmount": 315000,
+    "monthlyPI": 1939.5091813431425,
+    "monthlyMI": 0,
+    "totalMonthlyPayment": 2797.8425146764757,
+    "cashToClose": -1218.0913242009137,
+    "aprRate": 6.336
+   }
+  },
+  {
+   "id": "DSCR-specific",
+   "sha256": "16b3e415cfe9e00ab22afff41f9398488daf7b7fe829aea46a3eda9e45d5fc9c",
+   "headline": {
+    "finalLoanAmount": 315000,
+    "monthlyPI": 1939.5091813431425,
+    "monthlyMI": 0,
+    "totalMonthlyPayment": 2797.8425146764757,
+    "cashToClose": -1218.0913242009137,
+    "aprRate": 6.336
+   }
+  },
+  {
+   "id": "DSCR-custom",
+   "sha256": "16b3e415cfe9e00ab22afff41f9398488daf7b7fe829aea46a3eda9e45d5fc9c",
+   "headline": {
+    "finalLoanAmount": 315000,
+    "monthlyPI": 1939.5091813431425,
+    "monthlyMI": 0,
+    "totalMonthlyPayment": 2797.8425146764757,
+    "cashToClose": -1218.0913242009137,
+    "aprRate": 6.336
+   }
+  },
+  {
+   "id": "DSCR-rate5.5",
+   "sha256": "0718068e5ef19f6e51a44d99259d4e3ffcbdc685fe90aa03a02a8049a8c6e845",
+   "headline": {
+    "finalLoanAmount": 313668.09917392954,
+    "monthlyPI": 1780.9729678437736,
+    "monthlyMI": 0,
+    "totalMonthlyPayment": 2639.306301177107,
+    "cashToClose": 2.3992470232769847e-9,
+    "aprRate": 5.583
+   }
+  },
+  {
+   "id": "DSCR-rate7.75",
+   "sha256": "aa12f559d4c1e56bae568bc63f5af7f7dad9ab308ca5889d7fb3ed68edc18a6e",
+   "headline": {
+    "finalLoanAmount": 313962.2014406526,
+    "monthlyPI": 2249.263657547595,
+    "monthlyMI": 0,
+    "totalMonthlyPayment": 3107.596990880928,
+    "cashToClose": 8.840288501232862e-9,
+    "aprRate": 7.845
+   }
+  },
+  {
+   "id": "VA-cashout-firstUse",
+   "sha256": "f23f87fb443988afe990a3e47af99c54631b6bd1203a642b4fbcb85a3382978d",
+   "headline": {
+    "finalLoanAmount": 405000,
+    "monthlyPI": 2493.6546617268973,
+    "monthlyMI": 0,
+    "totalMonthlyPayment": 3351.9879950602303,
+    "cashToClose": -81628.89228974309,
+    "aprRate": 6.317
+   }
+  },
+  {
+   "id": "VA-cashout-subsequentUse",
+   "sha256": "cfe2d3296e03ff9d92b7f95966b2eb9ffd09903e7b3737bef03a43723c122650",
+   "headline": {
+    "finalLoanAmount": 405000,
+    "monthlyPI": 2493.6546617268973,
+    "monthlyMI": 0,
+    "totalMonthlyPayment": 3351.9879950602303,
+    "cashToClose": -77272.64368890543,
+    "aprRate": 6.317
+   }
+  },
+  {
+   "id": "VA-cashout-exempt",
+   "sha256": "403cee32a366e5af4a2380d430de1c2768b6a113685acf18332217a8cef6affa",
+   "headline": {
+    "finalLoanAmount": 405000,
+    "monthlyPI": 2493.6546617268973,
+    "monthlyMI": 0,
+    "totalMonthlyPayment": 3351.9879950602303,
+    "cashToClose": -90041.92694063927,
+    "aprRate": 6.317
+   }
+  },
+  {
+   "id": "Conventional-waive",
+   "sha256": "3f2ec27362da802954fa96ab96836f39bc721245e1ddc2ea56bb8ae5aafd8e69",
+   "headline": {
+    "finalLoanAmount": 309552.7942317601,
+    "monthlyPI": 1905.9697984854704,
+    "monthlyMI": 0,
+    "totalMonthlyPayment": 1905.9697984854704,
+    "cashToClose": 0,
+    "aprRate": 6.338
+   }
+  },
+  {
+   "id": "Conventional-points",
+   "sha256": "09df53ca78cb25244f56fba849f82f11209cc949ff956386f498d092f9b07a91",
+   "headline": {
+    "finalLoanAmount": 316977.7256998677,
+    "monthlyPI": 1951.6863786544811,
+    "monthlyMI": 0,
+    "totalMonthlyPayment": 2810.0197119878144,
+    "cashToClose": 0.000007844100764486939,
+    "aprRate": 6.433
+   }
+  },
+  {
+   "id": "Conventional-interest-only",
+   "sha256": "c61f209aa821e0384f6516e41d31f9adeead0a6d617ac7f3467a3ca94b81a417",
+   "headline": {
+    "finalLoanAmount": 313766.0693333295,
+    "monthlyPI": 1634.1982777777578,
+    "monthlyMI": 0,
+    "totalMonthlyPayment": 2492.531611111091,
+    "cashToClose": 3.818058758042753e-9,
+    "aprRate": 6.337
+   }
+  },
+  {
+   "id": "Conventional-flood-hoa",
+   "sha256": "fa1f692fc1d67f010abdde6e9d07df24d588343f75cee3d97ff11f9b61ca3599",
+   "headline": {
+    "finalLoanAmount": 315159.337934172,
+    "monthlyPI": 1940.490252410644,
+    "monthlyMI": 0,
+    "totalMonthlyPayment": 3223.823585743977,
+    "cashToClose": 1.9637809600681067e-8,
+    "aprRate": 6.336
+   }
+  },
+  {
+   "id": "Conventional-overrides",
+   "sha256": "07f19e9edbbcf8a3e5765da7d6a727f0a6e362808e3f3185a4ef0dc0dd631b0f",
+   "headline": {
+    "finalLoanAmount": 314464.7004291841,
+    "monthlyPI": 1936.21324981182,
+    "monthlyMI": 0,
+    "totalMonthlyPayment": 2794.5465831451534,
+    "cashToClose": 4.765752237290144e-10,
+    "aprRate": 6.336
+   }
+  },
+  {
+   "id": "Conventional-high-ltv",
+   "sha256": "a21fa74749edaa10ed65403a09ae1b52431a99402f6c2770ddb5180ba283bf2f",
+   "headline": {
+    "finalLoanAmount": 427500,
+    "monthlyPI": 2632.1910318228365,
+    "monthlyMI": 195.9375,
+    "totalMonthlyPayment": 3686.4618651561696,
+    "cashToClose": 7752.114155251142,
+    "aprRate": 6.738
+   }
+  },
+  {
+   "id": "State-GA",
+   "sha256": "b17788f51c0ea9459b488c3fd717789a14a14bff493a0575f78beca746c056a1",
+   "headline": {
+    "finalLoanAmount": 312024.7668097272,
+    "monthlyPI": 1921.1901588378378,
+    "monthlyMI": 0,
+    "totalMonthlyPayment": 2779.523492171171,
+    "cashToClose": 9.986251825466752e-10,
+    "aprRate": 6.337
+   }
+  },
+  {
+   "id": "State-MD",
+   "sha256": "ed81dac43511750811aef6de36d41b7700449323ed63f5a2ed0a3844af8c5dcc",
+   "headline": {
+    "finalLoanAmount": 310622.1642346205,
+    "monthlyPI": 1912.5540935292825,
+    "monthlyMI": 0,
+    "totalMonthlyPayment": 2770.8874268626155,
+    "cashToClose": 3.67435859516263e-10,
+    "aprRate": 6.338
+   }
+  },
+  {
+   "id": "State-TN",
+   "sha256": "f5c9c935e677cc8885699795d84511f0ec705e80990ef84ba7b7ed2efefcad48",
+   "headline": {
+    "finalLoanAmount": 311014.56210586504,
+    "monthlyPI": 1914.9701547166424,
+    "monthlyMI": 0,
+    "totalMonthlyPayment": 2773.3034880499754,
+    "cashToClose": 4.783942131325603e-10,
+    "aprRate": 6.337
+   }
+  },
+  {
+   "id": "State-TX",
+   "sha256": "c36488994d43195dc8709bcf8d3351e4ab4ecdf9e840277f58f51a6cb68b48f8",
+   "headline": {
+    "finalLoanAmount": 311890.4217453498,
+    "monthlyPI": 1920.3629731685426,
+    "monthlyMI": 0,
+    "totalMonthlyPayment": 2778.696306501876,
+    "cashToClose": 6.71207089908421e-10,
+    "aprRate": 6.337
+   }
+  },
+  {
+   "id": "USDA-streamlined",
+   "sha256": "f1478872d4286a1eb382b5b235763bb4e398364875709faf5e8472d775019c68",
+   "headline": {
+    "finalLoanAmount": 317003.96,
+    "monthlyPI": 1951.8479077528073,
+    "monthlyMI": 91.97,
+    "totalMonthlyPayment": 2902.1512410861405,
+    "cashToClose": 0,
+    "aprRate": 6.815
+   }
+  }
+ ]
+}

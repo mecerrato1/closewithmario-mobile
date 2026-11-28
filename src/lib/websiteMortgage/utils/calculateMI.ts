@@ -1,25 +1,48 @@
 // src/utils/calculateMI.ts
-export type LoanType = 'Conventional' | 'FHA' | 'VA' | 'DSCR';
+import { calculateUsdaAnnualFeeSchedule, USDA_ANNUAL_FEE_RATE_PCT } from './usda';
+import { calculateFhaFirstYearMonthlyMip, getFhaMipTerms } from './fhaMortgageInsurance';
+
+export type LoanType = 'Conventional' | 'FHA' | 'VA' | 'USDA' | 'DSCR' | 'Jumbo';
 
 export function calculateMI(
   loanType: LoanType,
   finalLoanAmount: number,
   ltvPercent: number,
-  opts?: { creditScore?: number; termYears?: number }
+  opts?: { creditScore?: number; termYears?: number; noteRatePct?: number; fhaFinanceUfmip?: boolean; fhaBaseLoanAmount?: number }
 ): { monthlyMI: number; annualRatePct: number } {
   const ltv = ltvPercent; // e.g., 97 (not decimal)
   const creditScore = opts?.creditScore ?? 740;
-  const termMonths = (opts?.termYears ?? 30) * 12;
 
-  // FHA (use base amount—remove UFMIP for annual MIP calc)
-  if (loanType === 'FHA') {
-    const baseLoanAmount = finalLoanAmount / 1.0175;
-    const annualRate = ltv > 95 ? 0.0055 : 0.005; // 55 or 50 bps
-    return { monthlyMI: (baseLoanAmount * annualRate) / 12, annualRatePct: annualRate * 100 };
+  if (loanType === 'USDA') {
+    return {
+      monthlyMI: calculateUsdaAnnualFeeSchedule({
+        loanAmount: finalLoanAmount,
+        noteRatePct: opts?.noteRatePct ?? 0,
+        termYears: 30,
+      })[0]?.monthlyFee ?? 0,
+      annualRatePct: USDA_ANNUAL_FEE_RATE_PCT,
+    };
   }
 
-  // VA & DSCR: no MI
-  if (loanType === 'VA' || loanType === 'DSCR') return { monthlyMI: 0, annualRatePct: 0 };
+  // FHA periodic MIP excludes financed UFMIP and uses the first year's average balance.
+  if (loanType === 'FHA') {
+    const baseLoanAmount = opts?.fhaBaseLoanAmount
+      ?? (opts?.fhaFinanceUfmip === false ? finalLoanAmount : finalLoanAmount / 1.0175);
+    const { annualRatePct } = getFhaMipTerms({ baseLoanAmount, ltvPercent: ltv, termYears: opts?.termYears ?? 30 });
+    return {
+      monthlyMI: calculateFhaFirstYearMonthlyMip({
+        loanAmount: finalLoanAmount,
+        noteRatePct: opts?.noteRatePct ?? 0,
+        termYears: opts?.termYears ?? 30,
+        annualMipRatePct: annualRatePct,
+        financeUfmip: opts?.fhaFinanceUfmip,
+      }),
+      annualRatePct,
+    };
+  }
+
+  // VA, DSCR & Jumbo: no MI
+  if (loanType === 'VA' || loanType === 'DSCR' || loanType === 'Jumbo') return { monthlyMI: 0, annualRatePct: 0 };
 
   // Conventional grid (compact, mirrors your former approach)
   if (loanType === 'Conventional') {
