@@ -842,6 +842,14 @@ function LeadsScreen({ onSignOut, session, notificationLead, onNotificationHandl
     newStatus: string,
     options?: { preserveSelectedLead?: boolean }
   ) => {
+    // The database only accepts Nurturing through the Nurturing action (with a reason),
+    // which the lead screen handles.
+    if (newStatus === 'nurturing') {
+      Alert.alert('Open the lead to move it to Nurturing', 'Nurturing needs a reason, which you can add from the lead.');
+      return;
+    }
+    const statusSaveFailed = () =>
+      Alert.alert("Status wasn't changed", 'The status could not be saved. Refresh the lead and try again.');
     try {
       setStatusUpdating(true);
 
@@ -892,13 +900,16 @@ function LeadsScreen({ onSignOut, session, notificationLead, onNotificationHandl
           updateData.tracking_reason = null;
         }
 
-        const { error } = await supabase
+        const { data: saved, error } = await supabase
           .from('leads')
           .update(updateData)
-          .eq('id', id);
+          .eq('id', id)
+          .select('id');
 
-        if (error) {
+        // No error but no row saved means the update was refused, not applied.
+        if (error || !saved?.length) {
           console.error('Error updating lead status:', error);
+          statusSaveFailed();
           return;
         }
 
@@ -924,13 +935,16 @@ function LeadsScreen({ onSignOut, session, notificationLead, onNotificationHandl
           updateData.tracking_reason = null;
         }
 
-        const { error } = await supabase
+        const { data: saved, error } = await supabase
           .from('meta_ads')
           .update(updateData)
-          .eq('id', id);
+          .eq('id', id)
+          .select('id');
 
-        if (error) {
+        // No error but no row saved means the update was refused, not applied.
+        if (error || !saved?.length) {
           console.error('Error updating meta lead status:', error);
+          statusSaveFailed();
           return;
         }
 

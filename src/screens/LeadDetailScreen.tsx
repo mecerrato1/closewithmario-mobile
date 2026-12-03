@@ -40,6 +40,8 @@ import { submittedAtLabel } from '../features/leads/submittedAt';
 import { openingTab } from '../features/leads/openingTab';
 import { LeadDetailHeader } from '../features/leads/LeadDetailHeader';
 import { StatusSheet } from '../features/leads/StatusSheet';
+import { NurtureReasonSheet } from '../features/leads/NurtureReasonSheet';
+import { saveLeadNurture } from '../features/leads/leadNurture';
 import { activityPreview } from '../features/leads/leadPipeline';
 import { dayLabel, timeLabel } from '../features/leads/leadRowPresentation';
 import { isTextSuggestion, readableStatuses, suggestedMessage } from '../features/leads/followUpText';
@@ -2621,6 +2623,7 @@ export function LeadDetailView({
   const preparingTemplateRef = useRef(false);
   const [currentLOInfo, setCurrentLOInfo] = useState<{ firstName: string; lastName: string; phone: string; email: string; aiDraftAccess?: boolean; company?: string } | null>(null);
   const [showStatusPicker, setShowStatusPicker] = useState(false);
+  const [showNurtureSheet, setShowNurtureSheet] = useState(false);
   const [showCallbackModal, setShowCallbackModal] = useState(false);
   const [callbackDate, setCallbackDate] = useState<Date | null>(null);
   const [callbackNote, setCallbackNote] = useState('');
@@ -4291,10 +4294,27 @@ export function LeadDetailView({
 
   const handleDetailStatusChange = async (newStatus: string) => {
     if (!record) return;
+    // Nurturing needs a reason and goes through the server's Nurturing action.
+    if (newStatus === 'nurturing') {
+      if (record.status !== 'nurturing') setShowNurtureSheet(true);
+      return;
+    }
 
     await onStatusChange(selected.source, record.id, newStatus, {
       preserveSelectedLead: true,
     });
+  };
+
+  const handleSaveNurture = async (reason: string): Promise<string | null> => {
+    if (!record) return 'This lead is no longer open.';
+    const result = await saveLeadNurture(authenticatedFetch, CRM_API_BASE_URL, record.id, isMeta ? 'meta' : 'organic', reason);
+    if ('error' in result) return result.error;
+    setShowNurtureSheet(false);
+    onLeadUpdate({ ...record, ...result.lead }, isMeta ? 'meta' : 'lead');
+    if (onInvalidateAttention) void onInvalidateAttention(record.id);
+    // Shows the new "Moved to Nurturing" note in Activity.
+    void detailLoad.refresh();
+    return null;
   };
 
   // Auto-update status from 'new' to 'attempting_contact' when user initiates contact
@@ -6012,6 +6032,13 @@ export function LeadDetailView({
             onMarkMessagesRead?.(selected.id);
           }
         }}
+      />
+
+      <NurtureReasonSheet
+        visible={showNurtureSheet}
+        leadName={fullName}
+        onSave={handleSaveNurture}
+        onClose={() => setShowNurtureSheet(false)}
       />
 
       <StatusSheet
