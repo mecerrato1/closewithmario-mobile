@@ -10,6 +10,8 @@ import { TodayCallsScreen } from './src/features/today/TodayCallsScreen';
 import { useCallQueue } from './src/features/today/useCallQueue';
 import { GioScreen } from './src/features/gio/GioScreen';
 import { useGio } from './src/features/gio/useGio';
+import { GIO } from './src/features/gio/gioImages';
+import { useAiConsent } from './src/features/ai/useAiConsent';
 import { callListRequest, type CallQueueFilter, type CallQueueItem } from './src/features/today/callQueue';
 import { NeedsAdminCard } from './src/features/today/NeedsAdminCard';
 import { useAdminAttention } from './src/features/today/useAdminAttention';
@@ -444,6 +446,11 @@ function LeadsScreen({ onSignOut, session, notificationLead, onNotificationHandl
   };
   const gio = useGio(session?.user?.id, session?.user?.email, usesCallQueue);
   const [showGio, setShowGio] = useState(false);
+  const { requestAiConsent, aiConsentModal } = useAiConsent(session?.user?.id);
+  // Gio sends what is typed to OpenAI, so it opens only after the one-time AI permission.
+  const openGio = async () => {
+    if (await requestAiConsent()) setShowGio(true);
+  };
   const openCallQueueItem = (item: CallQueueItem, action?: 'call' | 'text') =>
     openLeadFromSelection(
       { source: item.leadSource === 'meta' ? 'meta' : 'lead', id: item.leadId },
@@ -1914,7 +1921,7 @@ function LeadsScreen({ onSignOut, session, notificationLead, onNotificationHandl
                 style={styles.profileMenuItem}
                 onPress={() => {
                   setShowProfileMenu(false);
-                  setShowGio(true);
+                  void openGio();
                 }}
               >
                 <View style={styles.profileMenuIconContainer}>
@@ -2012,6 +2019,16 @@ function LeadsScreen({ onSignOut, session, notificationLead, onNotificationHandl
               </Animated.View>
             </View>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+                {gio.available ? (
+                  <TouchableOpacity
+                    accessibilityRole="button"
+                    accessibilityLabel="Ask Gio"
+                    style={styles.gioHeaderButton}
+                    onPress={() => void openGio()}
+                  >
+                    <Image source={GIO.chat} style={styles.gioHeaderImage} resizeMode="contain" />
+                  </TouchableOpacity>
+                ) : null}
                 {/* Notification Bell */}
                 <TouchableOpacity accessibilityRole="button"
                   onPress={() => {
@@ -2437,6 +2454,7 @@ function LeadsScreen({ onSignOut, session, notificationLead, onNotificationHandl
               ))}
           </View>
         </Animated.ScrollView>
+        {aiConsentModal}
         <GioScreen
           visible={showGio}
           firstName={userFirstName === 'there' ? null : userFirstName}

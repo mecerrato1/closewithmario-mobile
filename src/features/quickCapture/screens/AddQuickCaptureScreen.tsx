@@ -26,6 +26,7 @@ import QuickCaptureAttachmentStrip from '../components/QuickCaptureAttachmentStr
 import SelectRealtorModal from '../components/SelectRealtorModal';
 import type { CreateQuickCapturePayload } from '../types';
 import { screenTop } from '../../../lib/screenTop';
+import { useAiConsent } from '../../ai/useAiConsent';
 
 const INK = '#0B1220';
 
@@ -40,6 +41,7 @@ export default function AddQuickCaptureScreen({
   onBack,
   onSuccess,
 }: AddQuickCaptureScreenProps) {
+  const { requestAiConsent, aiConsentModal } = useAiConsent(userId);
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [phone, setPhone] = useState('');
@@ -78,6 +80,8 @@ export default function AddQuickCaptureScreen({
   } = useQuickCaptureAttachments();
 
   const handleScanImage = useCallback(async () => {
+    // The photo goes to OpenAI, so ask first (once per account on this device).
+    if (!(await requestAiConsent())) return;
     const pickImage = async (): Promise<string | null> => {
       return new Promise((resolve) => {
         const launchCamera = async () => {
@@ -176,7 +180,7 @@ export default function AddQuickCaptureScreen({
       clearInterval(messageInterval);
       setScanning(false);
     }
-  }, []);
+  }, [requestAiConsent]);
 
   const formatPhoneDisplay = (value: string): string => {
     const digits = value.replace(/\D/g, '').slice(0, 10);
@@ -483,6 +487,7 @@ export default function AddQuickCaptureScreen({
       </KeyboardAvoidingView>
 
       {/* Realtor Picker Modal */}
+      {aiConsentModal}
       <SelectRealtorModal
         visible={showRealtorPicker}
         userId={userId}

@@ -5,8 +5,8 @@ import { authenticatedFetch } from '../../lib/authenticatedFetch';
 import { fetchLoanOfficerId } from './loanOfficerId';
 import { gioRequestBody, readGioReply, type GioMessage, type GioMode } from './gioChat';
 
-/** Gio chat is held for the release after 1.4.0. Set to true to bring back "Ask Gio". */
-const GIO_CHAT_ENABLED = false;
+/** Turns "Ask Gio" on or off. Back on for 1.4.1. */
+const GIO_CHAT_ENABLED = true;
 
 /**
  * Lives with the dashboard so the conversation survives closing the chat.
