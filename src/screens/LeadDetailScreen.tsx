@@ -2535,7 +2535,7 @@ export type LeadDetailViewProps = {
     id: string,
     newStatus: string,
     options?: { preserveSelectedLead?: boolean }
-  ) => Promise<void>;
+  ) => Promise<Record<string, unknown> | null>;
   session: Session | null;
   loanOfficers: Array<{ id: string; name: string }>;
   userRole: UserRole;
@@ -4300,9 +4300,11 @@ export function LeadDetailView({
       return;
     }
 
-    await onStatusChange(selected.source, record.id, newStatus, {
+    const saved = await onStatusChange(selected.source, record.id, newStatus, {
       preserveSelectedLead: true,
     });
+    // This screen keeps its own copy of the lead; show the saved status right away.
+    if (saved) setRecordOverride({ ...record, ...saved } as Lead | MetaLead);
   };
 
   const handleSaveNurture = async (reason: string): Promise<string | null> => {

@@ -841,12 +841,12 @@ function LeadsScreen({ onSignOut, session, notificationLead, onNotificationHandl
     id: string,
     newStatus: string,
     options?: { preserveSelectedLead?: boolean }
-  ) => {
+  ): Promise<Record<string, unknown> | null> => {
     // The database only accepts Nurturing through the Nurturing action (with a reason),
     // which the lead screen handles.
     if (newStatus === 'nurturing') {
       Alert.alert('Open the lead to move it to Nurturing', 'Nurturing needs a reason, which you can add from the lead.');
-      return;
+      return null;
     }
     const statusSaveFailed = () =>
       Alert.alert("Status wasn't changed", 'The status could not be saved. Refresh the lead and try again.');
@@ -910,12 +910,13 @@ function LeadsScreen({ onSignOut, session, notificationLead, onNotificationHandl
         if (error || !saved?.length) {
           console.error('Error updating lead status:', error);
           statusSaveFailed();
-          return;
+          return null;
         }
 
         updateDirectoryLead('lead', id, updateData);
         // Invalidate AI attention cache after status change
         invalidateAttention(id);
+        return updateData;
       } else {
         const currentLead = metaLeads.find(l => l.id === id);
         const currentIsTracked = currentLead?.is_tracked || false;
@@ -945,12 +946,13 @@ function LeadsScreen({ onSignOut, session, notificationLead, onNotificationHandl
         if (error || !saved?.length) {
           console.error('Error updating meta lead status:', error);
           statusSaveFailed();
-          return;
+          return null;
         }
 
         updateDirectoryLead('meta', id, updateData);
         // Invalidate AI attention cache after status change
         invalidateAttention(id);
+        return updateData;
       }
     } finally {
       setStatusUpdating(false);
