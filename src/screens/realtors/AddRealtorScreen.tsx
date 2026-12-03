@@ -20,6 +20,13 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { useThemeColors } from '../../styles/theme';
 import { createRealtorAndAssign, fetchBrokerages } from '../../lib/supabase/realtors';
+import { supabase } from '../../lib/supabase';
+import {
+  addRealtorToMyList,
+  findRealtorByEmail,
+  realtorDisplayName,
+  type ExistingRealtor,
+} from '../../features/realtors/realtorDirectoryLink';
 import { RelationshipStage, STAGE_CONFIG, LanguageCode, LANGUAGE_OPTIONS } from '../../lib/types/realtors';
 import { formatPhoneNumber } from '../../lib/textTemplates';
 import { 
@@ -30,15 +37,34 @@ import {
 import { getDeviceContacts, PickedContact } from '../../utils/vcard';
 import { screenTop } from '../../lib/screenTop';
 
+export type AddedRealtor = { id: string; name: string };
+
+/** How the screen saves. The default writes with the officer's own session; tests and sample data swap it. */
+export type AddRealtorDeps = {
+  findByEmail: (email: string) => Promise<ExistingRealtor | null>;
+  addToMyList: (realtorId: string, userId: string) => Promise<void>;
+  create: typeof createRealtorAndAssign;
+  uploadPicture: typeof uploadRealtorProfilePicture;
+};
+
+const defaultDeps: AddRealtorDeps = {
+  findByEmail: (email) => findRealtorByEmail(supabase, email),
+  addToMyList: (realtorId, userId) => addRealtorToMyList(supabase, realtorId, userId),
+  create: createRealtorAndAssign,
+  uploadPicture: uploadRealtorProfilePicture,
+};
+
 interface AddRealtorScreenProps {
   userId: string;
   onBack: () => void;
-  onSuccess: () => void;
+  /** Called with the Realtor now on the officer's list, whether new or already in the system. */
+  onSuccess: (realtor: AddedRealtor) => void;
+  deps?: AddRealtorDeps;
 }
 
 const STAGES: RelationshipStage[] = ['hot', 'warm', 'cold'];
 
-export default function AddRealtorScreen({ userId, onBack, onSuccess }: AddRealtorScreenProps) {
+export default function AddRealtorScreen({ userId, onBack, onSuccess, deps = defaultDeps }: AddRealtorScreenProps) {
   const { colors } = useThemeColors();
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
@@ -48,6 +74,8 @@ export default function AddRealtorScreen({ userId, onBack, onSuccess }: AddRealt
   const [notes, setNotes] = useState('');
   const [stage, setStage] = useState<RelationshipStage>('warm');
   const [saving, setSaving] = useState(false);
+  // A Realtor already in the system with this email, offered instead of a duplicate.
+  const [existingRealtor, setExistingRealtor] = useState<ExistingRealtor | null>(null);
   
   // New fields
   const [active, setActive] = useState(true);
@@ -196,7 +224,21 @@ export default function AddRealtorScreen({ userId, onBack, onSuccess }: AddRealt
     }
 
     setSaving(true);
-    const { data, error } = await createRealtorAndAssign(userId, {
+    // A Realtor already in the system can be added to this officer's list instead.
+    try {
+      const match = await deps.findByEmail(email);
+      if (match) {
+        setExistingRealtor(match);
+        setSaving(false);
+        return;
+      }
+    } catch (lookupError) {
+      setSaving(false);
+      Alert.alert('Could not check this email', (lookupError as Error).message || 'Please try again.');
+      return;
+    }
+
+    const { data, error } = await deps.create(userId, {
       first_name: firstName.trim(),
       last_name: lastName.trim(),
       email: email.trim(),
@@ -220,7 +262,7 @@ export default function AddRealtorScreen({ userId, onBack, onSuccess }: AddRealt
     // Upload profile picture if one was selected
     if (profilePictureUri && data) {
       setUploadingPicture(true);
-      const uploadResult = await uploadRealtorProfilePicture(data.realtor_id, profilePictureUri);
+      const uploadResult = await deps.uploadPicture(data.realtor_id, profilePictureUri);
       setUploadingPicture(false);
       
       if (!uploadResult.success) {
@@ -230,7 +272,24 @@ export default function AddRealtorScreen({ userId, onBack, onSuccess }: AddRealt
     }
 
     setSaving(false);
-    onSuccess();
+    if (!data) {
+      Alert.alert('Error', 'The Realtor could not be confirmed. Refresh your Realtors list.');
+      return;
+    }
+    onSuccess({ id: data.realtor_id, name: `${firstName.trim()} ${lastName.trim()}`.trim() });
+  };
+
+  const handleAddExisting = async () => {
+    if (!existingRealtor || saving) return;
+    setSaving(true);
+    try {
+      await deps.addToMyList(existingRealtor.id, userId);
+      setSaving(false);
+      onSuccess({ id: existingRealtor.id, name: realtorDisplayName(existingRealtor) });
+    } catch {
+      setSaving(false);
+      Alert.alert('Not added', 'Could not add this Realtor to your Realtors list. Please try again.');
+    }
   };
 
   return (
@@ -259,7 +318,30 @@ export default function AddRealtorScreen({ userId, onBack, onSuccess }: AddRealt
         style={styles.keyboardView}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
-        <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
+        <ScrollView style={styles.content} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+          {existingRealtor && (
+            <View style={styles.existingBox} accessibilityRole="alert">
+              <Text style={styles.existingText}>
+                <Text style={styles.existingName}>{realtorDisplayName(existingRealtor)}</Text>
+                {existingRealtor.brokerage ? ` (${existingRealtor.brokerage})` : ''} is already in the system with this email.
+                {existingRealtor.active === false ? ' This Realtor is inactive. Ask an administrator to reactivate them.' : ''}
+              </Text>
+              {existingRealtor.active !== false && (
+                <TouchableOpacity
+                  accessibilityRole="button"
+                  style={styles.existingButton}
+                  onPress={() => void handleAddExisting()}
+                  disabled={saving}
+                >
+                  {saving ? (
+                    <ActivityIndicator size="small" color="#FFFFFF" />
+                  ) : (
+                    <Text style={styles.existingButtonText}>Add to my Realtors</Text>
+                  )}
+                </TouchableOpacity>
+              )}
+            </View>
+          )}
           {/* Profile Picture Section */}
           <View style={[styles.section, { backgroundColor: colors.cardBackground, borderColor: colors.border }]}>
             <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>
@@ -348,7 +430,10 @@ export default function AddRealtorScreen({ userId, onBack, onSuccess }: AddRealt
                 placeholder="john@example.com"
                 placeholderTextColor={colors.textSecondary}
                 value={email}
-                onChangeText={setEmail}
+                onChangeText={(text) => {
+                  setEmail(text);
+                  if (existingRealtor) setExistingRealtor(null);
+                }}
                 keyboardType="email-address"
                 autoCapitalize="none"
               />
@@ -741,6 +826,27 @@ export default function AddRealtorScreen({ userId, onBack, onSuccess }: AddRealt
 }
 
 const styles = StyleSheet.create({
+  existingBox: {
+    margin: 16,
+    marginBottom: 0,
+    padding: 14,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#FCD34D',
+    backgroundColor: '#FFFBEB',
+    gap: 10,
+  },
+  existingText: { fontSize: 14, color: '#78350F', lineHeight: 20 },
+  existingName: { fontWeight: '700' },
+  existingButton: {
+    minHeight: 44,
+    borderRadius: 10,
+    backgroundColor: '#2563EB',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 16,
+  },
+  existingButtonText: { color: '#FFFFFF', fontSize: 15, fontWeight: '700' },
   container: {
     flex: 1,
   },

@@ -113,6 +113,9 @@ import {
 } from './src/features/leads/leadListPresentation';
 import { queryIncompleteTodayCallbacks } from './src/features/leads/todayCallbacksQuery';
 import { useAndroidBack } from './src/lib/useAndroidBack';
+import { CaptureLeadsScreen } from './src/features/captureLeads/CaptureLeadsScreen';
+import { captureLeadsStore, useCaptureLeadsState } from './src/features/captureLeads/captureLeadsStore';
+import { canUseCaptureLeads } from './src/features/captureLeads/captureLeadsUi';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 // Enable LayoutAnimation on Android
@@ -270,6 +273,15 @@ function LeadsScreen({ onSignOut, session, notificationLead, onNotificationHandl
   const workspace = useWorkspace();
   const hasWorkspace = workspace.assisted.length > 0 && (userRole === 'loan_officer' || userRole === 'assistant');
   const assisting = hasWorkspace && isAssisting(workspace);
+  // Capture Leads: loan officers only, in their own pipeline. Its screen state outlives this
+  // component (tab switches unmount it), so it lives in a store keyed to the signed-in user.
+  const captureLeadsState = useCaptureLeadsState();
+  useEffect(() => {
+    void captureLeadsStore().load(session?.user?.id ?? null);
+  }, [session?.user?.id]);
+  const captureLeadsAllowed = roleReady && canUseCaptureLeads(userRole, { assisting });
+  const showCaptureLeads = captureLeadsAllowed && captureLeadsState.open;
+  const openCaptureLeads = () => captureLeadsStore().set({ open: true, view: { kind: 'home' }, showQr: false });
   const assistedLoId = hasWorkspace ? pickedLoanOfficerId(workspace) : null;
   const effectiveScope: UserCrmLeadScope = hasWorkspace ? (assisting ? 'assistant' : 'loan_officer') : crmLeadScope;
   const [newLeadOwnerId, setNewLeadOwnerId] = useState<string | null>(null);
@@ -468,7 +480,7 @@ function LeadsScreen({ onSignOut, session, notificationLead, onNotificationHandl
 
   const dashboardOnScreen =
     showDashboard && !showTodayCalls && !selectedLead && !showTeamManagement && !showAdsLibrary &&
-    !showProfileSettings && !showQuickCaptures;
+    !showProfileSettings && !showQuickCaptures && !showCaptureLeads;
   const dashboardScrollY = useMemo(() => new Animated.Value(0), [dashboardOnScreen]);
   const leadAvailability = useLeadAvailability(
     session?.user?.id,
@@ -1489,7 +1501,7 @@ function LeadsScreen({ onSignOut, session, notificationLead, onNotificationHandl
 
   // Android Back closes whatever is on top, one step at a time. Settings handles its own.
   useAndroidBack(
-    !showProfileSettings
+    !showProfileSettings && !showCaptureLeads
       && (showTeamManagement || showAdsLibrary || showQuickCaptures || Boolean(selectedLead) || showTodayCalls || !showDashboard),
     () => {
       if (showTeamManagement) setShowTeamManagement(false);
@@ -1547,6 +1559,17 @@ function LeadsScreen({ onSignOut, session, notificationLead, onNotificationHandl
           setQuickCaptureStartOnAdd(false);
         }}
         startOnAdd={quickCaptureStartOnAdd}
+      />
+    );
+  }
+
+  if (showCaptureLeads && session?.user?.id) {
+    return (
+      <CaptureLeadsScreen
+        userId={session.user.id}
+        onClose={() => undefined}
+        onLeadsChanged={() => void onRefresh()}
+        onSignIn={onSignOut}
       />
     );
   }
@@ -2449,6 +2472,23 @@ function LeadsScreen({ onSignOut, session, notificationLead, onNotificationHandl
               <Text style={styles.dashActionText}>Quick capture</Text>
             </TouchableOpacity>
           </View>
+          {captureLeadsAllowed ? (
+            <TouchableOpacity accessibilityRole="button"
+              accessibilityHint="Your QR code and event sign-ups"
+              style={[styles.dashCard, styles.dashCaptureLeads]}
+              onPress={openCaptureLeads}
+              activeOpacity={0.8}
+            >
+              <View style={[styles.dashCaptureIcon, { backgroundColor: brand.colors.tint }]}>
+                <Ionicons name="qr-code-outline" size={20} color={brand.colors.accentStrong} />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.dashActionText}>Capture Leads</Text>
+                <Text style={styles.dashCaptureHint}>QR sign-up for open houses and events</Text>
+              </View>
+              <Ionicons name="chevron-forward" size={18} color="#94A3B8" />
+            </TouchableOpacity>
+          ) : null}
 
           <View style={styles.dashSectionHeader}>
             <Text style={[styles.dashSectionTitle, { color: colors.textPrimary }]}>Pipeline</Text>
@@ -2580,6 +2620,15 @@ function LeadsScreen({ onSignOut, session, notificationLead, onNotificationHandl
             Leads
             {superAdminMode ? <Text style={styles.superAdminTitleTag}>  SUPER ADMIN</Text> : null}
           </Text>
+          {captureLeadsAllowed && (
+            <TouchableOpacity accessibilityRole="button"
+              accessibilityLabel="Capture Leads"
+              hitSlop={{ top: 10, bottom: 10, left: 8, right: 8 }}
+              onPress={openCaptureLeads}
+            >
+              <Ionicons name="qr-code-outline" size={22} color="#FFFFFF" />
+            </TouchableOpacity>
+          )}
           {showListControls && (
             <>
               <TouchableOpacity accessibilityRole="button"
@@ -3744,6 +3793,7 @@ function RootApp() {
     const nextUserId = nextSession?.user?.id ?? null;
     if (previousUserId !== nextUserId) {
       clearRoleCaches();
+      void captureLeadsStore().clear();
       if (previousUserId !== null) {
         setNotificationLead(null);
         lastHandledNotificationIdRef.current = null;
