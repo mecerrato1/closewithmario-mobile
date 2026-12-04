@@ -45,8 +45,11 @@ import {
   logRealtorActivity,
   fetchRealtorActivity,
   touchRealtor,
-  deleteRealtor,
 } from '../../lib/supabase/realtors';
+import { authenticatedFetch } from '../../lib/authenticatedFetch';
+import { CRM_API_BASE_URL } from '../../features/leads/crmLeadApi';
+import { removeRealtorFromMyList, type RemoveRealtorFetch } from '../../features/realtors/realtorListApi';
+import type { UserRole } from '../../lib/roles';
 import { useRealtorLeads } from '../../features/realtors/useRealtorLeads';
 import { LanguageCode } from '../../lib/types/realtors';
 import RealtorStageBadge from '../../components/realtors/RealtorStageBadge';
@@ -70,6 +73,8 @@ interface RealtorDetailScreenProps {
   onUpdate: () => void;
   onLeadSelect?: (leadId: string, source: 'lead' | 'meta') => void;
   currentLOInfo?: { firstName: string; lastName: string; phone: string; email: string; aiDraftAccess?: boolean } | null;
+  /** Only loan officers have a Realtors list to remove a Realtor from. */
+  userRole?: UserRole;
 }
 
 const STAGES: RelationshipStage[] = ['hot', 'warm', 'cold'];
@@ -106,6 +111,7 @@ export default function RealtorDetailScreen({
   onUpdate,
   onLeadSelect,
   currentLOInfo,
+  userRole,
 }: RealtorDetailScreenProps) {
   const { colors } = useThemeColors();
   const [stage, setStage] = useState<RelationshipStage>(realtor.relationship_stage);
@@ -492,29 +498,48 @@ export default function RealtorDetailScreen({
     }
   };
 
-  const handleDelete = () => {
-    Alert.alert(
-      'Delete Realtor',
-      `Are you sure you want to delete ${fullName}? This action cannot be undone.`,
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Delete',
-          style: 'destructive',
-          onPress: async () => {
-            setSaving(true);
-            const { error } = await deleteRealtor(realtor.realtor_id, userId);
-            setSaving(false);
-            if (error) {
-              Alert.alert('Error', 'Failed to delete realtor. Please try again.');
-            } else {
-              onUpdate();
-              onBack();
-            }
-          },
-        },
-      ]
+  // "Remove from my list": the website removes only this officer's own link to the Realtor.
+  // The shared Realtor record stays in the directory and on leads.
+  const canRemoveFromList = userRole === 'loan_officer';
+  const [removing, setRemoving] = useState(false);
+
+  const removeFromList = async () => {
+    setRemoving(true);
+    const result = await removeRealtorFromMyList(
+      realtor.realtor_id,
+      authenticatedFetch as unknown as RemoveRealtorFetch,
+      CRM_API_BASE_URL
     );
+    setRemoving(false);
+    if (result.ok) {
+      onUpdate();
+      onBack();
+      return;
+    }
+    // Already off the list (for example removed on the website): the list needs to catch up.
+    if (result.kind === 'not_on_list') onUpdate();
+    if (result.kind === 'signin') {
+      Alert.alert('Sign in again', result.message);
+      return;
+    }
+    Alert.alert(
+      'Could not remove',
+      result.message,
+      result.retryable
+        ? [
+            { text: 'Cancel', style: 'cancel' },
+            { text: 'Retry', onPress: () => void removeFromList() },
+          ]
+        : undefined
+    );
+  };
+
+  const handleRemoveFromList = () => {
+    if (removing) return;
+    Alert.alert('Remove from your list?', 'They stay in the shared directory and on your leads.', [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Remove', style: 'destructive', onPress: () => void removeFromList() },
+    ]);
   };
 
   // Handle profile picture change
@@ -605,9 +630,7 @@ export default function RealtorDetailScreen({
         <Text style={styles.headerTitle} numberOfLines={1}>
           {fullName}
         </Text>
-        <TouchableOpacity style={styles.deleteButton} onPress={handleDelete}>
-          <Ionicons name="trash-outline" size={22} color="#FFFFFF" />
-        </TouchableOpacity>
+        <View style={styles.headerSpacer} />
       </View>
 
       <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
@@ -1342,6 +1365,24 @@ export default function RealtorDetailScreen({
           </View>
         </View>
 
+        {canRemoveFromList && (
+          <TouchableOpacity
+            style={[styles.removeButton, removing && { opacity: 0.6 }]}
+            onPress={handleRemoveFromList}
+            disabled={removing}
+            accessibilityRole="button"
+            accessibilityState={{ busy: removing, disabled: removing }}
+            accessibilityHint="Takes this Realtor off your Realtors list. They stay in the shared directory."
+          >
+            {removing ? (
+              <ActivityIndicator size="small" color="#DC2626" />
+            ) : (
+              <Ionicons name="person-remove-outline" size={18} color="#DC2626" />
+            )}
+            <Text style={styles.removeButtonText}>Remove from my list</Text>
+          </TouchableOpacity>
+        )}
+
         <View style={styles.bottomSpacer} />
       </ScrollView>
 
@@ -1400,11 +1441,20 @@ const styles = StyleSheet.create({
   headerSpacer: {
     width: 40,
   },
-  deleteButton: {
-    width: 40,
-    height: 40,
-    justifyContent: 'center',
+  removeButton: {
+    flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    minHeight: 44,
+    marginHorizontal: 16,
+    marginTop: 8,
+    paddingVertical: 12,
+  },
+  removeButtonText: {
+    color: '#DC2626',
+    fontSize: 16,
+    fontWeight: '600',
   },
   content: {
     flex: 1,

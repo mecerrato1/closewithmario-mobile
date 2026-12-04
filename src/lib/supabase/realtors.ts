@@ -284,15 +284,7 @@ export async function fetchAllRealtors(
 // Fetch Single Realtor by ID
 // ============================================================================
 
-export async function fetchRealtorById(
-  realtorId: string,
-  loUserId: string
-): Promise<{ data: AssignedRealtor | null; error: Error | null }> {
-  try {
-    const { data, error } = await supabase
-      .from('realtor_assignments')
-      .select(
-        `
+const ASSIGNMENT_WITH_REALTOR = `
         id,
         lo_user_id,
         relationship_stage,
@@ -318,8 +310,73 @@ export async function fetchRealtorById(
           notes,
           created_at
         )
-      `
-      )
+      `;
+
+function mapAssignmentRow(data: unknown): AssignedRealtor {
+  const row = data as any;
+  return {
+    assignment_id: row.id,
+    lo_user_id: row.lo_user_id,
+    relationship_stage: row.relationship_stage || 'warm',
+    assignment_notes: row.notes,
+    last_touched_at: row.last_touched_at || row.created_at,
+    assigned_at: row.created_at,
+    realtor_id: row.realtors.id,
+    first_name: row.realtors.first_name,
+    last_name: row.realtors.last_name,
+    phone: row.realtors.phone,
+    email: row.realtors.email,
+    brokerage: row.realtors.brokerage,
+    active: row.realtors.active,
+    lead_eligible: row.realtors.lead_eligible ?? false,
+    campaign_eligible: row.realtors.campaign_eligible ?? true,
+    email_opt_out: row.realtors.email_opt_out ?? false,
+    preferred_language: row.realtors.preferred_language || 'en',
+    secondary_language: row.realtors.secondary_language || null,
+    county_filter: row.realtors.county_filter || null,
+    profile_picture_url: row.realtors.profile_picture_url || null,
+    ai_draft_access: row.realtors.ai_draft_access ?? false,
+    notes: row.realtors.notes || null,
+    realtor_created_at: row.realtors.created_at,
+  };
+}
+
+/**
+ * The officer's own Realtors with these IDs (read only), in batches so the request stays short.
+ * Realtors no longer on the officer's list are simply not returned.
+ */
+export async function fetchRealtorsByIds(
+  realtorIds: string[],
+  loUserId: string
+): Promise<{ data: AssignedRealtor[] | null; error: Error | null }> {
+  const ids = Array.from(new Set(realtorIds.filter(Boolean)));
+  const found: AssignedRealtor[] = [];
+  try {
+    for (let index = 0; index < ids.length; index += 100) {
+      const { data, error } = await supabase
+        .from('realtor_assignments')
+        .select(ASSIGNMENT_WITH_REALTOR)
+        .eq('lo_user_id', loUserId)
+        .in('realtor_id', ids.slice(index, index + 100));
+      if (error) return { data: null, error: new Error(error.message) };
+      for (const row of data || []) {
+        if ((row as any).realtors) found.push(mapAssignmentRow(row));
+      }
+    }
+    return { data: found, error: null };
+  } catch (err: any) {
+    return { data: null, error: err instanceof Error ? err : new Error(String(err)) };
+  }
+}
+
+export async function fetchRealtorById(
+  realtorId: string,
+  loUserId: string
+): Promise<{ data: AssignedRealtor | null; error: Error | null }> {
+  try {
+    const { data, error } = await supabase
+      .from('realtor_assignments')
+      .select(ASSIGNMENT_WITH_REALTOR)
       .eq('realtor_id', realtorId)
       .eq('lo_user_id', loUserId)
       .single();
@@ -333,32 +390,7 @@ export async function fetchRealtorById(
       return { data: null, error: new Error('Realtor not found') };
     }
 
-    const row = data as any;
-    const realtor: AssignedRealtor = {
-      assignment_id: row.id,
-      lo_user_id: row.lo_user_id,
-      relationship_stage: row.relationship_stage || 'warm',
-      assignment_notes: row.notes,
-      last_touched_at: row.last_touched_at || row.created_at,
-      assigned_at: row.created_at,
-      realtor_id: row.realtors.id,
-      first_name: row.realtors.first_name,
-      last_name: row.realtors.last_name,
-      phone: row.realtors.phone,
-      email: row.realtors.email,
-      brokerage: row.realtors.brokerage,
-      active: row.realtors.active,
-      lead_eligible: row.realtors.lead_eligible ?? false,
-      campaign_eligible: row.realtors.campaign_eligible ?? true,
-      email_opt_out: row.realtors.email_opt_out ?? false,
-      preferred_language: row.realtors.preferred_language || 'en',
-      secondary_language: row.realtors.secondary_language || null,
-      county_filter: row.realtors.county_filter || null,
-      profile_picture_url: row.realtors.profile_picture_url || null,
-      ai_draft_access: row.realtors.ai_draft_access ?? false,
-      notes: row.realtors.notes || null,
-      realtor_created_at: row.realtors.created_at,
-    };
+    const realtor = mapAssignmentRow(data);
 
     return { data: realtor, error: null };
   } catch (err: any) {
@@ -523,68 +555,6 @@ export async function updateAssignment(
     return { error: null };
   } catch (err: any) {
     console.error('[realtors] updateAssignment exception:', err);
-    return { error: err };
-  }
-}
-
-// ============================================================================
-// Delete Realtor and Assignment
-// ============================================================================
-
-export async function deleteRealtor(
-  realtorId: string,
-  loUserId: string
-): Promise<{ error: Error | null }> {
-  try {
-    // First delete the assignment
-    const { error: assignError } = await supabase
-      .from('realtor_assignments')
-      .delete()
-      .eq('realtor_id', realtorId)
-      .eq('lo_user_id', loUserId);
-
-    if (assignError) {
-      console.error(
-        '[realtors] deleteRealtor assignment error:',
-        assignError.message
-      );
-      return { error: new Error(assignError.message) };
-    }
-
-    // Check if any other assignments exist for this realtor
-    const { data: otherAssignments, error: checkError } = await supabase
-      .from('realtor_assignments')
-      .select('id')
-      .eq('realtor_id', realtorId)
-      .limit(1);
-
-    if (checkError) {
-      console.error(
-        '[realtors] deleteRealtor check error:',
-        checkError.message
-      );
-      return { error: new Error(checkError.message) };
-    }
-
-    // If no other assignments exist, delete the realtor record
-    if (!otherAssignments || otherAssignments.length === 0) {
-      const { error: realtorError } = await supabase
-        .from('realtors')
-        .delete()
-        .eq('id', realtorId);
-
-      if (realtorError) {
-        console.error(
-          '[realtors] deleteRealtor realtor error:',
-          realtorError.message
-        );
-        return { error: new Error(realtorError.message) };
-      }
-    }
-
-    return { error: null };
-  } catch (err: any) {
-    console.error('[realtors] deleteRealtor exception:', err);
     return { error: err };
   }
 }

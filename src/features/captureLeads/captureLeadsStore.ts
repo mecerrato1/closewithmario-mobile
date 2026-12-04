@@ -15,6 +15,10 @@ export type CaptureLeadsState = {
   open: boolean;
   view: CaptureView;
   showQr: boolean;
+  /** Which QR the home screen shows. Buyer is the default. */
+  qrTab: 'buyer' | 'realtor';
+  /** The "Where are you?" label on the Realtor QR, as typed. */
+  realtorPlace: string;
   form: CaptureEventForm | null;
   /** Selected attendee keys per event id. */
   selection: Record<string, string[]>;
@@ -35,13 +39,15 @@ const empty = (userId: string | null): CaptureLeadsState => ({
   open: false,
   view: { kind: 'home' },
   showQr: false,
+  qrTab: 'buyer',
+  realtorPlace: '',
   form: null,
   selection: {},
   overview: null,
   details: {},
 });
 
-type Saved = Pick<CaptureLeadsState, 'open' | 'view' | 'form' | 'selection'>;
+type Saved = Pick<CaptureLeadsState, 'open' | 'view' | 'form' | 'selection' | 'qrTab' | 'realtorPlace'>;
 
 export function createCaptureLeadsStore(storage: KeyValueStore | null, saveDelayMs = 300) {
   let state = empty(null);
@@ -53,7 +59,14 @@ export function createCaptureLeadsStore(storage: KeyValueStore | null, saveDelay
   function persist() {
     if (!storage || !state.userId) return;
     const key = STORAGE_PREFIX + state.userId;
-    const saved: Saved = { open: state.open, view: state.view, form: state.form, selection: state.selection };
+    const saved: Saved = {
+      open: state.open,
+      view: state.view,
+      form: state.form,
+      selection: state.selection,
+      qrTab: state.qrTab,
+      realtorPlace: state.realtorPlace,
+    };
     if (saveTimer) clearTimeout(saveTimer);
     saveTimer = setTimeout(() => {
       saveTimer = null;
@@ -92,6 +105,8 @@ export function createCaptureLeadsStore(storage: KeyValueStore | null, saveDelay
           view: saved.view && typeof saved.view === 'object' && 'kind' in saved.view ? saved.view : { kind: 'home' },
           form: saved.form ?? null,
           selection: saved.selection && typeof saved.selection === 'object' ? saved.selection : {},
+          qrTab: saved.qrTab === 'realtor' ? 'realtor' : 'buyer',
+          realtorPlace: typeof saved.realtorPlace === 'string' ? saved.realtorPlace.slice(0, 500) : '',
         };
         emit();
       } catch {

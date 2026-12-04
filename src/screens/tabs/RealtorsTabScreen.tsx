@@ -1,6 +1,6 @@
 // src/screens/tabs/RealtorsTabScreen.tsx
-import React, { useState, useCallback, useEffect } from 'react';
-import { View, StyleSheet } from 'react-native';
+import React, { useState, useCallback, useEffect, useRef } from 'react';
+import { Alert, View, StyleSheet } from 'react-native';
 import { Session } from '@supabase/supabase-js';
 import RealtorsListScreen from '../realtors/RealtorsListScreen';
 import RealtorDetailScreen from '../realtors/RealtorDetailScreen';
@@ -9,6 +9,8 @@ import { AssignedRealtor } from '../../lib/types/realtors';
 import { supabase } from '../../lib/supabase';
 import { getUserTeamMemberId, type UserRole } from '../../lib/roles';
 import { useAndroidBack } from '../../lib/useAndroidBack';
+import { fetchRealtorById } from '../../lib/supabase/realtors';
+import { takePendingRealtor, useRealtorNavigation } from '../../features/realtors/realtorNavigation';
 
 type ScreenState =
   | { screen: 'list' }
@@ -29,6 +31,30 @@ export default function RealtorsTabScreen({ session, onClose, onNavigateToLead, 
   const [currentLOInfo, setCurrentLOInfo] = useState<{ firstName: string; lastName: string; phone: string; email: string; aiDraftAccess?: boolean } | null>(null);
 
   const userId = session?.user?.id;
+
+  // Another screen (Capture Leads) asked to open a Realtor, or said the list changed.
+  const { pendingRealtorId, listVersion } = useRealtorNavigation();
+  useEffect(() => {
+    if (listVersion > 0) setRefreshKey((key) => key + 1);
+  }, [listVersion]);
+  const mountedRef = useRef(true);
+  useEffect(
+    () => () => {
+      mountedRef.current = false;
+    },
+    []
+  );
+  useEffect(() => {
+    if (!pendingRealtorId || !userId) return;
+    // Taking it clears the request, so this runs once per tap.
+    const realtorId = takePendingRealtor();
+    if (!realtorId) return;
+    void fetchRealtorById(realtorId, userId).then(({ data }) => {
+      if (!mountedRef.current) return;
+      if (data) setScreenState({ screen: 'detail', realtor: data });
+      else Alert.alert('Not on your list', 'This Realtor is no longer on your Realtors list.');
+    });
+  }, [pendingRealtorId, userId]);
 
   // Fetch LO info for templates (same approach as LeadDetailScreen)
   useEffect(() => {
@@ -120,6 +146,7 @@ export default function RealtorsTabScreen({ session, onClose, onNavigateToLead, 
         onUpdate={handleUpdate}
         onLeadSelect={onNavigateToLead}
         currentLOInfo={currentLOInfo}
+        userRole={userRole}
       />
     );
   }

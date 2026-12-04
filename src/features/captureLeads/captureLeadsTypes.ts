@@ -19,6 +19,18 @@ export type CaptureEvent = {
 
 export type CaptureCohostOption = { id: string; name: string };
 
+/** A Realtor the officer's Realtor QR put on their Realtors list. */
+export type CaptureRealtorAdd = {
+  realtorId: string;
+  name: string;
+  /** ISO timestamp. */
+  addedAt: string;
+  /** The place label that was on the QR when the Realtor scanned it. */
+  place: string | null;
+  /** true: a new Realtor record. false: an existing Realtor added to this officer's list. */
+  created: boolean;
+};
+
 export type CaptureOverview = {
   signupUrl: string;
   brand: 'close-with-mario' | 'agent-lo-connect';
@@ -26,6 +38,12 @@ export type CaptureOverview = {
   cohostOptions: CaptureCohostOption[];
   events: (CaptureEvent & { signups: number; needsReview: number })[];
   general: { signups: number; needsReview: number };
+  /** The officer's Realtor QR link. Missing from an older server: the Realtor QR is hidden. */
+  connectUrl?: string;
+  /** Newest first, up to 10. */
+  recentRealtors?: CaptureRealtorAdd[];
+  /** The list could not be read; the rest of the overview is still good. */
+  recentRealtorsUnavailable?: boolean;
 };
 
 export type CaptureAttendee = {

@@ -130,7 +130,7 @@ export type CohostChoice = { id: string | null; label: string; disabled: boolean
 export function cohostChoices(
   options: readonly CaptureCohostOption[],
   form: Pick<CaptureEventForm, 'cohostRealtorId' | 'savedCohostName'>,
-  query = '',
+  query = ''
 ): CohostChoice[] {
   const needle = query.trim().toLowerCase();
   const matches = (label: string) => !needle || label.toLowerCase().includes(needle);
@@ -148,7 +148,7 @@ export function cohostChoices(
 
 export function cohostLabel(
   options: readonly CaptureCohostOption[],
-  form: Pick<CaptureEventForm, 'cohostRealtorId' | 'savedCohostName'>,
+  form: Pick<CaptureEventForm, 'cohostRealtorId' | 'savedCohostName'>
 ) {
   if (!form.cohostRealtorId) return 'No co-host';
   const option = options.find((item) => item.id === form.cohostRealtorId);
@@ -168,7 +168,7 @@ export function withCohostOption(options: readonly CaptureCohostOption[], added:
 export function applyAddedCohost<O extends { cohostOptions: CaptureCohostOption[] }>(
   overview: O,
   form: CaptureEventForm,
-  added: CaptureCohostOption,
+  added: CaptureCohostOption
 ): { overview: O; form: CaptureEventForm } {
   return {
     overview: { ...overview, cohostOptions: withCohostOption(overview.cohostOptions, added) },
@@ -204,13 +204,57 @@ export function markContactedBatches(selected: readonly string[], attendees: rea
 }
 
 export function markContactedMessage(updated: number, skipped: number) {
-  return `${plural(updated, 'lead')} marked Contacted${skipped ? `; ${skipped} already further along were left as they were` : ''}.`;
+  return `${plural(updated, 'lead')} marked Contacted${
+    skipped ? `; ${skipped} already further along were left as they were` : ''
+  }.`;
 }
 
-export function captureQrFileName(signupUrl: string) {
-  const slug = /^https?:\/\/[^/]+\/([^/?#]+)/i.exec(signupUrl)?.[1] || 'signup';
-  return `${slug.replace(/[^A-Za-z0-9-]/g, '') || 'signup'}-signup-qr.png`;
+export type CaptureQrKind = 'buyer' | 'realtor';
+
+/** `<slug>-signup-qr.png` for the buyer QR, `<slug>-realtor-qr.png` for the Realtor QR. */
+export function captureQrFileName(link: string, kind: CaptureQrKind = 'buyer') {
+  const slug = /^https?:\/\/[^/]+\/([^/?#]+)/i.exec(link)?.[1] || 'signup';
+  return `${slug.replace(/[^A-Za-z0-9-]/g, '') || 'signup'}-${kind === 'realtor' ? 'realtor' : 'signup'}-qr.png`;
 }
+
+/** Longest "where are you" label on the Realtor QR. Same as the website. */
+export const REALTOR_CONNECT_PLACE_MAX = 80;
+
+const hasControlCharacter = (value: string) =>
+  Array.from(value).some((character) => {
+    const code = character.charCodeAt(0);
+    return code < 32 || code === 127;
+  });
+
+/**
+ * One line of plain text, or null. Extra spaces collapse; control characters drop the label.
+ * Mirrors normalizeRealtorConnectPlace in the web repo's src/lib/realtorConnect.ts.
+ */
+export function normalizeRealtorConnectPlace(value: unknown): string | null {
+  if (typeof value !== 'string') return null;
+  const label = value.replace(/\s+/g, ' ').trim();
+  if (!label || hasControlCharacter(value.replace(/[\t\n\r]/g, ' '))) return null;
+  return label.slice(0, REALTOR_CONNECT_PLACE_MAX).trim() || null;
+}
+
+/** The Realtor QR link, with the place label when there is one. */
+export function realtorConnectLink(connectUrl: string, place: unknown) {
+  const label = normalizeRealtorConnectPlace(place);
+  return label ? `${connectUrl}?at=${encodeURIComponent(label)}` : connectUrl;
+}
+
+const addedDay = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' });
+const addedTime = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit' });
+
+/** "Dec 3, 6:05 PM · Doral Chamber mixer", in the device's time zone. */
+export function realtorAddedLine(add: { addedAt: string; place: string | null }) {
+  const time = Date.parse(add.addedAt);
+  // Day and time are formatted apart: some engines join them with " at " instead of ", ".
+  const when = Number.isFinite(time) ? `${addedDay.format(new Date(time))}, ${addedTime.format(new Date(time))}` : '';
+  return [when, add.place?.trim()].filter(Boolean).join(' · ');
+}
+
+export const realtorAddBadge = (add: { created: boolean }) => (add.created ? 'New Realtor' : 'Added to your list');
 
 export function shareText(overview: { officerName: string }, liveEventName: string | null) {
   return liveEventName ? `Sign in for ${liveEventName}` : `Sign up to stay in touch with ${overview.officerName}`;

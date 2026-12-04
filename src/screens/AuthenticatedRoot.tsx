@@ -15,6 +15,7 @@ import { loadAssistantAccess } from '../features/session/assistantAccess';
 import { configureWorkspace, resetWorkspace } from '../features/session/workspace';
 import { readWorkspaceMode } from '../features/session/workspaceMemory';
 import { useAndroidBack } from '../lib/useAndroidBack';
+import { useRealtorNavigation } from '../features/realtors/realtorNavigation';
 
 interface AuthenticatedRootProps {
   session: Session;
@@ -56,6 +57,12 @@ export default function AuthenticatedRoot({
   const [roleFailed, setRoleFailed] = useState(false);
   const [roleAttempt, setRoleAttempt] = useState(0);
   const superAdminMode = useSuperAdminMode(session?.user?.email);
+  // Capture Leads can ask to open a Realtor; the Realtors tab opens their detail screen.
+  const { pendingRealtorId } = useRealtorNavigation();
+  useEffect(() => {
+    if (pendingRealtorId) setActiveTab('realtors');
+  }, [pendingRealtorId]);
+
 
   useEffect(() => {
     // Reset first so nothing from a previous account can render for this one.

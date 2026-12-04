@@ -2,7 +2,7 @@
 // Loaded by captureFixtures() only when __DEV__ and EXPO_PUBLIC_CAPTURE_LEADS_FIXTURES=1. Nothing here sends a request.
 import type { AddRealtorDeps } from '../../screens/realtors/AddRealtorScreen';
 import { CaptureLeadsError, type CaptureLeadsApi } from './captureLeadsApi';
-import type { CaptureAttendee, CaptureDetail, CaptureEvent, CaptureOverview, CaptureUnresolved } from './captureLeadsTypes';
+import type { CaptureAttendee, CaptureDetail, CaptureEvent, CaptureOverview, CaptureRealtorAdd, CaptureUnresolved } from './captureLeadsTypes';
 import { GENERAL_EVENT_ID } from './captureLeadsTypes';
 import { utcToZonedLocal } from './zonedTime';
 
@@ -77,6 +77,11 @@ export function createFixtureCaptureLeadsApi(): CaptureLeadsApi & { addCohost(id
     [events[2].id]: { event: events[2], attendees: [attendee(7, 'contacted'), attendee(8, 'new'), attendee(9, 'closed')], unresolved: [] },
     [GENERAL_EVENT_ID]: { event: null, attendees: [attendee(10, 'new'), attendee(11, 'attempting_contact')], unresolved: [] },
   };
+  const realtorAdds: CaptureRealtorAdd[] = [
+    { realtorId: '00000000-0000-4000-8000-0000000000a1', name: 'Dana Rivera', addedAt: iso(-1), place: 'Doral Chamber mixer', created: true },
+    { realtorId: '00000000-0000-4000-8000-0000000000a2', name: 'Chris Morgan', addedAt: iso(-3), place: 'Doral Chamber mixer', created: false },
+    { realtorId: '00000000-0000-4000-8000-0000000000a3', name: 'Alexandra Montgomery-Fitzgerald', addedAt: iso(-50), place: null, created: true },
+  ];
   const delay = <T>(value: T) => new Promise<T>((resolve) => setTimeout(() => resolve(value), 400));
   const copy = <T>(value: T): T => JSON.parse(JSON.stringify(value));
 
@@ -91,7 +96,11 @@ export function createFixtureCaptureLeadsApi(): CaptureLeadsApi & { addCohost(id
       cohostOptions: [...cohosts].sort((a, b) => a.name.localeCompare(b.name)),
       events,
       general: { signups: details[GENERAL_EVENT_ID].attendees.length, needsReview: 0 },
+      connectUrl: 'https://www.closewithmario.com/sample-officer/connect',
+      recentRealtors: realtorAdds.slice(0, 10),
+      recentRealtorsUnavailable: false,
     })),
+    realtorAdds: () => delay(copy(realtorAdds)),
     detail: async (eventId) => {
       const found = details[eventId];
       if (!found) throw new CaptureLeadsError('Event not found.', 'rejected', 404);

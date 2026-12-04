@@ -1,5 +1,5 @@
 // src/screens/realtors/RealtorsListScreen.tsx
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import {
   View,
@@ -20,6 +20,9 @@ import { AssignedRealtor, RelationshipStage } from '../../lib/types/realtors';
 import type { UserRole } from '../../lib/roles';
 import RealtorCard from '../../components/realtors/RealtorCard';
 import { screenTop } from '../../lib/screenTop';
+import { fetchRealtorsByIds } from '../../lib/supabase/realtors';
+import { useRealtorQrAdds } from '../../features/realtors/useRealtorQrAdds';
+import { realtorQrIds, realtorQrRows, showRealtorQrChip } from '../../features/realtors/realtorQrFilter';
 
 const INK = '#0B1220';
 
@@ -57,6 +60,50 @@ export default function RealtorsListScreen({
   } = useRealtors({ userId, userRole });
 
   const [showStageInfo, setShowStageInfo] = useState(false);
+
+  // "From your Realtor QR": loan officers only. If the call fails the chip and tags just stay hidden.
+  const { adds: qrAdds, reload: reloadQrAdds } = useRealtorQrAdds(userRole === 'loan_officer');
+  const qrIds = useMemo(() => realtorQrIds(qrAdds), [qrAdds]);
+  const showQrChip = showRealtorQrChip(qrAdds);
+  const [qrOnly, setQrOnly] = useState(false);
+  const qrActive = qrOnly && showQrChip;
+  const [qrFetched, setQrFetched] = useState<AssignedRealtor[]>([]);
+  const [qrLoading, setQrLoading] = useState(false);
+
+  // The list loads 50 at a time, so the QR Realtors are read by ID rather than picked from what's loaded.
+  useEffect(() => {
+    if (!qrActive || !userId || !qrAdds) return;
+    let active = true;
+    setQrLoading(true);
+    void fetchRealtorsByIds(
+      qrAdds.map((add) => add.realtorId),
+      userId
+    ).then(({ data }) => {
+      if (!active) return;
+      setQrFetched(data ?? []);
+      setQrLoading(false);
+    });
+    return () => {
+      active = false;
+    };
+  }, [qrActive, qrAdds, userId]);
+
+  const qrRows = useMemo(
+    () =>
+      qrActive && qrAdds
+        ? realtorQrRows(qrAdds, qrFetched, realtors, {
+            search: searchQuery,
+            stage: stageFilter,
+          })
+        : [],
+    [qrActive, qrAdds, qrFetched, realtors, searchQuery, stageFilter]
+  );
+  const listData = qrActive ? qrRows : realtors;
+
+  const handleRefresh = () => {
+    onRefresh();
+    void reloadQrAdds();
+  };
 
   const FILTER_OPTIONS: { key: RelationshipStage | 'all'; label: string }[] = [
     { key: 'all', label: 'All' },
@@ -99,11 +146,49 @@ export default function RealtorsListScreen({
           />
         </TouchableOpacity>
       </View>
+      {showQrChip && (
+        <View style={styles.qrChipRow}>
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityState={{ selected: qrActive }}
+            accessibilityHint="Shows only Realtors added from your Realtor QR"
+            style={[styles.qrChip, qrActive && styles.qrChipActive]}
+            onPress={() => setQrOnly((value) => !value)}
+          >
+            <Ionicons
+              name={qrActive ? 'checkmark-circle' : 'qr-code-outline'}
+              size={15}
+              color={qrActive ? '#FFFFFF' : '#15803D'}
+            />
+            <Text
+              style={[styles.qrChipText, qrActive && styles.qrChipTextActive]}
+              maxFontSizeMultiplier={1.3}
+            >
+              From your Realtor QR ({qrAdds?.length ?? 0})
+            </Text>
+          </TouchableOpacity>
+        </View>
+      )}
     </View>
   );
 
   const renderEmptyState = () => {
     if (loading) return null;
+    if (qrActive) {
+      return (
+        <View style={styles.emptyContainer}>
+          {qrLoading ? (
+            <ActivityIndicator color={'#2563EB'} />
+          ) : (
+            <Text style={[styles.emptyText, { color: colors.textSecondary }]}>
+              {searchQuery || stageFilter !== 'all'
+                ? 'No Realtors from your QR match. Try adjusting your search or filters.'
+                : 'None of the Realtors from your QR are on your list right now.'}
+            </Text>
+          )}
+        </View>
+      );
+    }
 
     return (
       <View style={styles.emptyContainer}>
@@ -129,10 +214,14 @@ export default function RealtorsListScreen({
   };
 
   const renderItem = ({ item }: { item: AssignedRealtor }) => (
-    <RealtorCard realtor={item} onPress={() => onRealtorPress(item)} />
+    <RealtorCard
+      realtor={item}
+      onPress={() => onRealtorPress(item)}
+      fromQr={qrIds.has(item.realtor_id)}
+    />
   );
 
-  const displayedCount = totalCount;
+  const displayedCount = qrActive ? qrRows.length : totalCount;
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
@@ -208,13 +297,13 @@ export default function RealtorsListScreen({
         </View>
       ) : (
         <FlatList
-          data={realtors}
+          data={listData}
           keyExtractor={(item) => item.realtor_id}
           renderItem={renderItem}
           ListHeaderComponent={renderHeader}
           ListEmptyComponent={renderEmptyState}
           ListFooterComponent={
-            loadingMore ? (
+            qrActive ? null : loadingMore ? (
               <View style={styles.footerLoading}>
                 <ActivityIndicator size="small" color={'#2563EB'} />
               </View>
@@ -228,14 +317,16 @@ export default function RealtorsListScreen({
             ) : null
           }
           contentContainerStyle={
-            realtors.length === 0 ? styles.emptyList : styles.list
+            listData.length === 0 ? styles.emptyList : styles.list
           }
-          onEndReached={() => void loadMore()}
+          onEndReached={() => {
+            if (!qrActive) void loadMore();
+          }}
           onEndReachedThreshold={0.4}
           refreshControl={
             <RefreshControl
               refreshing={refreshing}
-              onRefresh={onRefresh}
+              onRefresh={handleRefresh}
               tintColor="#2563EB"
               colors={['#2563EB']}
             />
@@ -455,6 +546,35 @@ const styles = StyleSheet.create({
   filterTabActive: {
     borderBottomWidth: 2,
     borderBottomColor: INK,
+  },
+  qrChipRow: {
+    flexDirection: 'row',
+    paddingHorizontal: 16,
+    paddingTop: 4,
+    paddingBottom: 10,
+  },
+  qrChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    minHeight: 36,
+    paddingHorizontal: 12,
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: '#86EFAC',
+    backgroundColor: '#F0FDF4',
+  },
+  qrChipActive: {
+    backgroundColor: '#15803D',
+    borderColor: '#15803D',
+  },
+  qrChipText: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: '#15803D',
+  },
+  qrChipTextActive: {
+    color: '#FFFFFF',
   },
   filterTabText: {
     fontSize: 14,

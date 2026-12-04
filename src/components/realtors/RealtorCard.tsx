@@ -8,10 +8,12 @@ import { AssignedRealtor, getRealtorFullName, getRealtorInitials, STAGE_CONFIG }
 interface RealtorCardProps {
   realtor: AssignedRealtor;
   onPress: () => void;
+  /** Added by the officer's Realtor QR: shows a small green QR tag. */
+  fromQr?: boolean;
 }
 
-export default function RealtorCard({ realtor, onPress }: RealtorCardProps) {
-  const { colors } = useThemeColors();
+export default function RealtorCard({ realtor, onPress, fromQr = false }: RealtorCardProps) {
+  const { colors, isDark } = useThemeColors();
   const fullName = getRealtorFullName(realtor);
   const initials = getRealtorInitials(realtor);
   const stageConfig = STAGE_CONFIG[realtor.relationship_stage];
@@ -38,9 +40,22 @@ export default function RealtorCard({ realtor, onPress }: RealtorCardProps) {
 
       {/* Info */}
       <View style={styles.info}>
-        <Text style={[styles.name, { color: colors.textPrimary }]} numberOfLines={1}>
-          {fullName}
-        </Text>
+        <View style={styles.nameRow}>
+          <Text style={[styles.name, { color: colors.textPrimary }]} numberOfLines={1}>
+            {fullName}
+          </Text>
+          {fromQr && (
+            <View
+              style={[styles.qrTag, isDark && styles.qrTagDark]}
+              accessible
+              accessibilityLabel="Added from your Realtor QR"
+            >
+              <Text style={[styles.qrTagText, isDark && styles.qrTagTextDark]} maxFontSizeMultiplier={1.3}>
+                QR
+              </Text>
+            </View>
+          )}
+        </View>
         {realtor.brokerage && (
           <Text style={[styles.brokerage, { color: colors.textSecondary }]} numberOfLines={1}>
             {realtor.brokerage}
@@ -94,10 +109,33 @@ const styles = StyleSheet.create({
   info: {
     flex: 1,
   },
+  nameRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginBottom: 2,
+  },
   name: {
+    flexShrink: 1,
     fontSize: 16,
     fontWeight: '600',
-    marginBottom: 2,
+  },
+  qrTag: {
+    backgroundColor: '#DCFCE7',
+    borderRadius: 6,
+    paddingHorizontal: 5,
+    paddingVertical: 1,
+  },
+  qrTagDark: {
+    backgroundColor: '#14532D',
+  },
+  qrTagText: {
+    color: '#15803D',
+    fontSize: 11,
+    fontWeight: '700',
+  },
+  qrTagTextDark: {
+    color: '#BBF7D0',
   },
   brokerage: {
     fontSize: 13,
