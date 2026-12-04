@@ -2590,6 +2590,7 @@ export function LeadDetailView({
   const [openActivityIds, setOpenActivityIds] = useState<ReadonlySet<string>>(new Set());
   const messagesAreaRef = useRef<View>(null);
   const activityInputRef = useRef<TextInput>(null);
+  const detailScrollRef = useRef<ScrollView>(null);
   const [messagesAreaTop, setMessagesAreaTop] = useState<number | undefined>(undefined);
   const [messageUnreadCount, setMessageUnreadCount] = useState(0);
   const [dmUnreadCount, setDmUnreadCount] = useState(0);
@@ -3956,7 +3957,20 @@ export function LeadDetailView({
     setActiveDetailTab('activity');
     setExpandedSections((current) => ({ ...current, logActivity: true }));
     setSelectedActivityType('note');
-    setTimeout(() => activityInputRef.current?.focus(), 350);
+    // After the box renders: bring it up under the header, then focus it so the keyboard opens below it.
+    setTimeout(() => {
+      const input = activityInputRef.current;
+      // getInnerViewRef exists at runtime but is missing from React Native's TypeScript types.
+      const scroll = detailScrollRef.current as (ScrollView & { getInnerViewRef?: () => View | null }) | null;
+      const inner = scroll?.getInnerViewRef?.();
+      if (!input) return;
+      if (inner) {
+        input.measureLayout(inner, (_x, y) => {
+          detailScrollRef.current?.scrollTo({ y: Math.max(0, y - 140), animated: true });
+        });
+      }
+      setTimeout(() => input.focus(), 250);
+    }, 300);
   };
   const toggleSectionExpanded = (sectionKey: MobileDetailSectionKey) => {
     if (!isMobileSectionCollapseEnabled) return;
@@ -6106,10 +6120,12 @@ export function LeadDetailView({
       ) : (
         /* Activity and Info */
         <ScrollView
+          ref={detailScrollRef}
           contentContainerStyle={{ paddingBottom: 32, backgroundColor: colors.background }}
           showsVerticalScrollIndicator={false}
           key={activeDetailTab}
           keyboardShouldPersistTaps="handled"
+          automaticallyAdjustKeyboardInsets
           scrollEventThrottle={16}
           onScroll={handleDetailScroll}
           refreshControl={
