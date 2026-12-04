@@ -2589,6 +2589,7 @@ export function LeadDetailView({
   const [headerScrolled, setHeaderScrolled] = useState(false);
   const [openActivityIds, setOpenActivityIds] = useState<ReadonlySet<string>>(new Set());
   const messagesAreaRef = useRef<View>(null);
+  const activityInputRef = useRef<TextInput>(null);
   const [messagesAreaTop, setMessagesAreaTop] = useState<number | undefined>(undefined);
   const [messageUnreadCount, setMessageUnreadCount] = useState(0);
   const [dmUnreadCount, setDmUnreadCount] = useState(0);
@@ -3949,6 +3950,14 @@ export function LeadDetailView({
   const isSectionExpanded = (sectionKey: MobileDetailSectionKey) => (
     !isMobileSectionCollapseEnabled || expandedSections[sectionKey]
   );
+  /** The header's Note button: Activity tab, Log activity open with Note picked, ready to type. */
+  const openNoteEntry = () => {
+    setHeaderScrolled(false);
+    setActiveDetailTab('activity');
+    setExpandedSections((current) => ({ ...current, logActivity: true }));
+    setSelectedActivityType('note');
+    setTimeout(() => activityInputRef.current?.focus(), 350);
+  };
   const toggleSectionExpanded = (sectionKey: MobileDetailSectionKey) => {
     if (!isMobileSectionCollapseEnabled) return;
     setExpandedSections((current) => ({
@@ -6015,6 +6024,7 @@ export function LeadDetailView({
         optedOut={optedOut}
         onSchedule={() => setShowCallbackModal(true)}
         onEmail={email ? handleEmail : undefined}
+        onNote={openNoteEntry}
         tabs={[
           { key: 'activity' as const, label: 'Activity' },
           { key: 'info' as const, label: 'Info' },
@@ -6320,6 +6330,7 @@ export function LeadDetailView({
               {/* Activity Input */}
               <View style={[styles.activityInputCard, { backgroundColor: colors.cardBackground, borderColor: colors.border }]}>
                 <TextInput
+                  ref={activityInputRef}
                   style={styles.activityInput}
                   placeholder={`Enter ${selectedActivityType} details...`}
                   placeholderTextColor="#999"

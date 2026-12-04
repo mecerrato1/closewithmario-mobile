@@ -29,6 +29,8 @@ type Props<K extends string> = {
   optedOut?: boolean;
   onSchedule: () => void;
   onEmail?: () => void;
+  /** Opens Log activity on the Activity tab with Note picked. */
+  onNote?: () => void;
   tabs: LeadDetailTab<K>[];
   activeTab: K;
   onTabPress: (key: K) => void;
@@ -36,7 +38,7 @@ type Props<K extends string> = {
 
 export function LeadDetailHeader<K extends string>({
   name, phone, submitted, status, compact, position, onClose, onPrevious, onNext, onStatusPress,
-  onCall, onText, optedOut, onSchedule, onEmail, tabs, activeTab, onTabPress,
+  onCall, onText, optedOut, onSchedule, onEmail, onNote, tabs, activeTab, onTabPress,
 }: Props<K>) {
   const statusColor = STATUS_COLOR_MAP[status || 'new'] ?? { bg: '#F1F5F9', text: '#475569' };
   const reached = pipelineProgress(status);
@@ -119,6 +121,7 @@ export function LeadDetailHeader<K extends string>({
             {action('Text', 'chatbubble-outline', onText)}
             {action('Schedule', 'calendar-outline', onSchedule)}
             {action('Email', 'mail-outline', onEmail)}
+            {action('Note', 'document-text-outline', onNote)}
           </View>
         </>
       )}
