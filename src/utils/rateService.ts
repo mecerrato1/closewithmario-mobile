@@ -11,6 +11,8 @@ export type RateData = {
   conventional30: { apr: number; noteRate: number };
   fha30: { apr: number; noteRate: number };
   va30: { apr: number; noteRate: number };
+  /** Present only when the rates API sends it. */
+  usda30?: { apr: number; noteRate: number };
 };
 
 // Simple in-memory cache to prevent excessive API calls
@@ -52,6 +54,7 @@ export function parseRatesPayload(data: any): RateData | null {
     conventional30: entry(data.conventional30),
     fha30: entry(data.fha30),
     va30: entry(data.va30),
+    ...(ok(data.usda30) ? { usda30: entry(data.usda30) } : {}),
   };
 }
 
@@ -156,17 +159,22 @@ export async function fetchRates(): Promise<RateData> {
 /**
  * Get rate for a specific loan type
  */
-export function getRateForLoanType(rates: RateData | null, loanType: 'Conventional' | 'FHA' | 'VA' | 'DSCR'): number {
+export function getRateForLoanType(
+  rates: RateData | null,
+  loanType: 'Conventional' | 'FHA' | 'VA' | 'USDA' | 'DSCR' | 'Jumbo',
+): number {
   if (!rates) {
     // Return fallback rates
-    if (loanType === 'Conventional') return 7.5;
-    if (loanType === 'FHA') return 7.2;
+    if (loanType === 'Conventional' || loanType === 'Jumbo') return 7.5;
+    if (loanType === 'FHA' || loanType === 'USDA') return 7.2;
     if (loanType === 'VA') return 6.9;
     return 8.5; // DSCR
   }
-  
-  if (loanType === 'Conventional') return rates.conventional30.noteRate;
+
   if (loanType === 'FHA') return rates.fha30.noteRate;
   if (loanType === 'VA') return rates.va30.noteRate;
-  return rates.conventional30.noteRate; // DSCR uses conventional rate
+  // Without a USDA rate from the API, FHA is the closest government rate.
+  if (loanType === 'USDA') return rates.usda30?.noteRate ?? rates.fha30.noteRate;
+  // As on the website, Jumbo and DSCR start from the conventional rate.
+  return rates.conventional30.noteRate;
 }

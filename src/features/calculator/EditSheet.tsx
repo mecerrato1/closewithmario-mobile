@@ -6,7 +6,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { FLORIDA_COUNTIES } from '../../utils/floridaCounties';
 import { NumberPad, type PadUnit } from './NumberPad';
 import {
-  BROWARD_CITIES, CREDIT_BANDS, MIN_DOWN, TERMS, VA_USAGE_LABEL, amountOptions, clampDown, downDollars,
+  BROWARD_CITIES, CREDIT_BANDS, MIN_DOWN, VA_USAGE_LABEL, termsFor, amountOptions, clampDown, downDollars,
   downPercent, formatMoney, formatNumber, programsForCounty, withCounty, yearlyTax, TAX_ESTIMATE_PCT,
   type Assistance, type CalculatorForm, type CalculatorResult, type ProgramName, type VaUsage,
 } from './model';
@@ -206,7 +206,7 @@ export function EditSheet({ editing, form, result, todaysRate, onChange, onEdit 
         <Sheet title="Term and credit score" onClose={close}>
           <Text style={styles.group}>TERM</Text>
           <View style={styles.chipRow}>
-            {TERMS.map((term) => (
+            {termsFor(form.loanType).map((term) => (
               <Chip key={term} grow label={`${term} years`} on={form.termYears === term} onPress={() => set({ termYears: term })} />
             ))}
           </View>

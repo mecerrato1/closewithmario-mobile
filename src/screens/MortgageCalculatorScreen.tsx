@@ -1,6 +1,7 @@
 // src/screens/MortgageCalculatorScreen.tsx
 // Totals stay at the top; each answer is one line that opens a large number pad or
 // a short list. The math is the website's Scenario Builder (src/lib/websiteMortgage).
+// Up to seven versions of the estimate ("options") are kept on the device and compared.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Clipboard, Linking, Platform, ScrollView, StyleSheet, Switch, Text, TouchableOpacity, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
@@ -8,13 +9,18 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { fetchRates, getRateForLoanType, type RateData } from '../utils/rateService';
 import { screenTop } from '../lib/screenTop';
 import { Breakdown } from '../features/calculator/Breakdown';
+import { Compare } from '../features/calculator/Compare';
 import { EditSheet, type Editing } from '../features/calculator/EditSheet';
 import {
-  DEFAULT_FORM, LOAN_TYPES, MIN_DOWN, VA_USAGE_LABEL, downDollars, downPercent, formatMoney, formatNumber,
+  DEFAULT_FORM, LOAN_LABEL, LOAN_TYPES, MIN_DOWN, VA_USAGE_LABEL, downDollars, downPercent, formatMoney, formatNumber,
   runCalculator, withLoanType, yearlyTax, type CalculatorForm,
 } from '../features/calculator/model';
+import {
+  MAX_OPTIONS, OPTIONS_KEY, activeOption, addOption, addQuickOptions, compareText, letterOf, optionLabel,
+  readOptionSet, removeOption, setActiveForm, singleOption, type Computed, type OptionSet,
+} from '../features/calculator/options';
 import { shareText } from '../features/calculator/shareText';
-import { FORM_KEY, LEGACY_KEY, readForm } from '../features/calculator/storage';
+import { FORM_KEY, LEGACY_KEY } from '../features/calculator/storage';
 import { BLUE, Chip, INK, LINE, MUTED, PrimaryButton, Row, Segmented } from '../features/calculator/ui';
 
 interface MortgageCalculatorScreenProps {
@@ -22,12 +28,17 @@ interface MortgageCalculatorScreenProps {
 }
 
 export default function MortgageCalculatorScreen(_props: MortgageCalculatorScreenProps) {
-  const [form, setForm] = useState<CalculatorForm>(DEFAULT_FORM);
+  const [set, setSet] = useState<OptionSet>(() => singleOption(DEFAULT_FORM));
   const [editing, setEditing] = useState<Editing | null>(null);
   const [showBreakdown, setShowBreakdown] = useState(false);
+  const [showCompare, setShowCompare] = useState(false);
+  const form = activeOption(set).form;
+  const setForm = (next: CalculatorForm) => setSet((current) => setActiveForm(current, next));
   const [rates, setRates] = useState<RateData | null>(null);
   const [loadingRates, setLoadingRates] = useState(true);
   const loaded = useRef(false);
+  const stripRef = useRef<ScrollView>(null);
+  const chipLeft = useRef<Record<string, number>>({});
 
   useEffect(() => {
     let active = true;
@@ -35,9 +46,9 @@ export default function MortgageCalculatorScreen(_props: MortgageCalculatorScree
       .then((data) => active && setRates(data))
       .catch((error) => console.error('Failed to fetch rates:', error))
       .finally(() => active && setLoadingRates(false));
-    AsyncStorage.multiGet([FORM_KEY, LEGACY_KEY])
-      .then(([[, saved], [, legacy]]) => {
-        if (active) setForm(readForm(saved, legacy));
+    AsyncStorage.multiGet([OPTIONS_KEY, FORM_KEY, LEGACY_KEY])
+      .then(([[, options], [, saved], [, legacy]]) => {
+        if (active) setSet(readOptionSet(options, saved, legacy));
       })
       .catch((error) => console.error('Failed to load calculator inputs:', error))
       .finally(() => {
@@ -51,22 +62,44 @@ export default function MortgageCalculatorScreen(_props: MortgageCalculatorScree
   // Nothing is written until the saved inputs have been read, so they are never overwritten by defaults.
   useEffect(() => {
     if (!loaded.current) return;
-    AsyncStorage.setItem(FORM_KEY, JSON.stringify(form)).catch((error) => console.error('Failed to save calculator inputs:', error));
-  }, [form]);
+    AsyncStorage.setItem(OPTIONS_KEY, JSON.stringify(set)).catch((error) => console.error('Failed to save calculator inputs:', error));
+  }, [set]);
 
   const todaysRate = getRateForLoanType(rates, form.loanType);
   const rate = form.customRate ?? todaysRate;
-  const result = useMemo(() => runCalculator(form, rate), [form, rate]);
+  const computed: Computed[] = useMemo(
+    () => set.options.map((option) => ({
+      option,
+      form: option.form,
+      result: runCalculator(option.form, option.form.customRate ?? getRateForLoanType(rates, option.form.loanType)),
+    })),
+    [set.options, rates],
+  );
+  const activeIndex = Math.max(0, set.options.findIndex((option) => option.id === activeOption(set).id));
+  const result = computed[activeIndex].result;
   const cashToClose = result.closingCosts.cashToClose;
   const assisted = result.dpaTotalAmount > 0;
+  const several = set.options.length > 1;
 
-  const copy = () => {
-    Clipboard.setString(shareText(form, result));
+  // The current option's chip is brought into view, e.g. after picking one in Compare.
+  const activeId = set.options[activeIndex].id;
+  const optionCount = set.options.length;
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      const left = chipLeft.current[activeId];
+      if (left != null) stripRef.current?.scrollTo({ x: Math.max(0, left - 14), animated: true });
+    }, 50);
+    return () => clearTimeout(timer);
+  }, [activeId, optionCount, showCompare]);
+
+  const copyMessage = (message: string) => {
+    Clipboard.setString(message);
     Alert.alert('Copied', 'Results copied to the clipboard.');
   };
+  const copy = () => copyMessage(shareText(form, result));
 
-  const text = async () => {
-    const body = encodeURIComponent(shareText(form, result));
+  const textMessage = async (message: string) => {
+    const body = encodeURIComponent(message);
     try {
       await Linking.openURL(Platform.OS === 'ios' ? `sms:&body=${body}` : `sms:?body=${body}`);
     } catch (error) {
@@ -75,21 +108,40 @@ export default function MortgageCalculatorScreen(_props: MortgageCalculatorScree
     }
   };
 
+  const text = () => textMessage(shareText(form, result));
+
   const reset = () =>
-    Alert.alert('Reset the calculator?', 'Every input goes back to its starting value.', [
+    Alert.alert(
+      several ? `Reset option ${letterOf(activeIndex)}?` : 'Reset the calculator?',
+      several ? 'Its inputs go back to their starting values. Your other options stay.' : 'Every input goes back to its starting value.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        { text: 'Reset', style: 'destructive', onPress: () => setForm(DEFAULT_FORM) },
+      ],
+    );
+
+  const remove = () =>
+    Alert.alert(`Remove option ${letterOf(activeIndex)}?`, 'Your other options stay.', [
       { text: 'Cancel', style: 'cancel' },
-      { text: 'Reset', style: 'destructive', onPress: () => setForm(DEFAULT_FORM) },
+      { text: 'Remove', style: 'destructive', onPress: () => setSet((current) => removeOption(current, activeOption(current).id)) },
     ]);
 
+  const quickOptions = (prices: string, rateList: string) => {
+    const next = addQuickOptions(set, prices, rateList);
+    if (!next.error) setSet(next.set);
+    return next.error;
+  };
+
   const min = MIN_DOWN[form.loanType];
-  const shortcuts = Array.from(new Set([min, 5, 10, 20]));
+  // Never a shortcut below the loan type's minimum (Non-QM starts at 20%).
+  const shortcuts = Array.from(new Set([min, 5, 10, 20, 25, 30])).filter((value) => value >= min).slice(0, 4);
   const percent = downPercent(form);
 
   const parts = [
     `P&I ${formatMoney(result.monthlyPI)}`,
     `Tax ${formatMoney(result.monthlyTax)}`,
     `Ins ${formatMoney(result.monthlyIns)}`,
-    result.monthlyMI > 0 && `MI ${formatMoney(result.monthlyMI)}`,
+    result.monthlyMI > 0 && `${form.loanType === 'USDA' ? 'Fee' : 'MI'} ${formatMoney(result.monthlyMI)}`,
     result.monthlyHoa > 0 && `HOA ${formatMoney(result.monthlyHoa)}`,
     result.dpaMonthlyPayment > 0 && `DPA ${formatMoney(result.dpaMonthlyPayment)}`,
   ].filter(Boolean).join('   ');
@@ -138,9 +190,35 @@ export default function MortgageCalculatorScreen(_props: MortgageCalculatorScree
         </View>
       </View>
 
+      <View style={styles.strip}>
+        <ScrollView ref={stripRef} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.stripChips} keyboardShouldPersistTaps="handled">
+          {set.options.map((option, index) => (
+            <View key={option.id} onLayout={(event) => { chipLeft.current[option.id] = event.nativeEvent.layout.x; }}>
+              <Chip
+                label={`${letterOf(index)} · ${optionLabel(option.form)}`}
+                on={index === activeIndex}
+                onPress={() => setSet({ ...set, activeId: option.id })}
+              />
+            </View>
+          ))}
+          {set.options.length < MAX_OPTIONS ? (
+            <Chip label={several ? '+' : '+ Add option'} onPress={() => setSet(addOption(set))} />
+          ) : null}
+        </ScrollView>
+        <TouchableOpacity
+          onPress={() => setShowCompare(true)}
+          style={styles.compare}
+          hitSlop={{ top: 8, bottom: 8, left: 6, right: 6 }}
+          accessibilityRole="button"
+          accessibilityLabel={`Compare ${set.options.length} ${several ? 'options' : 'option'}`}
+        >
+          <Text style={styles.compareText}>Compare ›</Text>
+        </TouchableOpacity>
+      </View>
+
       <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
         <Segmented
-          options={LOAN_TYPES.map((value) => ({ value, label: value }))}
+          options={LOAN_TYPES.map((value) => ({ value, label: LOAN_LABEL[value] }))}
           value={form.loanType}
           onChange={(loanType) => setForm(withLoanType(form, loanType))}
         />
@@ -222,6 +300,16 @@ export default function MortgageCalculatorScreen(_props: MortgageCalculatorScree
         ) : null}
 
         <View style={styles.card}>
+          {form.loanType === 'USDA' ? (
+            <View style={[styles.switchRow, styles.switchBorder]}>
+              <Text style={styles.switchLabel}>Pay the 1% guarantee fee at closing</Text>
+              <Switch
+                value={form.usdaFeeCash}
+                onValueChange={(usdaFeeCash) => setForm({ ...form, usdaFeeCash })}
+                accessibilityLabel="Pay the 1% USDA guarantee fee at closing instead of adding it to the loan"
+              />
+            </View>
+          ) : null}
           <View style={styles.switchRow}>
             <Text style={styles.switchLabel}>Buyer pays seller transfer tax</Text>
             <Switch
@@ -232,9 +320,16 @@ export default function MortgageCalculatorScreen(_props: MortgageCalculatorScree
           </View>
         </View>
 
-        <TouchableOpacity onPress={reset} style={styles.reset} accessibilityRole="button">
-          <Text style={styles.resetText}>Reset</Text>
-        </TouchableOpacity>
+        <View style={styles.resetRow}>
+          <TouchableOpacity onPress={reset} style={styles.reset} accessibilityRole="button">
+            <Text style={styles.resetText}>{several ? `Reset option ${letterOf(activeIndex)}` : 'Reset'}</Text>
+          </TouchableOpacity>
+          {several ? (
+            <TouchableOpacity onPress={remove} style={styles.reset} accessibilityRole="button">
+              <Text style={[styles.resetText, styles.removeText]}>Remove option {letterOf(activeIndex)}</Text>
+            </TouchableOpacity>
+          ) : null}
+        </View>
         <Text style={styles.disclaimer}>Estimate only, not a Loan Estimate or a commitment to lend.</Text>
       </ScrollView>
 
@@ -256,6 +351,21 @@ export default function MortgageCalculatorScreen(_props: MortgageCalculatorScree
       {showBreakdown ? (
         <Breakdown form={form} result={result} onClose={() => setShowBreakdown(false)} onCopy={copy} onText={text} />
       ) : null}
+      {showCompare ? (
+        <Compare
+          items={computed}
+          activeId={activeOption(set).id}
+          typedTax={form.annualTax != null}
+          onOpen={(id) => {
+            setSet({ ...set, activeId: id });
+            setShowCompare(false);
+          }}
+          onQuickOptions={quickOptions}
+          onClose={() => setShowCompare(false)}
+          onCopy={() => copyMessage(compareText(computed))}
+          onText={() => textMessage(compareText(computed))}
+        />
+      ) : null}
     </View>
   );
 }
@@ -272,6 +382,10 @@ const styles = StyleSheet.create({
   parts: { fontSize: 12, color: '#CBD5E1', marginTop: 4 },
   headerFoot: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', gap: 10 },
   link: { fontSize: 13, fontWeight: '700', color: '#93C5FD' },
+  strip: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFFFFF', borderBottomWidth: 1, borderBottomColor: LINE },
+  stripChips: { gap: 6, paddingHorizontal: 14, paddingVertical: 8, alignItems: 'center' },
+  compare: { paddingHorizontal: 14, minHeight: 44, justifyContent: 'center', borderLeftWidth: 1, borderLeftColor: LINE },
+  compareText: { fontSize: 14, fontWeight: '700', color: BLUE },
   scroll: { flex: 1 },
   content: { padding: 14, gap: 10 },
   card: { backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: LINE, borderRadius: 16, overflow: 'hidden' },
@@ -287,7 +401,10 @@ const styles = StyleSheet.create({
   noteText: { fontSize: 13, lineHeight: 18, color: '#1E3A8A' },
   switchRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 14, minHeight: 50, gap: 10 },
   switchLabel: { fontSize: 15, color: MUTED, flex: 1 },
-  reset: { alignSelf: 'center', minHeight: 36, justifyContent: 'center', paddingHorizontal: 20 },
+  switchBorder: { borderBottomWidth: 1, borderBottomColor: '#EEF2F7' },
+  resetRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center' },
+  reset: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 16 },
+  removeText: { color: '#B91C1C' },
   resetText: { fontSize: 14, fontWeight: '600', color: BLUE },
   disclaimer: { fontSize: 11, color: MUTED, textAlign: 'center' },
   footer: { flexDirection: 'row', gap: 10, paddingHorizontal: 14, paddingVertical: 9, backgroundColor: '#FFFFFF', borderTopWidth: 1, borderTopColor: LINE },

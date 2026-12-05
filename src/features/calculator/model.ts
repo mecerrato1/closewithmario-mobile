@@ -14,13 +14,27 @@ import {
 import { getHometownHeroesLimitNote } from '../../lib/websiteMortgage/dpa/programs';
 import browardHpa from '../../lib/websiteMortgage/data/broward-hpa.json';
 
-export type LoanType = 'Conventional' | 'FHA' | 'VA';
+export type LoanType = 'Conventional' | 'FHA' | 'VA' | 'USDA' | 'DSCR' | 'Jumbo';
 export type VaUsage = 'firstUse' | 'subsequentUse' | 'exempt';
 export type ProgramName = Exclude<DpaProgram, ''>;
 
-export const LOAN_TYPES: LoanType[] = ['Conventional', 'FHA', 'VA'];
-export const MIN_DOWN: Record<LoanType, number> = { Conventional: 3, FHA: 3.5, VA: 0 };
+/** The website's order and minimums. */
+export const LOAN_TYPES: LoanType[] = ['Conventional', 'FHA', 'VA', 'USDA', 'DSCR', 'Jumbo'];
+export const MIN_DOWN: Record<LoanType, number> = { Conventional: 3, FHA: 3.5, VA: 0, USDA: 0, DSCR: 20, Jumbo: 0 };
+/** Short enough for six to share one row. The website also shows DSCR as Non-QM. */
+export const LOAN_LABEL: Record<LoanType, string> = {
+  Conventional: 'Conv', FHA: 'FHA', VA: 'VA', USDA: 'USDA', DSCR: 'Non-QM', Jumbo: 'Jumbo',
+};
+export const LOAN_NAME: Record<LoanType, string> = {
+  Conventional: 'Conventional', FHA: 'FHA', VA: 'VA', USDA: 'USDA', DSCR: 'Non-QM', Jumbo: 'Jumbo',
+};
 export const TERMS = [30, 20, 15];
+/** USDA Guaranteed loans are 30-year fixed only. */
+export const termsFor = (loanType: LoanType) => (loanType === 'USDA' ? [30] : TERMS);
+/** What the financed (or cash-paid) upfront fee is called for each loan type. */
+export const UPFRONT_FEE_NAME: Partial<Record<LoanType, string>> = {
+  FHA: 'UFMIP', VA: 'VA funding fee', USDA: 'USDA guarantee fee',
+};
 
 export const CREDIT_BANDS = [
   '760+', '740-759', '720-739', '700-719', '680-699', '660-679', '640-659', '620-639', 'Below 620',
@@ -66,6 +80,8 @@ export type CalculatorForm = {
   /** Null uses today's rate for the loan type. */
   customRate: number | null;
   vaUsage: VaUsage;
+  /** USDA only: the 1% guarantee fee is paid at closing instead of added to the loan. */
+  usdaFeeCash: boolean;
   sellerCreditType: 'percentage' | 'dollar';
   sellerCredit: number;
   discountPoints: number;
@@ -87,6 +103,7 @@ export const DEFAULT_FORM: CalculatorForm = {
   monthlyHoa: 0,
   customRate: null,
   vaUsage: 'firstUse',
+  usdaFeeCash: false,
   sellerCreditType: 'percentage',
   sellerCredit: 0,
   discountPoints: 0,
@@ -127,7 +144,14 @@ export function clampDown(form: CalculatorForm): CalculatorForm {
 /** A new loan type starts at its minimum down payment and today's rate. */
 export function withLoanType(form: CalculatorForm, loanType: LoanType): CalculatorForm {
   if (loanType === form.loanType) return form;
-  return { ...form, loanType, downMode: 'percent', downValue: MIN_DOWN[loanType], customRate: null };
+  return {
+    ...form,
+    loanType,
+    downMode: 'percent',
+    downValue: MIN_DOWN[loanType],
+    customRate: null,
+    termYears: termsFor(loanType).includes(form.termYears) ? form.termYears : 30,
+  };
 }
 
 export function programsForCounty(county: string): ProgramName[] {
@@ -159,6 +183,7 @@ function scenario(
     state: 'FL',
     calculatorState: {
       vaLoanUsage: form.vaUsage,
+      ...(form.loanType === 'USDA' ? { usda: { upfrontFeePayment: form.usdaFeeCash ? 'cash' as const : 'financed' as const } } : {}),
       sellerCredit: form.sellerCredit,
       sellerCreditType: form.sellerCreditType,
       discountPoints: form.discountPoints,
@@ -214,7 +239,7 @@ export function runCalculator(form: CalculatorForm, noteRatePct: number): Calcul
   const funded = form.assistance
     .map((item, index) => ({ item, amount: assistanceAmounts[index] }))
     .filter((entry) => entry.amount > 0);
-  if (funded.length === 0) return { ...plain, assistanceAmounts, notes: [] };
+  if (funded.length === 0) return { ...plain, assistanceAmounts, notes: usdaNotes(plain) };
 
   const result = scenario(form, noteRatePct, funded);
   const notes: string[] = [];
@@ -233,8 +258,11 @@ export function runCalculator(form: CalculatorForm, noteRatePct: number): Calcul
     }
   }
   if (result.cltv > 105.005) notes.push(`CLTV is ${result.cltv.toFixed(2)}%, over the 105% maximum.`);
-  return { ...result, assistanceAmounts, notes };
+  return { ...result, assistanceAmounts, notes: [...notes, ...usdaNotes(result)] };
 }
+
+/** What the website's USDA checks say about this loan: problems first, then reminders. */
+const usdaNotes = (result: ComputeScenarioResult) => [...(result.usdaErrors ?? []), ...(result.usdaReviewMessages ?? [])];
 
 export function formatMoney(value: number, cents = false): string {
   const [whole, fraction] = Math.abs(value).toFixed(cents ? 2 : 0).split('.');
@@ -280,6 +308,8 @@ export function closingCostLines(result: ComputeScenarioResult, fees: Record<str
     ['Intangible tax', c.intangibleTax],
     ['Doc stamps / deed tax', c.deedTax],
     ['Assistance program fee', c.dpaProgramFee],
+    ['USDA guarantee fee', c.usdaCashGuaranteeFee ?? 0],
+    ['USDA technology fee', c.usdaTechnologyFee ?? 0],
   ];
   return lines.filter(([, amount]) => amount > 0);
 }

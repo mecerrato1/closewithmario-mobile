@@ -45,6 +45,7 @@ export function readForm(saved: string | null, legacy: string | null): Calculato
     monthlyHoa: num(data.monthlyHOA ?? data.monthlyHoa, 0),
     customRate: num(data.customRate, 0) || null,
     vaUsage: oneOf(isLegacy ? data.vaLoanUsage : data.vaUsage, ['firstUse', 'subsequentUse', 'exempt'] as const, d.vaUsage),
+    usdaFeeCash: data.usdaFeeCash === true,
     sellerCreditType: oneOf(data.sellerCreditType, ['percentage', 'dollar'] as const, d.sellerCreditType),
     sellerCredit: num(data.sellerCredit, 0),
     discountPoints: num(data.discountPoints, 0),

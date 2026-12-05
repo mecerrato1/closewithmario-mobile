@@ -37,7 +37,7 @@ export function Segmented<T extends string>({ options, value, onChange }: {
           accessibilityRole="button"
           accessibilityState={{ selected: value === option.value }}
         >
-          <Text style={[styles.segmentText, value === option.value && styles.segmentTextOn]} numberOfLines={1}>
+          <Text style={[styles.segmentText, value === option.value && styles.segmentTextOn]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
             {option.label}
           </Text>
         </TouchableOpacity>

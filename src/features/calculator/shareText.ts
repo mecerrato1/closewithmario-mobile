@@ -1,17 +1,17 @@
 // The message "Text to borrower" and "Copy" produce.
-import { downPercent, formatMoney, formatNumber, type CalculatorForm, type CalculatorResult } from './model';
+import { LOAN_NAME, UPFRONT_FEE_NAME, downPercent, formatMoney, formatNumber, type CalculatorForm, type CalculatorResult } from './model';
 
 export function shareText(form: CalculatorForm, result: CalculatorResult): string {
   const costs = result.closingCosts;
   const money = (value: number) => formatMoney(value);
   const assisted = result.dpaTotalAmount > 0;
   const programs = form.assistance.filter((_, i) => result.assistanceAmounts[i] > 0).map((item) => item.program);
-  const feeName = form.loanType === 'FHA' ? 'UFMIP' : 'VA Funding Fee';
+  const feeName = form.loanType === 'VA' ? 'VA Funding Fee' : UPFRONT_FEE_NAME[form.loanType] ?? 'Financed fee';
   const down = formatNumber(Math.round(downPercent(form) * 100) / 100);
   const lines = (list: (string | false)[]) => list.filter(Boolean).join('\n');
 
   const loan = lines([
-    `• Type: ${form.loanType}${programs.length ? ` + ${programs.join(', ')}` : ''}`,
+    `• Type: ${LOAN_NAME[form.loanType]}${programs.length ? ` + ${programs.join(', ')}` : ''}`,
     `• Term: ${form.termYears} years`,
     `• Rate: ${result.noteRate.toFixed(3)}% | APR: ${result.aprRate.toFixed(3)}%`,
     result.financedFee > 0 && `• ${feeName}: ${money(result.financedFee)} (financed)`,
@@ -21,7 +21,7 @@ export function shareText(form: CalculatorForm, result: CalculatorResult): strin
     `• P&I: ${money(result.monthlyPI)}`,
     `• Taxes: ${money(result.monthlyTax)}`,
     `• Insurance: ${money(result.monthlyIns)}`,
-    result.monthlyMI > 0 && `• MI: ${money(result.monthlyMI)}`,
+    result.monthlyMI > 0 && `• ${form.loanType === 'USDA' ? 'USDA Annual Fee' : 'MI'}: ${money(result.monthlyMI)}`,
     result.monthlyHoa > 0 && `• HOA: ${money(result.monthlyHoa)}`,
     result.dpaMonthlyPayment > 0 && `• Assistance Payment: ${money(result.dpaMonthlyPayment)}`,
   ]);

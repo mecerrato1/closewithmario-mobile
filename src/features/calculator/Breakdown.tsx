@@ -4,7 +4,7 @@ import { Modal, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'rea
 import { Ionicons } from '@expo/vector-icons';
 import { DEFAULT_FEES } from '../../lib/websiteMortgage/lib/mortgage/closingCostCalculator';
 import { screenTop, sheetBottom } from '../../lib/screenTop';
-import { closingCostLines, formatMoney, type CalculatorForm, type CalculatorResult } from './model';
+import { UPFRONT_FEE_NAME, closingCostLines, formatMoney, type CalculatorForm, type CalculatorResult } from './model';
 import { BLUE, INK, LINE, MUTED, PrimaryButton } from './ui';
 
 type Line = [label: string, amount: number, negative?: boolean];
@@ -24,7 +24,7 @@ export function Breakdown({ form, result, onClose, onCopy, onText }: {
     ['Property tax', result.monthlyTax],
     ['Insurance', result.monthlyIns],
   ];
-  if (result.monthlyMI > 0) monthly.push(['Mortgage insurance', result.monthlyMI]);
+  if (result.monthlyMI > 0) monthly.push([form.loanType === 'USDA' ? 'USDA annual fee' : 'Mortgage insurance', result.monthlyMI]);
   if (result.monthlyHoa > 0) monthly.push(['HOA', result.monthlyHoa]);
   if (result.dpaMonthlyPayment > 0) monthly.push(['Assistance payment', result.dpaMonthlyPayment]);
 
@@ -67,7 +67,7 @@ export function Breakdown({ form, result, onClose, onCopy, onText }: {
 
   const loan: [string, string][] = [];
   if (result.financedFee > 0) {
-    loan.push([form.loanType === 'FHA' ? 'Financed UFMIP' : 'Financed VA funding fee', formatMoney(result.financedFee)]);
+    loan.push([`Financed ${UPFRONT_FEE_NAME[form.loanType] ?? 'fee'}`, formatMoney(result.financedFee)]);
   }
   loan.push(['Loan amount', formatMoney(result.effectiveLoan)]);
   loan.push(['Rate', `${result.noteRate.toFixed(3)}%`]);
