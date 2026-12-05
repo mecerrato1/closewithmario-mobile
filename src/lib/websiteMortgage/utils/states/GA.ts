@@ -1,8 +1,15 @@
 import { GeoState } from './GeoState';
 
+const GA_TITLE_MINIMUM_PREMIUM = 200;
+
 export class GA extends GeoState {
   public getLendersTitle(loanAmount: number): number {
-    // Round up the loan amount to the nearest $1,000
+    if (!(loanAmount > 0)) return 0;
+
+    // Stewart Title Guaranty Georgia schedule of charges, effective April 20,
+    // 2026 (original loan policy). Georgia rates are filed per underwriter, so
+    // other underwriters can differ. Coverage is rounded up to the next $1,000
+    // and the premium up to the next dollar.
     const roundedLoanAmount = Math.ceil(loanAmount / 1000) * 1000;
 
     let premium = 0;
@@ -11,13 +18,14 @@ export class GA extends GeoState {
       premium += roundedLoanAmount * 0.004;
     } else if (roundedLoanAmount <= 500000) {
       premium += 100000 * 0.004;
-      premium += (roundedLoanAmount - 100000) * 0.0035;
+      premium += (roundedLoanAmount - 100000) * 0.0033;
     } else {
       premium += 100000 * 0.004;
-      premium += 400000 * 0.0035;
-      premium += (roundedLoanAmount - 500000) * 0.0031;
+      premium += 400000 * 0.0033;
+      premium += (roundedLoanAmount - 500000) * 0.00295;
     }
-    return parseFloat(premium.toFixed(2));
+    // toFixed first so floating-point noise cannot push a whole-dollar premium up.
+    return Math.max(GA_TITLE_MINIMUM_PREMIUM, Math.ceil(parseFloat(premium.toFixed(2))));
   }
 
   public getIntangibleTax(loanAmount: number): number {

@@ -1,19 +1,39 @@
 import { GeoState } from './GeoState';
 
+// North Carolina Title Insurance Rating Bureau regular rates, approved by the
+// NC Department of Insurance effective October 1, 2025. Each tier is a rate
+// per $1,000 applied to the coverage that falls inside it.
+const NC_TITLE_TIERS: ReadonlyArray<{ upTo: number; ratePerThousand: number }> = [
+  { upTo: 100_000, ratePerThousand: 2.78 },
+  { upTo: 500_000, ratePerThousand: 2.17 },
+  { upTo: 2_000_000, ratePerThousand: 1.41 },
+  { upTo: 7_000_000, ratePerThousand: 1.08 },
+  { upTo: Number.POSITIVE_INFINITY, ratePerThousand: 0.75 },
+];
+const NC_TITLE_MINIMUM_PREMIUM = 56;
+
 export class NC extends GeoState {
   public getLendersTitle(loanAmount: number): number {
-    if (loanAmount < 1000) {
-      return 0;
-    } else if (loanAmount <= 100000) {
-      return parseFloat(((loanAmount / 1000) * 2.54).toFixed(2));
-    } else if (loanAmount <= 500000) {
-      return parseFloat((254 + ((loanAmount - 100000) / 1000) * 1.98).toFixed(2));
-    } else if (loanAmount <= 2000000) {
-      return parseFloat((1046 + ((loanAmount - 500000) / 1000) * 1.29).toFixed(2));
-    } else if (loanAmount <= 7000000) {
-      return parseFloat((2981 + ((loanAmount - 2000000) / 1000) * 0.99).toFixed(2));
-    } else {
-      return parseFloat((7931 + ((loanAmount - 7000000) / 1000) * 0.69).toFixed(2));
+    if (!(loanAmount > 0)) return 0;
+
+    let premium = 0;
+    let tierFloor = 0;
+    for (const tier of NC_TITLE_TIERS) {
+      const coverageInTier = Math.min(loanAmount, tier.upTo) - tierFloor;
+      if (coverageInTier <= 0) break;
+      premium += (coverageInTier / 1000) * tier.ratePerThousand;
+      tierFloor = tier.upTo;
     }
+
+    return parseFloat(Math.max(NC_TITLE_MINIMUM_PREMIUM, premium).toFixed(2));
+  }
+
+  public getDeedTax(_loanAmount: number, includeSellerDeed = false, salesPrice = 0): number {
+    // G.S. 105-228.30: the excise tax is owed by the transferor (seller), so
+    // the buyer's side is zero unless the contract shifts it to the buyer.
+    if (!includeSellerDeed || salesPrice <= 0) return 0;
+
+    // $1 on each $500, or fractional part, of the consideration.
+    return Math.ceil(salesPrice / 500);
   }
 }

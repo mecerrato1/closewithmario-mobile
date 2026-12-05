@@ -17,7 +17,46 @@ export type ClosingCostSupportedState = typeof CLOSING_COST_SUPPORTED_STATES[num
 
 export const REVIEWED_CLOSING_COST_STATES = ['FL', 'MD', 'TN', 'GA'] as const;
 export const CLOSING_COST_FORMULA_REVIEWED_THROUGH = 'September 2026';
-export type ClosingCostFormulaStatus = 'reviewed' | 'legacy' | 'fallback';
+export type ClosingCostFormulaStatus = 'reviewed' | 'legacy' | 'fallback' | 'quoted';
+
+/**
+ * Title and government charges quoted by an outside fee service (LodeStar)
+ * for a state other than Florida. The caller fetches the quote; the
+ * calculator stays synchronous and only swaps these amounts in.
+ */
+export type ClosingCostFeeItem = { name: string; amount: number };
+
+export type ExternalStateClosingCosts = {
+  /** 2-letter state the quote was priced for. Ignored unless it matches the scenario. */
+  state: string;
+  transactionType: 'purchase' | 'refinance';
+  /** Loan policy premium paid by the borrower. */
+  lendersTitle: number;
+  /** Owner's policy premium paid by the borrower. */
+  ownersTitleBuyer: number;
+  /** Mortgage, intangible and recordation taxes paid by the borrower. */
+  mortgageTax: number;
+  /** Deed and transfer taxes customarily paid by the buyer. */
+  buyerTransferTax: number;
+  /** Deed and transfer taxes customarily paid by the seller. */
+  sellerTransferTax: number;
+  /** Borrower title agent charges: settlement, search, endorsements and similar. */
+  titleAgentFees?: number;
+  /** County recording charges for the deed and mortgage. */
+  recordingFees?: number;
+  /** The named lines behind those two totals, for display. */
+  titleAgentFeeItems?: ClosingCostFeeItem[];
+  recordingFeeItems?: ClosingCostFeeItem[];
+  /**
+   * What the quote was priced on. When present, the quote is ignored unless the
+   * scenario still has the same county, loan amount and sales price, so a saved
+   * quote can never be applied to different numbers.
+   */
+  county?: string;
+  loanAmount?: number;
+  salesPrice?: number;
+  retrievedAt?: string;
+};
 
 export type ClosingCostFormulaDisclosure = {
   status: ClosingCostFormulaStatus;
@@ -44,7 +83,7 @@ export function getClosingCostFormulaDisclosure(
     return {
       status: 'legacy',
       label: `${normalizedState} state estimate available`,
-      detail: 'Uses the original MLOEngine state schedule; actual title and government charges may differ.',
+      detail: 'Uses an older state schedule that has not been reviewed; actual title and government charges may differ.',
       reviewedThrough: null,
     };
   }
@@ -65,14 +104,29 @@ export type ClosingCostStateOptionGroup<T> = {
 };
 
 export function groupClosingCostStateOptions<T extends { code: string; name: string }>(
-  states: readonly T[]
+  states: readonly T[],
+  options: {
+    /** True where purchases outside Florida use a live quote, so only Florida is listed under formulas. */
+    quotedOutsideFlorida?: boolean;
+  } = {}
 ): ClosingCostStateOptionGroup<T>[] {
+  if (options.quotedOutsideFlorida) {
+    const byName = (left: T, right: T) => left.name.localeCompare(right.name);
+    return [
+      { status: 'reviewed', label: 'Florida formulas', options: states.filter((state) => state.code === 'FL') },
+      {
+        status: 'quoted',
+        label: 'Live quote for title and transfer taxes',
+        options: states.filter((state) => state.code !== 'FL').sort(byName),
+      },
+    ];
+  }
   const reviewedOrder = new Map<string, number>(
     REVIEWED_CLOSING_COST_STATES.map((code, index) => [code, index])
   );
   const groups: Array<{ status: ClosingCostFormulaStatus; label: string }> = [
     { status: 'reviewed', label: 'Reviewed state formulas' },
-    { status: 'legacy', label: 'MLOEngine state estimates' },
+    { status: 'legacy', label: 'State estimates (not yet reviewed)' },
     { status: 'fallback', label: 'Not configured — Florida placeholder' },
   ];
 
@@ -128,6 +182,33 @@ export const DEFAULT_FEES: ClosingCostFees = {
   realtorFee: 395,
   bufferFee: 250,
 };
+
+// Recording charges that differ enough from the generic default to matter.
+// Georgia: flat $25 per recorded instrument (O.C.G.A. 15-6-77, since January 1,
+// 2020) plus the $10 Georgia Residential Mortgage Act per-loan fee. A purchase
+// records a deed and a security deed; a refinance records the security deed.
+// North Carolina: $26 for a deed (first 15 pages) and $64 for a deed of trust
+// (first 35 pages) under G.S. 161-10(a)(1) and (a)(1a).
+const STATE_RECORDING_FEE_DEFAULTS: Readonly<Record<string, { purchase: number; refinance: number }>> = {
+  GA: { purchase: 60, refinance: 35 },
+  NC: { purchase: 90, refinance: 64 },
+};
+
+export function getDefaultRecordingFee(
+  state: string | null | undefined,
+  transactionType: 'purchase' | 'refinance' = 'purchase'
+): number {
+  const stateDefaults = STATE_RECORDING_FEE_DEFAULTS[state?.trim().toUpperCase() || ''];
+  return stateDefaults ? stateDefaults[transactionType] : DEFAULT_FEES.recordingFee;
+}
+
+/** Default fees for a property state: the generic defaults with that state's recording charge. */
+export function getDefaultClosingCostFees(
+  state: string | null | undefined,
+  transactionType: 'purchase' | 'refinance' = 'purchase'
+): ClosingCostFees {
+  return { ...DEFAULT_FEES, recordingFee: getDefaultRecordingFee(state, transactionType) };
+}
 
 export type DpaProgram = 
   | 'PHCD'
@@ -215,6 +296,12 @@ export type ClosingCostInput = TemporaryBuydownOptions & {
   state?: string;
   /** Purchase is the legacy default. Refinance suppresses purchase-only transfer taxes. */
   transactionType?: 'purchase' | 'refinance';
+  /**
+   * Quoted title and tax amounts for a state other than Florida. Used only when
+   * its state and transaction type match the scenario; it then replaces the
+   * built-in formula or the Florida placeholder. Florida always uses its formula.
+   */
+  externalStateCosts?: ExternalStateClosingCosts | null;
   /** Existing unpaid principal used for state refinance recordation-tax exemptions. */
   existingLoanBalance?: number;
   loanType: LoanType;
@@ -348,6 +435,12 @@ export type ClosingCostResult = {
   lenderFees: number;
   titleFees: number;
   titleBaseFees: number;
+  /** Set only when a quote supplied the title agent charges in titleBaseFees, with the named lines behind them. */
+  quotedTitleAgentFees?: number;
+  quotedTitleAgentFeeItems?: ClosingCostFeeItem[];
+  /** Set only when a quote supplied the recording charges in titleBaseFees, with the named lines behind them. */
+  quotedRecordingFees?: number;
+  quotedRecordingFeeItems?: ClosingCostFeeItem[];
   lendersTitle: number;
   ownersTitleBuyerSide: number;
   governmentFees: number;
@@ -395,9 +488,67 @@ export type ClosingCostResult = {
   aprFees: number;
 };
 
+function resolveExternalStateCosts(
+  costs: ExternalStateClosingCosts | null | undefined,
+  requestedState: string,
+  transactionType: 'purchase' | 'refinance',
+  scenario: { county?: string | null; loanAmount: number; salesPrice: number }
+): ExternalStateClosingCosts | null {
+  // Florida keeps its own formula: it carries the DPA exemptions and the
+  // county rules for who pays owner's title, which a quote does not know.
+  // Quotes can come from saved calculator state, so the shape is not trusted.
+  if (!costs || typeof costs !== 'object' || !requestedState || requestedState === 'FL') return null;
+  if (typeof costs.state !== 'string' || costs.state.trim().toUpperCase() !== requestedState) return null;
+  if (costs.transactionType !== transactionType) return null;
+  const sameAmount = (quoted: unknown, current: number) =>
+    quoted === undefined || (typeof quoted === 'number' && Number.isFinite(quoted) && Math.abs(quoted - current) < 1);
+  if (!sameAmount(costs.loanAmount, scenario.loanAmount)) return null;
+  if (transactionType === 'purchase' && !sameAmount(costs.salesPrice, scenario.salesPrice)) return null;
+  if (
+    costs.county !== undefined &&
+    (typeof costs.county !== 'string' ||
+      costs.county.trim().toLowerCase() !== (scenario.county || '').trim().toLowerCase())
+  ) return null;
+  const amount = (value: unknown) =>
+    typeof value === 'number' && Number.isFinite(value) && value > 0 ? roundCurrency(value) : 0;
+  const feeItems = (value: unknown): ClosingCostFeeItem[] =>
+    (Array.isArray(value) ? value : [])
+      .filter((item): item is ClosingCostFeeItem =>
+        Boolean(item) && typeof item === 'object' && typeof (item as ClosingCostFeeItem).name === 'string')
+      .map((item) => ({ name: item.name.slice(0, 80), amount: amount(item.amount) }))
+      .filter((item) => item.amount > 0)
+      .slice(0, 40);
+  return {
+    state: requestedState,
+    transactionType,
+    lendersTitle: amount(costs.lendersTitle),
+    ownersTitleBuyer: amount(costs.ownersTitleBuyer),
+    mortgageTax: amount(costs.mortgageTax),
+    buyerTransferTax: amount(costs.buyerTransferTax),
+    sellerTransferTax: amount(costs.sellerTransferTax),
+    titleAgentFees: amount(costs.titleAgentFees),
+    recordingFees: amount(costs.recordingFees),
+    titleAgentFeeItems: feeItems(costs.titleAgentFeeItems),
+    recordingFeeItems: feeItems(costs.recordingFeeItems),
+  };
+}
+
+/** True when a quote would be applied to this scenario. */
+export function isExternalStateCostsCurrent(
+  costs: ExternalStateClosingCosts | null | undefined,
+  scenario: { state?: string | null; county?: string | null; transactionType?: 'purchase' | 'refinance'; loanAmount: number; salesPrice: number }
+) {
+  return resolveExternalStateCosts(
+    costs,
+    (scenario.state || '').trim().toUpperCase(),
+    scenario.transactionType ?? 'purchase',
+    scenario
+  ) !== null;
+}
+
 export function calculateClosingCosts(input: ClosingCostInput): ClosingCostResult {
-  const fees = input.fees || DEFAULT_FEES;
   const transactionType = input.transactionType ?? 'purchase';
+  const fees = input.fees || getDefaultClosingCostFees(input.state, transactionType);
   const requestedDiscountPointsBaseAmount =
     typeof input.discountPointsBaseAmount === 'number' && Number.isFinite(input.discountPointsBaseAmount)
       ? input.discountPointsBaseAmount
@@ -442,7 +593,19 @@ export function calculateClosingCosts(input: ClosingCostInput): ClosingCostResul
   const useFl = requestedState === '' || requestedState === 'FL' || !isStateSupported(requestedState);
   const stateModel = useFl ? null : tryGetStateModel(requestedState, input.county);
   const stateUsed = useFl ? 'FL' : requestedState;
-  const formulaDisclosure = getClosingCostFormulaDisclosure(requestedState);
+  const quotedCosts = resolveExternalStateCosts(input.externalStateCosts, requestedState, transactionType, {
+    county: input.county,
+    loanAmount: input.loanAmount,
+    salesPrice: input.salesPrice,
+  });
+  const formulaDisclosure: ClosingCostFormulaDisclosure = quotedCosts
+    ? {
+        status: 'quoted',
+        label: `${requestedState} title and transfer taxes quoted`,
+        detail: 'Title premium, title agent and recording fees and transfer taxes come from a live quote for this county; actual charges may differ.',
+        reviewedThrough: null,
+      }
+    : getClosingCostFormulaDisclosure(requestedState);
   const isExemptFlDpa = useFl && usesExemptFlDpaProgram;
   const requireStateModel = () => {
     if (!stateModel) throw new Error(`State "${requestedState}" does not have a closing-cost model.`);
@@ -452,17 +615,23 @@ export function calculateClosingCosts(input: ClosingCostInput): ClosingCostResul
   // Title fees
   const lendersTitle = input.loanAmount <= 0
     ? 0
+    : quotedCosts
+      ? quotedCosts.lendersTitle
     : useFl
       ? fl.getLendersTitle(input.loanAmount)
       : requireStateModel().getLendersTitle(input.loanAmount, input.salesPrice, transactionType);
   // Owner's title buyer-side currently only modeled for FL (Miami-Dade / Broward).
-  const ownersTitleBuyerSide = useFl && fl.buyerPaysOwnersTitle(input.county) ? fees.ownersTitleFee : 0;
-  const titleBaseFees =
-    fees.surveyFee + 
-    fees.titleClosingFee + 
-    fees.titleSearchFee + 
-    fees.endorsements + 
-    fees.recordingFee;
+  const ownersTitleBuyerSide = quotedCosts
+    ? quotedCosts.ownersTitleBuyer
+    : useFl && fl.buyerPaysOwnersTitle(input.county) ? fees.ownersTitleFee : 0;
+  // A quote's title agent and recording charges replace those fee settings. A
+  // quote that carries none leaves the settings in place, so the lines never drop
+  // to zero. The survey is never part of a quote.
+  const quotedTitleAgentFees = quotedCosts?.titleAgentFees || undefined;
+  const quotedRecordingFees = quotedCosts?.recordingFees || undefined;
+  const titleAgentFees = quotedTitleAgentFees ?? fees.titleClosingFee + fees.titleSearchFee + fees.endorsements;
+  const recordingFees = quotedRecordingFees ?? fees.recordingFee;
+  const titleBaseFees = fees.surveyFee + titleAgentFees + recordingFees;
   const titleFees = titleBaseFees + ownersTitleBuyerSide + lendersTitle;
   
   // Government/State fees
@@ -476,12 +645,15 @@ export function calculateClosingCosts(input: ClosingCostInput): ClosingCostResul
       ? Math.max(0, input.loanAmount - existingLoanBalance)
       : input.salesPrice
     : input.loanAmount;
-  const calculatedIntangibleTax = useFl
+  const calculatedIntangibleTax = quotedCosts
+    ? quotedCosts.mortgageTax
+    : useFl
     ? (isExemptFlDpa ? 0 : fl.getIntangibleTax(input.loanAmount))
     : requireStateModel().getIntangibleTax(stateTaxBasis);
   // Maryland presumes an even buyer/seller split for purchase recordation tax.
   // The seller-transfer option below applies only to state/local transfer tax.
-  const intangibleTax = requestedState === 'MD' && transactionType === 'purchase'
+  // A quote already reports the borrower's share.
+  const intangibleTax = !quotedCosts && requestedState === 'MD' && transactionType === 'purchase'
     ? roundCurrency(calculatedIntangibleTax * 0.5)
     : roundCurrency(calculatedIntangibleTax);
 
@@ -489,6 +661,9 @@ export function calculateClosingCosts(input: ClosingCostInput): ClosingCostResul
   // For FL DPA programs: Buyer transfer tax is ALWAYS exempt;
   // Seller transfer tax is included only if checkbox is checked.
   const calculateDeedTax = (includeSellerTransfer: boolean) => {
+    if (quotedCosts) {
+      return quotedCosts.buyerTransferTax + (includeSellerTransfer ? quotedCosts.sellerTransferTax : 0);
+    }
     if (transactionType === 'refinance' && !useFl) return 0;
     if (useFl) {
       if (isExemptFlDpa) {
@@ -582,6 +757,13 @@ export function calculateClosingCosts(input: ClosingCostInput): ClosingCostResul
     lenderFees,
     titleFees,
     titleBaseFees,
+    // Present only when a quote supplied them, so results without a quote keep their shape.
+    ...(quotedTitleAgentFees !== undefined
+      ? { quotedTitleAgentFees, quotedTitleAgentFeeItems: quotedCosts?.titleAgentFeeItems ?? [] }
+      : {}),
+    ...(quotedRecordingFees !== undefined
+      ? { quotedRecordingFees, quotedRecordingFeeItems: quotedCosts?.recordingFeeItems ?? [] }
+      : {}),
     lendersTitle,
     ownersTitleBuyerSide,
     governmentFees,
@@ -613,8 +795,8 @@ export function calculateClosingCosts(input: ClosingCostInput): ClosingCostResul
     isDeedExempt:
       (isExemptFlDpa && !input.buyerPaysSellerTransfer) ||
       (transactionType === 'refinance' && !useFl),
-    stateUsed,
-    stateIsSupported,
+    stateUsed: quotedCosts ? requestedState : stateUsed,
+    stateIsSupported: stateIsSupported || quotedCosts !== null,
     formulaStatus: formulaDisclosure.status,
     formulaStatusLabel: formulaDisclosure.label,
     formulaStatusDetail: formulaDisclosure.detail,

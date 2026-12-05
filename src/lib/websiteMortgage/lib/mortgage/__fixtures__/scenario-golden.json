@@ -2175,7 +2175,7 @@
   },
   {
    "id": "State-GA",
-   "sha256": "41210ea1a710f9fffb02481d7ca07573da4a0af00b9face4de06be498a010e62",
+   "sha256": "77398a2ed12394bf9aff91da7e733f2163939e481c4c6691c3a02fea3711a22e",
    "headline": {
     "effectiveLoan": 360000,
     "monthlyPI": 2275.444884574675,
@@ -2214,7 +2214,7 @@
   },
   {
    "id": "State-TX",
-   "sha256": "61e2101e802b3198a47f709331f6913919cebf2686756fec8fde69be8cd581ba",
+   "sha256": "8979ec410448e34e728622c81d5ca98ea493dccf2ec96b458699fd54a2928451",
    "headline": {
     "effectiveLoan": 360000,
     "monthlyPI": 2275.444884574675,
@@ -2227,7 +2227,7 @@
   },
   {
    "id": "State-NC",
-   "sha256": "9d3237e0299559e5f85550150744bf1909293f1a0699aa7e976c4ef1998fbb78",
+   "sha256": "ad07b8e6dd2068de449b85e676adc9a3bff12b6bc23ab81154d566a130eb1848",
    "headline": {
     "effectiveLoan": 360000,
     "monthlyPI": 2275.444884574675,
@@ -2240,7 +2240,7 @@
   },
   {
    "id": "State-NJ",
-   "sha256": "2e2b6acfe9aec62d08a5fa64cbbd6925a7d8d81302bcaa9fab96200e2bdd75da",
+   "sha256": "495210fff1b9ec1d523a2a61829206e81cacd27a4618c28ef0f551d3efc2a2e2",
    "headline": {
     "effectiveLoan": 360000,
     "monthlyPI": 2275.444884574675,
@@ -3016,13 +3016,13 @@
   },
   {
    "id": "State-GA",
-   "sha256": "b17788f51c0ea9459b488c3fd717789a14a14bff493a0575f78beca746c056a1",
+   "sha256": "a51e25f0038d7eafb5c1c9bdb7e2d69f7291523b5c827430339af81af0cd783c",
    "headline": {
-    "finalLoanAmount": 312024.7668097272,
-    "monthlyPI": 1921.1901588378378,
+    "finalLoanAmount": 311762.09213161585,
+    "monthlyPI": 1919.5728256635416,
     "monthlyMI": 0,
-    "totalMonthlyPayment": 2779.523492171171,
-    "cashToClose": 9.986251825466752e-10,
+    "totalMonthlyPayment": 2777.9061589968746,
+    "cashToClose": 7.439666660502553e-10,
     "aprRate": 6.337
    }
   },
@@ -3052,7 +3052,7 @@
   },
   {
    "id": "State-TX",
-   "sha256": "c36488994d43195dc8709bcf8d3351e4ab4ecdf9e840277f58f51a6cb68b48f8",
+   "sha256": "77e709afe4be749c48f55f0ccbb9608340198753b735738608ced0183bd81b9f",
    "headline": {
     "finalLoanAmount": 311890.4217453498,
     "monthlyPI": 1920.3629731685426,

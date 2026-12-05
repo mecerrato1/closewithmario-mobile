@@ -12,7 +12,7 @@ import {
   calculateClosingCosts,
   calculateDpaAdjustment,
   calculateDpaMonthlyPayment,
-  DEFAULT_FEES,
+  getDefaultClosingCostFees,
   getDpaSecondLienTerms,
   getLoanAmountExcludingFinancedFee,
   getStrictestDpaAdjustmentProgram,
@@ -20,6 +20,7 @@ import {
   type ClosingCostFees,
   type ClosingCostResult,
   type DpaProgram,
+  type ExternalStateClosingCosts,
 } from './closingCostCalculator';
 import { calculateAPR } from './aprCalculator';
 import {
@@ -40,6 +41,8 @@ function hasMortgageInsurance(monthlyMI: number, miRatePct: number) {
 }
 
 export type ScenarioCalculatorState = TemporaryBuydownOptions & {
+  /** Saved LodeStar quote; the calculator ignores it unless it still fits the scenario. */
+  externalStateCosts?: ExternalStateClosingCosts | null;
   fhaFinanceUfmip?: boolean;
   selectedBrowardCity?: string;
   selectedSecondBrowardCity?: string;
@@ -295,7 +298,7 @@ export function computeScenario(inputs: ComputeScenarioInputs): ComputeScenarioR
       ? cs.discountPoints
       : 0;
   const buyerPaysSellerTransfer = !!cs.buyerPaysSellerTransfer;
-  const customFees: ClosingCostFees = cs.customFees ?? { ...DEFAULT_FEES };
+  const customFees: ClosingCostFees = cs.customFees ?? getDefaultClosingCostFees(inputs.state, 'purchase');
   const escrowWaiverRequested = cs.waiveEscrows === true;
   const allowWaiveEscrowsWithMi =
     cs.allowWaiveEscrowsWithMi === true || (cs as { allowWaiveWithMI?: boolean }).allowWaiveWithMI === true;
@@ -361,6 +364,7 @@ export function computeScenario(inputs: ComputeScenarioInputs): ComputeScenarioR
           county,
           state,
           transactionType: 'purchase',
+          externalStateCosts: cs.externalStateCosts,
           loanType,
           noteRate: noteRatePct,
           termYears,
@@ -475,6 +479,7 @@ export function computeScenario(inputs: ComputeScenarioInputs): ComputeScenarioR
     county,
     state,
     transactionType: 'purchase',
+    externalStateCosts: cs.externalStateCosts,
     loanType,
     noteRate: noteRatePct,
     termYears,
@@ -626,9 +631,10 @@ function computeUsdaPurchaseScenario(inputs: ComputeScenarioInputs): ComputeScen
       downPaymentAmount: Math.max(0, salesPrice - loan.baseLoanAmount + financedClosingCosts),
       discountPointsBaseAmount: loan.totalLoanAmount,
       salesPrice, county: inputs.county, state: inputs.state, transactionType: 'purchase', loanType: 'USDA',
+      externalStateCosts: cs.externalStateCosts,
       noteRate: noteRatePct, termYears: 30, annualTax, annualIns, annualFloodIns,
       waiveEscrows: false, discountPointsPct: cs.discountPoints ?? 0,
-      buyerPaysSellerTransfer: !!cs.buyerPaysSellerTransfer, fees: cs.customFees ?? DEFAULT_FEES,
+      buyerPaysSellerTransfer: !!cs.buyerPaysSellerTransfer, fees: cs.customFees ?? getDefaultClosingCostFees(inputs.state, 'purchase'),
       useDpa: !!cs.useDpa, dpaProgram, dpaAmount: dpaTotalAmount,
       sellerCreditAmount, earnestMoneyDepositAmount, grantAmount,
       isNewConstruction: cs.isNewConstruction, taxDueMonth: cs.taxDueMonth, taxDueYear: cs.taxDueYear,
