@@ -38,15 +38,27 @@ A React-free module under `src/lib/mortgage/`, for example
 
    ```ts
    buildPurchaseScenarioRecord(input: {
-     inputs: PurchaseScenarioInputs;      // plain values, no React, no strings to parse
+     inputs: PurchaseScenarioInputs;      // plain values, no React, in groups (see 2)
      result: ComputeScenarioResult;       // from computeScenario
+     overrides?: {                        // the modal's live Cash to Close values
+       closingCostResult?: ...;
+       dpaAmount?: number | null;
+       dpaMonthlyPayment?: number | null;
+       apr?: number | null;
+       financedFeeRate?: number | null;
+     };
      existing?: {                         // the record being re-saved, if any
        scenarioData?: Record<string, unknown>;
        borrowerInputs?: Record<string, unknown>;
        qualificationState?: Record<string, unknown>;
        resultSnapshot?: Record<string, unknown>;
      } | null;
-     lead?: { subjectAddress?: string | null; subjectCity?: string | null } | null;
+     lead?: {
+       subjectAddress?: string | null;
+       subjectCity?: string | null;
+       subjectZipcode?: string | null;
+       calculatorState?: Record<string, unknown> | null;
+     } | null;
      now?: Date;                          // for generatedAt, so tests are stable
    }): {
      scenarioData: Record<string, unknown>;
@@ -59,20 +71,51 @@ A React-free module under `src/lib/mortgage/`, for example
    The modal's four callbacks then become thin calls into it. Their output for
    the same inputs must not change.
 
-2. **Keep what the caller does not know.** The modal already spreads the saved
-   `calculatorState` under the new values. The shared builder must do the same
-   for every part: anything in `existing` that the caller did not supply stays
-   as it was. The app does not edit qualification (income, debts, ratio caps),
-   property tax lookup details, buydowns, MI buyout, custom fees or new
-   construction dates, and a save from the phone must leave all of them intact.
+   - **Overrides.** The modal's snapshot takes closing costs, DPA amount, DPA
+     monthly payment, APR and the financed fee rate from its Cash to Close
+     section, and saves nulls when that section has not reported yet. The modal
+     passes those values as `overrides`. The app passes none and gets the values
+     from `result`.
+   - **Typed text stays typed text.** The saved `calculatorState` holds earnest
+     money and grant as the text that was typed. Those inputs accept a string or
+     a number and are stored as given.
 
-3. **A way to tell what a scenario uses.** A pure helper such as
-   `getPurchaseScenarioFeatures(record)` returning flags (buydown, MI buyout,
-   custom fees, interest-only, waived escrows, new construction, flood
-   insurance, EMD, grant, USDA options beyond the fee payment choice). The app
-   opens a scenario view-only when it uses something the phone cannot edit.
+2. **Keep what the caller does not know, by group.** The modal rebuilds three of
+   the four parts from scratch today, so a blanket merge over `existing` would
+   make its re-saves keep stale keys. Instead `inputs` is made of groups:
 
-4. **Small helpers the app currently has to copy by hand.** Move these next to
+   | Group | Holds |
+   |---|---|
+   | loan terms | price, down payment, loan type, rate, term |
+   | property and tax lookup | address, taxes, insurance, HOA, lookup details |
+   | qualification | income, debts, ratio caps |
+   | credits | seller credit, EMD, grant |
+   | options | interest-only, waived escrows, new construction dates, buydown plan, reserves |
+
+   The exact fields in each group follow the modal's code.
+
+   A group the caller omits is carried over whole from `existing`. A group the
+   caller supplies is rebuilt. `calculatorState` is always spread over the
+   existing one, so buydown, MI buyout, custom fees, discount points and DPA
+   survive. The modal supplies every group; the app supplies only the ones it
+   edits, and a save from the phone leaves the rest intact.
+
+3. **A way to compute from a saved record.** A pure helper, for example
+   `getComputeInputsFromScenarioRecord(record)`, that turns a saved record into
+   `computeScenario` inputs, including the preserved `calculatorState`. The app
+   recalculates through it, so the snapshot numbers reflect the buydown and
+   custom fees the save is preserving.
+
+4. **A way to tell what a scenario uses.** A pure helper such as
+   `getPurchaseScenarioFeatures(record)` returning plain flags only: `dpa`,
+   `secondDpa`, buydown, MI buyout, custom fees, discount points, interest-only,
+   waived escrows, new construction, reserves, flood insurance, EMD, grant,
+   seller credit, USDA options beyond the fee payment choice. The website does
+   not decide what is view-only. The app does, from the flags, so the website
+   needs no change when the phone learns a new feature. (The phone already
+   edits DPA and a second DPA.)
+
+5. **Small helpers the app currently has to copy by hand.** Move these next to
    the math so the sync script picks them up:
    - `parseQuickOptionPrices`, `parseQuickOptionRates`, `getSteppedAnnualTaxes`,
      `getQuickOptionName`, `MAX_QUICK_OPTIONS` and `DEFAULT_TAX_STEP_PCT` from
@@ -90,13 +133,24 @@ A React-free module under `src/lib/mortgage/`, for example
   component file would pull the UI into the app.
 - Keep the `.js` suffix on relative imports as the rest of `src/lib/mortgage`
   does; the script strips it.
+- Extra files the qualification part brings along are accepted when React-free:
+  `utils/usdaQualification.ts` (the app already has it) and
+  `lib/realtorShareUpdates.ts`.
+- Not `config/siteBrand.ts`. The app repository is public and that file holds
+  sender addresses and hostnames the app has no use for. Split the types the
+  builder needs into their own file first and import that.
 
 ## Tests
 
-- Golden cases for the record builder next to `scenarioEngine.golden.test.ts`,
-  recorded from the modal's current output before the move, so the refactor is
-  shown to change nothing. Put the fixture where the sync script can copy it,
-  like `scenarioGoldenCases.fixture.ts`, so the app can run the same cases.
+- Golden cases for the record builder next to `scenarioEngine.golden.test.ts`.
+  The modal cannot be mounted in a test, so record them by running the four
+  callback bodies, taken from the modal source at `origin/main`, over synthetic
+  inputs before the move. The shared builder must then match them exactly.
+- Put the cases file and its JSON where the sync script can copy them, the same
+  pattern as `scenarioGoldenCases.fixture.ts` and
+  `__fixtures__/scenario-golden.json`, so the app can run the same cases. The
+  app adds both paths to the script's `TEST_DATA`.
+- Synthetic inputs only: no real borrower names, addresses or numbers.
 - One case that re-saves a record holding qualification data, a buydown and
   custom fees through a caller that supplies none of them, and checks they
   survive.
@@ -118,5 +172,8 @@ say where that is documented.
 
 - The modal saves through the shared builder and its tests pass unchanged.
 - `node scripts/sync-website-mortgage.mjs ../marios-personal origin/main` in the
-  app repository, with the new module added to its `ENTRIES`, copies it without
-  pulling in any component file.
+  app repository, with the new module added to its `ENTRIES` and the two fixture
+  paths added to its `TEST_DATA`, copies them without pulling in any component
+  file or `config/siteBrand.ts`.
+- The hand-back lists the module path, the exported names, the two fixture
+  paths and the `scenario-mms` request shape.
