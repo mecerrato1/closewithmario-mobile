@@ -6,7 +6,7 @@ import { compareRows, letterOf, optionLabel, type Computed } from './options';
 import { MAX_IMAGE_BYTES, MAX_IMAGE_WIDTH_PX, base64Bytes } from './scenarioText';
 import { INK, LINE, MUTED } from './ui';
 
-const LABEL_WIDTH = 120;
+const LABEL_WIDTH = 136;
 const COLUMN_WIDTH = 124;
 const PADDING = 18;
 
@@ -54,7 +54,7 @@ export const ComparisonPicture = forwardRef<ComparisonPictureHandle, {
               <View key={i} style={styles.section}><Text style={styles.sectionText} allowFontScaling={false}>{row.title}</Text></View>
             ) : (
               <View key={i} style={[styles.cell, row.strong && styles.strongCell]}>
-                <Text style={[styles.label, row.strong && styles.strong]} numberOfLines={1} allowFontScaling={false}>{row.label}</Text>
+                <Text style={[styles.label, row.strong && styles.strong]} numberOfLines={1} adjustsFontSizeToFit allowFontScaling={false}>{row.label}</Text>
               </View>
             ))}
           </View>
