@@ -74,14 +74,21 @@ export function Row({ label, value, tag, tagTone, onPress, first }: {
   );
 }
 
-export function PrimaryButton({ label, onPress, ghost, flex = 1 }: {
+export function PrimaryButton({ label, onPress, ghost, flex = 1, disabled }: {
   label: string;
   onPress: () => void;
   ghost?: boolean;
   flex?: number;
+  disabled?: boolean;
 }) {
   return (
-    <TouchableOpacity style={[styles.button, ghost && styles.buttonGhost, { flex }]} onPress={onPress} accessibilityRole="button">
+    <TouchableOpacity
+      style={[styles.button, ghost && styles.buttonGhost, { flex }, disabled && { opacity: 0.45 }]}
+      onPress={onPress}
+      disabled={disabled}
+      accessibilityRole="button"
+      accessibilityState={{ disabled: Boolean(disabled) }}
+    >
       <Text style={[styles.buttonText, ghost && styles.buttonTextGhost]}>{label}</Text>
     </TouchableOpacity>
   );

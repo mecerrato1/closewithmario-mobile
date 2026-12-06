@@ -1,5 +1,4 @@
 # Website mortgage math (copied, do not edit)
 
-Copied from an UNMERGED website checkout (branch claude/purchase-scenario-builder-refactor-5c4824,
-based on commit 55d8a6d7ea895023c54a69176e536be449b24084) by scripts/sync-website-mortgage.mjs.
-Sync again from origin/main once that branch is merged, and before any build.
+Copied from the website repository at commit 68d4e252082a7722faa27275eda35b839d78f3bc
+(2026-12-05) by scripts/sync-website-mortgage.mjs.

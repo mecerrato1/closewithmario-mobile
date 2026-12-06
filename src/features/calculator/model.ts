@@ -1,6 +1,6 @@
 // What the calculator screen asks for, and how those answers are handed to the
 // website's Scenario Builder math. No React, so it can be tested.
-import { computeScenario, type ComputeScenarioResult } from '../../lib/websiteMortgage/lib/mortgage/computeScenario';
+import { computeScenario, type ComputeScenarioInputs, type ComputeScenarioResult } from '../../lib/websiteMortgage/lib/mortgage/computeScenario';
 import {
   CITY_OF_MIAMI_FTHB_BEDROOM_LIMITS,
   getAvailableDpaPrograms,
@@ -117,7 +117,14 @@ export const TAX_ESTIMATE_PCT = 1.5;
 export const yearlyTax = (form: CalculatorForm) =>
   form.annualTax ?? Math.round((form.price * TAX_ESTIMATE_PCT) / 100);
 
-const creditScoreOf = (band: CreditBand) => (band === 'Below 620' ? 619 : parseInt(band, 10));
+export const creditScoreOf = (band: CreditBand) => (band === 'Below 620' ? 619 : parseInt(band, 10));
+
+export const bandOf = (score: number): CreditBand =>
+  CREDIT_BANDS.find((band) => score >= creditScoreOf(band)) ?? 'Below 620';
+
+/** A saved scenario's exact score is kept while it still falls in the chosen range. */
+export const creditScoreFor = (band: CreditBand, saved?: number | null) =>
+  saved != null && Number.isFinite(saved) && bandOf(saved) === band ? saved : creditScoreOf(band);
 
 export function downPercent(form: CalculatorForm): number {
   if (form.downMode === 'percent') return form.downValue;
@@ -163,44 +170,65 @@ export function withCounty(form: CalculatorForm, county: string): CalculatorForm
   return { ...form, county, assistance: form.assistance.filter((item) => offered.includes(item.program)) };
 }
 
+/**
+ * What a saved lead scenario holds that this screen does not ask about (flood
+ * insurance, a buydown, custom fees, the property's state). It is priced in, and
+ * the screen's own answers go on top.
+ */
+export type ScenarioBase = Partial<ComputeScenarioInputs>;
+
+/** The part of the website's calculator state this screen owns. */
+export function ownedCalculatorState(form: CalculatorForm, funded: { item: Assistance; amount: number }[]) {
+  const [first, second] = funded;
+  return {
+    vaLoanUsage: form.vaUsage,
+    ...(form.loanType === 'USDA' ? { usda: { upfrontFeePayment: form.usdaFeeCash ? 'cash' as const : 'financed' as const } } : {}),
+    sellerCredit: form.sellerCredit,
+    sellerCreditType: form.sellerCreditType,
+    discountPoints: form.discountPoints,
+    buyerPaysSellerTransfer: form.buyerPaysSellerTransfer,
+    useDpa: Boolean(first),
+    dpaProgram: first?.item.program ?? '',
+    dpaAmount: first?.amount ?? 0,
+    customDpaMonthlyPayment: first?.item.monthlyPayment ?? 0,
+    selectedBrowardCity: first?.item.city,
+    useSecondDpa: Boolean(second),
+    secondDpaProgram: second?.item.program ?? '',
+    secondDpaAmount: second?.amount ?? 0,
+    secondCustomDpaMonthlyPayment: second?.item.monthlyPayment ?? 0,
+    selectedSecondBrowardCity: second?.item.city,
+    customMinContributionPct: customMinimumPct(form),
+  };
+}
+
 function scenario(
   form: CalculatorForm,
   noteRatePct: number,
   funded: { item: Assistance; amount: number }[],
+  base: ScenarioBase = {},
 ) {
-  const [first, second] = funded;
+  const owned = ownedCalculatorState(form, funded);
   return computeScenario({
+    ...base,
     loanType: form.loanType,
     salesPrice: form.price,
     downPaymentPct: downPercent(form),
     noteRatePct,
     termYears: form.termYears,
-    creditScore: creditScoreOf(form.creditBand),
+    creditScore: creditScoreFor(form.creditBand, base.creditScore),
     annualTax: yearlyTax(form),
     annualIns: form.annualIns,
     monthlyHoa: form.monthlyHoa,
     county: form.county,
-    state: 'FL',
+    state: base.state ?? 'FL',
     calculatorState: {
-      vaLoanUsage: form.vaUsage,
-      ...(form.loanType === 'USDA' ? { usda: { upfrontFeePayment: form.usdaFeeCash ? 'cash' as const : 'financed' as const } } : {}),
-      sellerCredit: form.sellerCredit,
-      sellerCreditType: form.sellerCreditType,
-      discountPoints: form.discountPoints,
-      buyerPaysSellerTransfer: form.buyerPaysSellerTransfer,
-      useDpa: Boolean(first),
-      dpaProgram: first?.item.program ?? '',
-      dpaAmount: first?.amount ?? 0,
-      customDpaMonthlyPayment: first?.item.monthlyPayment ?? 0,
-      selectedBrowardCity: first?.item.city,
-      useSecondDpa: Boolean(second),
-      secondDpaProgram: second?.item.program ?? '',
-      secondDpaAmount: second?.amount ?? 0,
-      secondCustomDpaMonthlyPayment: second?.item.monthlyPayment ?? 0,
-      selectedSecondBrowardCity: second?.item.city,
-      customMinContributionPct: customMinimumPct(form),
+      ...base.calculatorState,
+      ...owned,
+      // A saved scenario keeps its own USDA settings; only the fee choice is asked here.
+      ...(owned.usda ? { usda: { ...base.calculatorState?.usda, ...owned.usda } } : {}),
     },
-  });
+    ...(owned.usda ? { usda: { ...base.usda, ...owned.usda } } : {}),
+  } as ComputeScenarioInputs);
 }
 
 const customMinimumPct = (form: CalculatorForm) =>
@@ -233,15 +261,15 @@ export type CalculatorResult = ComputeScenarioResult & {
   notes: string[];
 };
 
-export function runCalculator(form: CalculatorForm, noteRatePct: number): CalculatorResult {
-  const plain = scenario(form, noteRatePct, []);
+export function runCalculator(form: CalculatorForm, noteRatePct: number, base?: ScenarioBase): CalculatorResult {
+  const plain = scenario(form, noteRatePct, [], base);
   const assistanceAmounts = form.assistance.map((item) => assistanceAmount(item, plain.baseLoan, form.price));
   const funded = form.assistance
     .map((item, index) => ({ item, amount: assistanceAmounts[index] }))
     .filter((entry) => entry.amount > 0);
   if (funded.length === 0) return { ...plain, assistanceAmounts, notes: usdaNotes(plain) };
 
-  const result = scenario(form, noteRatePct, funded);
+  const result = scenario(form, noteRatePct, funded, base);
   const notes: string[] = [];
   if (result.effectiveLoan < result.baseLoan - 1) {
     notes.push(`Program rules lowered the loan from ${formatMoney(result.baseLoan)} to ${formatMoney(result.effectiveLoan)}.`);

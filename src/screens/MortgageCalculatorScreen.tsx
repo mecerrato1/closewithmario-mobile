@@ -2,6 +2,7 @@
 // Totals stay at the top; each answer is one line that opens a large number pad or
 // a short list. The math is the website's Scenario Builder (src/lib/websiteMortgage).
 // Up to seven versions of the estimate ("options") are kept on the device and compared.
+// Opened from a lead, it edits one of the lead's saved scenarios instead (leadScenario).
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Clipboard, Linking, Platform, ScrollView, StyleSheet, Switch, Text, TouchableOpacity, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
@@ -19,16 +20,37 @@ import {
   MAX_OPTIONS, OPTIONS_KEY, activeOption, addOption, addQuickOptions, compareText, letterOf, optionLabel,
   readOptionSet, removeOption, setActiveForm, singleOption, type Computed, type OptionSet,
 } from '../features/calculator/options';
+import {
+  buildLeadRecord, formFromRecord, keptFromWebsite, newLeadRecord, runLeadScenario, savedResult, scenarioNameFor, viewOnlyReasons,
+  type SavedRecord,
+} from '../features/calculator/leadScenario';
+import type { PurchaseScenarioRecord, PurchaseScenarioRecordLead } from '../lib/websiteMortgage/lib/mortgage/scenarioRecord';
 import { shareText } from '../features/calculator/shareText';
 import { FORM_KEY, LEGACY_KEY } from '../features/calculator/storage';
 import { BLUE, Chip, INK, LINE, MUTED, PrimaryButton, Row, Segmented } from '../features/calculator/ui';
 
+/** One of a lead's saved scenarios, or a new one for that lead. */
+export type LeadScenarioSession = {
+  leadName: string;
+  /** Null for a new scenario. */
+  scenarioName: string | null;
+  /** Null for a new scenario. */
+  existing: SavedRecord | null;
+  lead?: PurchaseScenarioRecordLead;
+  /** Saves to the lead. Rejects with a message to show when it fails. */
+  onSave: (record: PurchaseScenarioRecord, name: string | undefined) => Promise<void>;
+};
+
 interface MortgageCalculatorScreenProps {
   onClose: () => void;
+  leadScenario?: LeadScenarioSession;
 }
 
-export default function MortgageCalculatorScreen(_props: MortgageCalculatorScreenProps) {
-  const [set, setSet] = useState<OptionSet>(() => singleOption(DEFAULT_FORM));
+export default function MortgageCalculatorScreen({ onClose, leadScenario }: MortgageCalculatorScreenProps) {
+  const [set, setSet] = useState<OptionSet>(() =>
+    singleOption(leadScenario?.existing ? formFromRecord(leadScenario.existing) : DEFAULT_FORM));
+  const [opened] = useState(() => activeOption(set).form);
+  const [saving, setSaving] = useState(false);
   const [editing, setEditing] = useState<Editing | null>(null);
   const [showBreakdown, setShowBreakdown] = useState(false);
   const [showCompare, setShowCompare] = useState(false);
@@ -46,6 +68,8 @@ export default function MortgageCalculatorScreen(_props: MortgageCalculatorScree
       .then((data) => active && setRates(data))
       .catch((error) => console.error('Failed to fetch rates:', error))
       .finally(() => active && setLoadingRates(false));
+    // A lead's scenario lives on the lead, not in the device's saved options.
+    if (leadScenario) return () => { active = false; };
     AsyncStorage.multiGet([OPTIONS_KEY, FORM_KEY, LEGACY_KEY])
       .then(([[, options], [, saved], [, legacy]]) => {
         if (active) setSet(readOptionSet(options, saved, legacy));
@@ -61,20 +85,63 @@ export default function MortgageCalculatorScreen(_props: MortgageCalculatorScree
 
   // Nothing is written until the saved inputs have been read, so they are never overwritten by defaults.
   useEffect(() => {
-    if (!loaded.current) return;
+    if (!loaded.current || leadScenario) return;
     AsyncStorage.setItem(OPTIONS_KEY, JSON.stringify(set)).catch((error) => console.error('Failed to save calculator inputs:', error));
   }, [set]);
 
   const todaysRate = getRateForLoanType(rates, form.loanType);
   const rate = form.customRate ?? todaysRate;
-  const computed: Computed[] = useMemo(
-    () => set.options.map((option) => ({
-      option,
-      form: option.form,
-      result: runCalculator(option.form, option.form.customRate ?? getRateForLoanType(rates, option.form.loanType)),
-    })),
-    [set.options, rates],
+  const lockedReasons = useMemo(
+    () => (leadScenario?.existing ? viewOnlyReasons(leadScenario.existing, 0) : []),
+    [leadScenario],
   );
+  const viewOnly = lockedReasons.length > 0;
+  // For a lead: the saved record, or the blank one a new scenario would be saved as.
+  // Everything else the record holds is priced into the numbers shown.
+  const leadRecord: SavedRecord | null = useMemo(() => {
+    if (!leadScenario) return null;
+    return leadScenario.existing ?? newLeadRecord({ form, marketRate: todaysRate, lead: leadScenario.lead });
+  }, [leadScenario, form, todaysRate]);
+  const computed: Computed[] = useMemo(
+    () => set.options.map((option) => {
+      const marketRate = getRateForLoanType(rates, option.form.loanType);
+      return {
+        option,
+        form: option.form,
+        result: leadRecord
+          ? viewOnly ? savedResult(leadRecord, option.form) : runLeadScenario(option.form, marketRate, leadRecord)
+          : runCalculator(option.form, option.form.customRate ?? marketRate),
+      };
+    }),
+    [set.options, rates, leadRecord, viewOnly],
+  );
+  const kept = useMemo(() => (leadScenario?.existing ? keptFromWebsite(leadScenario.existing) : []), [leadScenario]);
+  const changed = form !== opened;
+  const waitingForRate = form.customRate == null && loadingRates;
+
+  const save = async () => {
+    if (!leadScenario || !leadRecord || saving) return;
+    setSaving(true);
+    try {
+      const record = leadScenario.existing
+        ? buildLeadRecord({ form, marketRate: todaysRate, existing: leadScenario.existing, lead: leadScenario.lead })
+        : (leadRecord as PurchaseScenarioRecord);
+      await leadScenario.onSave(record, scenarioNameFor(form, leadScenario.scenarioName));
+      onClose();
+    } catch (error: any) {
+      Alert.alert('Not saved', error?.message || 'The scenario could not be saved. Try again.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const close = () => {
+    if (!leadScenario || viewOnly || !changed) return onClose();
+    Alert.alert('Leave without saving?', 'Your changes to this scenario will be lost.', [
+      { text: 'Keep editing', style: 'cancel' },
+      { text: 'Leave', style: 'destructive', onPress: onClose },
+    ]);
+  };
   const activeIndex = Math.max(0, set.options.findIndex((option) => option.id === activeOption(set).id));
   const result = computed[activeIndex].result;
   const cashToClose = result.closingCosts.cashToClose;
@@ -168,6 +235,16 @@ export default function MortgageCalculatorScreen(_props: MortgageCalculatorScree
     <View style={styles.screen}>
       <StatusBar style="light" />
       <View style={styles.header}>
+        {leadScenario ? (
+          <View style={styles.leadBar}>
+            <TouchableOpacity onPress={close} hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }} accessibilityRole="button" accessibilityLabel="Close">
+              <Text style={styles.link}>‹ Close</Text>
+            </TouchableOpacity>
+            <Text style={styles.leadTitle} numberOfLines={1}>
+              {leadScenario.leadName} · {leadScenario.existing ? leadScenario.scenarioName || 'Saved scenario' : 'New scenario'}
+            </Text>
+          </View>
+        ) : null}
         <View style={styles.totals}>
           <View style={styles.payment}>
             <Text style={styles.totalLabel}>Monthly payment</Text>
@@ -190,6 +267,19 @@ export default function MortgageCalculatorScreen(_props: MortgageCalculatorScree
         </View>
       </View>
 
+      {leadScenario ? (
+        viewOnly || kept.length > 0 ? (
+          <View style={[styles.leadNote, viewOnly && styles.leadNoteLocked]}>
+            {viewOnly ? (
+              <Text style={styles.leadNoteText}>View only. {lockedReasons.join(' ')}</Text>
+            ) : (
+              <Text style={styles.leadNoteText}>
+                Set on the website and kept as is: {kept.join(', ')}. The totals include them.
+              </Text>
+            )}
+          </View>
+        ) : null
+      ) : (
       <View style={styles.strip}>
         <ScrollView ref={stripRef} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.stripChips} keyboardShouldPersistTaps="handled">
           {set.options.map((option, index) => (
@@ -215,8 +305,11 @@ export default function MortgageCalculatorScreen(_props: MortgageCalculatorScree
           <Text style={styles.compareText}>Compare ›</Text>
         </TouchableOpacity>
       </View>
+      )}
 
       <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
+        {/* A view-only scenario can be read and scrolled, not changed. */}
+        <View style={styles.inputs} pointerEvents={viewOnly ? 'none' : 'auto'}>
         <Segmented
           options={LOAN_TYPES.map((value) => ({ value, label: LOAN_LABEL[value] }))}
           value={form.loanType}
@@ -320,6 +413,8 @@ export default function MortgageCalculatorScreen(_props: MortgageCalculatorScree
           </View>
         </View>
 
+        </View>
+        {leadScenario ? null : (
         <View style={styles.resetRow}>
           <TouchableOpacity onPress={reset} style={styles.reset} accessibilityRole="button">
             <Text style={styles.resetText}>{several ? `Reset option ${letterOf(activeIndex)}` : 'Reset'}</Text>
@@ -330,13 +425,27 @@ export default function MortgageCalculatorScreen(_props: MortgageCalculatorScree
             </TouchableOpacity>
           ) : null}
         </View>
+        )}
         <Text style={styles.disclaimer}>Estimate only, not a Loan Estimate or a commitment to lend.</Text>
       </ScrollView>
 
-      <View style={styles.footer}>
-        <PrimaryButton ghost label="Copy" onPress={copy} flex={0.6} />
-        <PrimaryButton label="Text to borrower" onPress={text} />
-      </View>
+      {leadScenario ? (
+        <View style={styles.footer}>
+          <PrimaryButton ghost label="Close" onPress={close} flex={viewOnly ? 1 : 0.6} />
+          {viewOnly ? null : (
+            <PrimaryButton
+              label={saving ? 'Saving…' : waitingForRate ? 'Loading rate…' : 'Save to lead'}
+              onPress={save}
+              disabled={saving || waitingForRate || (Boolean(leadScenario.existing) && !changed)}
+            />
+          )}
+        </View>
+      ) : (
+        <View style={styles.footer}>
+          <PrimaryButton ghost label="Copy" onPress={copy} flex={0.6} />
+          <PrimaryButton label="Text to borrower" onPress={text} />
+        </View>
+      )}
 
       {editing ? (
         <EditSheet
@@ -388,6 +497,12 @@ const styles = StyleSheet.create({
   compareText: { fontSize: 14, fontWeight: '700', color: BLUE },
   scroll: { flex: 1 },
   content: { padding: 14, gap: 10 },
+  inputs: { gap: 10 },
+  leadBar: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 8 },
+  leadTitle: { flex: 1, fontSize: 14, fontWeight: '700', color: '#FFFFFF', textAlign: 'right' },
+  leadNote: { backgroundColor: '#EFF6FF', borderBottomWidth: 1, borderBottomColor: '#BFDBFE', paddingHorizontal: 14, paddingVertical: 9 },
+  leadNoteLocked: { backgroundColor: '#FEF3C7', borderBottomColor: '#FCD34D' },
+  leadNoteText: { fontSize: 13, lineHeight: 18, color: INK },
   card: { backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: LINE, borderRadius: 16, overflow: 'hidden' },
   field: { paddingHorizontal: 14, paddingVertical: 9 },
   fieldBorder: { borderTopWidth: 1, borderTopColor: '#EEF2F7' },

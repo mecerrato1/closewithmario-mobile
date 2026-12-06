@@ -7,15 +7,16 @@
 // app copies this file and the JSON, and its repository is public.
 
 import type { LoanType } from '../../utils/calculateMI';
-import type {
-  PurchaseCreditsInput,
-  PurchaseLoanTermsInput,
-  PurchaseMortgageInsuranceInput,
-  PurchaseOptionsInput,
-  PurchasePropertyInput,
-  PurchaseQualificationInput,
-  PurchaseScenarioRecordLead,
-  PurchaseScenarioRecordOverrides,
+import {
+  getDefaultPurchaseScenarioInputs,
+  type PurchaseCreditsInput,
+  type PurchaseLoanTermsInput,
+  type PurchaseMortgageInsuranceInput,
+  type PurchaseOptionsInput,
+  type PurchasePropertyInput,
+  type PurchaseQualificationInput,
+  type PurchaseScenarioRecordLead,
+  type PurchaseScenarioRecordOverrides,
 } from './scenarioRecord';
 
 export const RECORD_GOLDEN_CLOCK = '2026-11-16T15:00:00.000Z';
@@ -236,6 +237,18 @@ export function scenarioRecordCases(): ScenarioRecordGoldenCase[] {
     lead: { subjectAddress: '200 Sample Avenue', subjectCity: 'Lead Town', subjectZipcode: '00001', calculatorState: { discountPoints: 0.5, vaLoanUsage: 'exempt', leadOnlyNote: 'kept' } },
   }));
   cases.push(recordCase('Conventional-no-calculator-state-anywhere', 'Conventional', { calculatorState: null }));
+
+  // A scenario saved straight from the blank-scenario defaults, with nothing typed.
+  for (const loanType of ['Conventional', 'USDA'] as const) {
+    cases.push({
+      id: `${loanType}-blank-defaults`,
+      inputs: getDefaultPurchaseScenarioInputs({
+        loanType, state: 'FL', county: 'Broward', now: new Date(RECORD_GOLDEN_CLOCK),
+      }),
+      calculatorState: null,
+      lead: { subjectAddress: null, subjectCity: null, subjectZipcode: null, calculatorState: null },
+    });
+  }
   return cases;
 }
 

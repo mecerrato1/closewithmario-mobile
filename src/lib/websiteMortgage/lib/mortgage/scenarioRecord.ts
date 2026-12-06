@@ -12,6 +12,7 @@ import type { LoanType } from '../../utils/calculateMI';
 import { normalizeUsdaOptions, type UsdaScenarioOptions } from '../../utils/usda';
 import {
   calculateQualificationResult,
+  getDefaultRatioCaps,
   getTotalMonthlyDebts,
   parseCurrencyInput,
   type QualificationBorrowerInputs,
@@ -26,6 +27,7 @@ import type {
 } from './computeScenario';
 import { supportsTemporaryBuydown } from './temporaryBuydown';
 import {
+  DEFAULT_MCC_MONTHLY_INCOME,
   getFiniteNumber,
   getLoanTypeValue,
   getMinimumScenarioDownPaymentPct,
@@ -643,7 +645,11 @@ function readGroups(existing: PurchaseScenarioRecordParts | null | undefined, ca
     downPaymentPct: getFiniteNumber(scenarioData.downPaymentPct) ?? getMinimumScenarioDownPaymentPct(loanType),
     interestRate: number(scenarioData.interestRate),
     termYears: number(scenarioData.termYears, 30),
-    creditScore: getFiniteNumber(qualificationState.creditScore) ?? getFiniteNumber(scenarioData.creditScore),
+    // qualificationState keeps the score as entered (null when blank); scenarioData holds
+    // the effective score, which falls back to 740.
+    creditScore: 'creditScore' in qualificationState
+      ? getFiniteNumber(qualificationState.creditScore)
+      : getFiniteNumber(scenarioData.creditScore),
     ...(loanType === 'USDA' ? { usda: normalizeUsdaOptions(scenarioData.usda ?? calculatorState.usda) } : {}),
     vaLoanUsage: getVaLoanUsage(calculatorState.vaLoanUsage),
     ...(typeof calculatorState.fhaFinanceUfmip === 'boolean' ? { fhaFinanceUfmip: calculatorState.fhaFinanceUfmip } : {}),
@@ -716,6 +722,110 @@ function readGroups(existing: PurchaseScenarioRecordParts | null | undefined, ca
       : null,
   };
   return { loan, property, qualification, credits, options, mortgageInsurance };
+}
+
+/** Every group, with the dates a blank scenario always sets. */
+export type PurchaseScenarioDefaults = Required<PurchaseScenarioInputs> & {
+  options: PurchaseOptionsInput &
+    Required<Pick<PurchaseOptionsInput, 'taxDueMonth' | 'taxDueYear' | 'firstPaymentMonth' | 'firstPaymentYear'>>;
+};
+
+/** The month and year of the first payment the Scenario Builder suggests: two months out. */
+function getDefaultFirstPayment(now: Date) {
+  const date = new Date(now.getTime());
+  date.setMonth(date.getMonth() + 2);
+  date.setDate(1);
+  return { month: date.getMonth() + 1, year: date.getFullYear() };
+}
+
+/** November taxes: this year's bill until October, then next year's. */
+function getDefaultTaxDueYear(now: Date) {
+  return now.getMonth() + 1 >= 10 ? now.getFullYear() + 1 : now.getFullYear();
+}
+
+/**
+ * The six input groups the Scenario Builder starts a blank purchase scenario with when
+ * the lead gives it nothing: ratio caps for the loan type, city tax lookup, November tax
+ * due date, a first payment two months out, no credits and no options.
+ *
+ * Values the CRM takes from the lead or the rate feed are placeholders to fill in:
+ * salesPrice (450,000, the CRM's own fallback), interestRate (0: use the market rate),
+ * creditScore (null), annualTax and annualIns (1.5% and 0.5% of the price) and income.
+ * downPaymentPct is the loan type's minimum, as when the loan type is picked.
+ */
+export function getDefaultPurchaseScenarioInputs(input: {
+  loanType: LoanType;
+  state?: string | null;
+  county?: string | null;
+  now?: Date;
+}): PurchaseScenarioDefaults {
+  const { loanType } = input;
+  const now = input.now ?? new Date();
+  const propertyState = (input.state || 'FL').trim().toUpperCase();
+  const salesPrice = 450_000;
+  const ratioCaps = getDefaultRatioCaps(loanType);
+  const firstPayment = getDefaultFirstPayment(now);
+
+  return {
+    loan: {
+      loanType,
+      salesPrice,
+      downPaymentPct: getMinimumScenarioDownPaymentPct(loanType),
+      interestRate: 0,
+      termYears: 30,
+      creditScore: null,
+      ...(loanType === 'USDA' ? { usda: { ...normalizeUsdaOptions({}), appraisedValue: salesPrice } } : {}),
+      ...(loanType === 'VA' ? { vaLoanUsage: 'firstUse' as const } : {}),
+      ...(loanType === 'FHA' ? { fhaFinanceUfmip: true } : {}),
+    },
+    property: {
+      annualTax: Math.round(salesPrice * 0.015),
+      annualIns: Math.round(salesPrice * 0.005),
+      annualFloodIns: 0,
+      monthlyHoa: 0,
+      county: input.county || (propertyState === 'FL' ? 'Broward' : ''),
+      propertyState,
+      propertyCity: '',
+      propertyFolioId: '',
+      propertyTaxLookupMode: 'city',
+      propertyTaxEntryMode: 'city',
+      propertyTaxAddressLookupInput: '',
+      propertyTaxFolioMode: 'current',
+      homesteadExemption: true,
+      propertyTaxEstimateMode: 'auto',
+      propertyTaxEstimate: null,
+    },
+    qualification: {
+      monthlyIncome: 0,
+      baseMonthlyIncome: 0,
+      mccIncomeEnabled: false,
+      mccIncomeAmount: DEFAULT_MCC_MONTHLY_INCOME,
+      carPayment: 0,
+      creditCardPayment: 0,
+      studentLoanPayment: 0,
+      ...(loanType === 'USDA' ? { usdaDocumentedStudentLoanPayment: 0 } : {}),
+      otherDebtPayment: 0,
+      maxHousingRatio: ratioCaps.maxHousingRatio,
+      maxDti: ratioCaps.maxDti,
+      browardHpaRatioCapsOverridden: false,
+      browardHpaRatioCapsOverride: null,
+      browardHpaProgramRatioCaps: null,
+    },
+    credits: { sellerCredit: 0, sellerCreditType: 'percentage', earnestMoneyDeposit: '0', grant: '0' },
+    options: {
+      interestOnly: false,
+      waiveEscrows: false,
+      allowWaiveEscrowsWithMi: false,
+      isNewConstruction: false,
+      taxDueMonth: 11,
+      taxDueYear: getDefaultTaxDueYear(now),
+      firstPaymentMonth: firstPayment.month,
+      firstPaymentYear: firstPayment.year,
+      buydownPlan: '',
+      prepaymentPenaltyType: '',
+    },
+    mortgageInsurance: { customMiFactorPct: null },
+  };
 }
 
 function restoreKeys(target: RecordPart, saved: RecordPart | null, keys: string[]) {
@@ -798,6 +908,21 @@ export function buildPurchaseScenarioRecord(input: {
 // ---------------------------------------------------------------------------
 // Reading a saved record
 // ---------------------------------------------------------------------------
+
+/**
+ * All six input groups a saved purchase record holds, read the way
+ * buildPurchaseScenarioRecord reads a group the caller leaves out. Change a few fields of
+ * a group and pass the group back whole. Returns null for a record that is not a purchase
+ * scenario.
+ */
+export function getPurchaseScenarioInputsFromRecord(
+  record: PurchaseScenarioRecordParts | null | undefined
+): Required<PurchaseScenarioInputs> | null {
+  const scenarioData = getRecord(record?.scenarioData);
+  if (!scenarioData) return null;
+  if (scenarioData.scenarioKind === 'second_lien' || scenarioData.scenarioKind === 'refinance') return null;
+  return readGroups(record, getRecord(scenarioData.calculatorState) ?? {});
+}
 
 /**
  * computeScenario inputs for a saved purchase record, with its calculatorState kept, so

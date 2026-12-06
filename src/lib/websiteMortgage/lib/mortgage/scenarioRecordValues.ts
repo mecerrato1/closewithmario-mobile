@@ -32,6 +32,9 @@ export function hasMortgageInsurance(monthlyMI: unknown, miRatePct: unknown) {
   return monthly > 0.005 || rate > 0.0001;
 }
 
+/** The Mortgage Credit Certificate income the Scenario Builder offers before one is typed. */
+export const DEFAULT_MCC_MONTHLY_INCOME = 166.67;
+
 export function getMinimumScenarioDownPaymentPct(loanType: LoanType) {
   if (loanType === 'FHA') return 3.5;
   if (loanType === 'VA' || loanType === 'USDA') return 0;

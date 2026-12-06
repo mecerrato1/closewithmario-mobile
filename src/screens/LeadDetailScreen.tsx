@@ -2,6 +2,7 @@ import React, {
   useCallback,
   useEffect,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
 } from 'react';
@@ -82,6 +83,7 @@ import {
 import { useLeadActivityBodies } from '../features/leads/useLeadActivityBodies';
 import { searchActiveRealtors } from '../lib/supabase/leadRealtorRoles';
 import { PARTNER_UPDATE_TIMEOUT_MESSAGE, useSendGuard } from '../features/messages/sendGuard';
+import MortgageCalculatorScreen, { type LeadScenarioSession } from './MortgageCalculatorScreen';
 
 const INK = '#0B1220';
 const CRM_API_BASE_URL = (
@@ -2660,6 +2662,8 @@ export function LeadDetailView({
   const [loadingScenarios, setLoadingScenarios] = useState(false);
   const [scenarioError, setScenarioError] = useState<string | null>(null);
   const [scenarioActionKey, setScenarioActionKey] = useState<string | null>(null);
+  // The scenario open in the calculator: one of the saved ones, or 'new'.
+  const [openScenario, setOpenScenario] = useState<LeadScenarioSummary | 'new' | null>(null);
   const [qualificationSubmissions, setQualificationSubmissions] = useState<QualificationLinkSubmission[]>([]);
   const [qualificationSubmissionActionKey, setQualificationSubmissionActionKey] = useState<string | null>(null);
   const [scenarioActivityClock, setScenarioActivityClock] = useState(Date.now());
@@ -3227,6 +3231,45 @@ export function LeadDetailView({
     };
   }, [activeDetailTab, crmLeadSource, record?.id]);
 
+  const scenarioSession: LeadScenarioSession | null = useMemo(() => {
+    if (!openScenario || !record) return null;
+    const saved = openScenario === 'new' ? null : openScenario;
+    return {
+      leadName: [record.first_name, record.last_name].filter(Boolean).join(' ') || 'Lead',
+      scenarioName: saved?.name ?? null,
+      existing: saved
+        ? {
+            scenarioData: saved.scenarioData,
+            borrowerInputs: saved.borrowerInputs,
+            qualificationState: saved.qualificationState,
+            resultSnapshot: saved.resultSnapshot,
+          }
+        : null,
+      lead: {
+        subjectAddress: (record as any).subject_address ?? null,
+        subjectCity: (record as any).subject_city ?? null,
+        subjectZipcode: (record as any).subject_zipcode ?? null,
+      },
+      onSave: async (parts, name) => {
+        const payload = await fetchCrmApi('/api/leads/scenarios', {
+          method: 'POST',
+          body: JSON.stringify({
+            action: 'save',
+            leadId: record.id,
+            source: crmLeadSource,
+            ...(saved ? { scenarioId: saved.id } : {}),
+            ...(name ? { name } : {}),
+            ...parts,
+          }),
+        });
+        updateTouchedAtFromScenarioResult(payload);
+        await loadLeadScenarios();
+      },
+    };
+    // The session is rebuilt only when a different scenario is opened.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [openScenario]);
+
   const getActiveScenarioLink = (scenarioId: string, recipientType: 'borrower' | 'realtor') => {
     return scenarioLinks.find((link) => {
       if (link.scenarioId !== scenarioId || link.status !== 'active') {
@@ -3442,11 +3485,30 @@ export function LeadDetailView({
 
     return (
       <View style={scenarioShareStyles.container}>
+        <Modal
+          visible={scenarioSession != null}
+          animationType="slide"
+          presentationStyle="fullScreen"
+          onRequestClose={() => setOpenScenario(null)}
+        >
+          {scenarioSession ? (
+            <MortgageCalculatorScreen onClose={() => setOpenScenario(null)} leadScenario={scenarioSession} />
+          ) : null}
+        </Modal>
         {renderCollapsibleSectionHeader(
           'scenarios',
           scenarioTitle,
           'albums-outline',
           <View style={scenarioShareStyles.headerActions}>
+            <TouchableOpacity
+              style={scenarioShareStyles.newScenarioButton}
+              onPress={() => setOpenScenario('new')}
+              accessibilityRole="button"
+              accessibilityLabel="New scenario"
+            >
+              <Ionicons name="add" size={16} color="#FFFFFF" />
+              <Text style={scenarioShareStyles.newScenarioText}>New</Text>
+            </TouchableOpacity>
             <TouchableOpacity
               style={scenarioShareStyles.iconButton}
               onPress={loadLeadScenarios}
@@ -3466,8 +3528,8 @@ export function LeadDetailView({
           <>
             <Text style={[scenarioShareStyles.subtitle, { color: colors.textSecondary }]}>
               {leadScenarios.length > 0
-                ? `${scenarioCountLabel}. Generate and manage tracked borrower or partner links from the saved web scenarios.`
-                : 'Saved scenarios are created from the desktop CRM calculator.'}
+                ? `${scenarioCountLabel}. Open one to change it, or generate and manage tracked borrower or partner links.`
+                : 'Tap New to build a purchase scenario for this lead.'}
             </Text>
 
             {hasViewingNow && (
@@ -3583,7 +3645,7 @@ export function LeadDetailView({
               <View style={scenarioShareStyles.emptyBox}>
                 <Ionicons name="calculator-outline" size={18} color="#64748B" />
                 <Text style={[scenarioShareStyles.emptyText, { color: colors.textSecondary }]}>
-                  No saved scenarios yet. Create one from the desktop CRM, then refresh this section.
+                  No saved scenarios yet. Tap New to build one here.
                 </Text>
               </View>
             ) : (
@@ -3663,6 +3725,16 @@ export function LeadDetailView({
                       </View>
                     )}
                   </View>
+
+                  <TouchableOpacity
+                    style={scenarioShareStyles.openScenarioButton}
+                    onPress={() => setOpenScenario(scenario)}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Open ${scenario.name || 'saved scenario'} in the calculator`}
+                  >
+                    <Ionicons name="calculator-outline" size={15} color="#2563EB" />
+                    <Text style={scenarioShareStyles.openScenarioText}>Open in calculator</Text>
+                  </TouchableOpacity>
 
                   <View style={scenarioShareStyles.metricGrid}>
                     <View style={scenarioShareStyles.metricItem}>
@@ -8553,6 +8625,29 @@ const scenarioShareStyles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  newScenarioButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
+    minHeight: 34,
+    paddingHorizontal: 12,
+    borderRadius: 17,
+    backgroundColor: '#2563EB',
+  },
+  newScenarioText: { fontSize: 13, fontWeight: '700', color: '#FFFFFF' },
+  openScenarioButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    minHeight: 44,
+    marginTop: 10,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: '#BFDBFE',
+    backgroundColor: '#EFF6FF',
+  },
+  openScenarioText: { fontSize: 14, fontWeight: '700', color: '#2563EB' },
   viewingNowRow: {
     marginTop: 10,
     flexDirection: 'row',
