@@ -27,7 +27,7 @@ const QUICK: Tab = { key: 'captures', label: 'Quick Leads', icon: 'flash-outline
 const REALTORS: Tab = { key: 'realtors', label: 'Realtors', icon: 'people-outline', activeIcon: 'people' };
 const LOAN_OFFICERS: Tab = { key: 'loan_officers', label: 'Loan Officers', icon: 'briefcase-outline', activeIcon: 'briefcase' };
 const MESSAGES: Tab = { key: 'messages', label: 'Messages', icon: 'chatbubble-outline', activeIcon: 'chatbubble' };
-const CALCULATOR: Tab = { key: 'calculator', label: 'Calculator', icon: 'calculator-outline', activeIcon: 'calculator' };
+const CALCULATOR: Tab = { key: 'calculator', label: 'Scenarios', icon: 'calculator-outline', activeIcon: 'calculator' };
 
 const DEFAULT_TABS: Tab[] = [LEADS, QUICK, REALTORS, MESSAGES, CALCULATOR];
 const REALTOR_TABS: Tab[] = [LEADS, QUICK, LOAN_OFFICERS, MESSAGES, CALCULATOR];
