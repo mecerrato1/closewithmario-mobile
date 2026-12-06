@@ -25,9 +25,12 @@ import {
   type SavedRecord,
 } from '../features/calculator/leadScenario';
 import type { PurchaseScenarioRecord, PurchaseScenarioRecordLead } from '../lib/websiteMortgage/lib/mortgage/scenarioRecord';
+import { SaveToLead } from '../features/calculator/SaveToLead';
+import type { CrmLeadScope, CrmLeadSource } from '../features/leads/crmLeadApi';
 import { shareText } from '../features/calculator/shareText';
 import { FORM_KEY, LEGACY_KEY } from '../features/calculator/storage';
-import { BLUE, Chip, INK, LINE, MUTED, PrimaryButton, Row, Segmented } from '../features/calculator/ui';
+import { Ionicons } from '@expo/vector-icons';
+import { BLUE, Chip, INK, LINE, MUTED, PrimaryButton, Row, Segmented, Sheet } from '../features/calculator/ui';
 
 /** One of a lead's saved scenarios, or a new one for that lead. */
 export type LeadScenarioSession = {
@@ -44,9 +47,17 @@ export type LeadScenarioSession = {
 interface MortgageCalculatorScreenProps {
   onClose: () => void;
   leadScenario?: LeadScenarioSession;
+  /** Lets options built here be saved to a lead. Left out for people who cannot change leads. */
+  saveToLead?: {
+    scope: CrmLeadScope;
+    assistedLoId?: string | null;
+    onOpenLead: (id: string, source: CrmLeadSource) => void;
+  };
 }
 
-export default function MortgageCalculatorScreen({ onClose, leadScenario }: MortgageCalculatorScreenProps) {
+export default function MortgageCalculatorScreen({ onClose, leadScenario, saveToLead }: MortgageCalculatorScreenProps) {
+  const [showOptions, setShowOptions] = useState(false);
+  const [showSaveToLead, setShowSaveToLead] = useState(false);
   const [set, setSet] = useState<OptionSet>(() =>
     singleOption(leadScenario?.existing ? formFromRecord(leadScenario.existing) : DEFAULT_FORM));
   const [opened] = useState(() => activeOption(set).form);
@@ -59,8 +70,6 @@ export default function MortgageCalculatorScreen({ onClose, leadScenario }: Mort
   const [rates, setRates] = useState<RateData | null>(null);
   const [loadingRates, setLoadingRates] = useState(true);
   const loaded = useRef(false);
-  const stripRef = useRef<ScrollView>(null);
-  const chipLeft = useRef<Record<string, number>>({});
 
   useEffect(() => {
     let active = true;
@@ -147,17 +156,6 @@ export default function MortgageCalculatorScreen({ onClose, leadScenario }: Mort
   const cashToClose = result.closingCosts.cashToClose;
   const assisted = result.dpaTotalAmount > 0;
   const several = set.options.length > 1;
-
-  // The current option's chip is brought into view, e.g. after picking one in Compare.
-  const activeId = set.options[activeIndex].id;
-  const optionCount = set.options.length;
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      const left = chipLeft.current[activeId];
-      if (left != null) stripRef.current?.scrollTo({ x: Math.max(0, left - 14), animated: true });
-    }, 50);
-    return () => clearTimeout(timer);
-  }, [activeId, optionCount, showCompare]);
 
   const copyMessage = (message: string) => {
     Clipboard.setString(message);
@@ -281,20 +279,17 @@ export default function MortgageCalculatorScreen({ onClose, leadScenario }: Mort
         ) : null
       ) : (
       <View style={styles.strip}>
-        <ScrollView ref={stripRef} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.stripChips} keyboardShouldPersistTaps="handled">
-          {set.options.map((option, index) => (
-            <View key={option.id} onLayout={(event) => { chipLeft.current[option.id] = event.nativeEvent.layout.x; }}>
-              <Chip
-                label={`${letterOf(index)} · ${optionLabel(option.form)}`}
-                on={index === activeIndex}
-                onPress={() => setSet({ ...set, activeId: option.id })}
-              />
-            </View>
-          ))}
-          {set.options.length < MAX_OPTIONS ? (
-            <Chip label={several ? '+' : '+ Add option'} onPress={() => setSet(addOption(set))} />
-          ) : null}
-        </ScrollView>
+        <TouchableOpacity
+          style={styles.optionPicker}
+          onPress={() => setShowOptions(true)}
+          accessibilityRole="button"
+          accessibilityLabel={`Option ${letterOf(activeIndex)}, ${optionLabel(form)}. ${set.options.length} ${several ? 'options' : 'option'}. Choose or add an option.`}
+        >
+          <Text style={styles.optionLetter}>{letterOf(activeIndex)}</Text>
+          <Text style={styles.optionName} numberOfLines={1}>{optionLabel(form)}</Text>
+          <Text style={styles.optionCount}>{several ? `${activeIndex + 1} of ${set.options.length}` : 'Add option'}</Text>
+          <Ionicons name="chevron-down" size={16} color={MUTED} />
+        </TouchableOpacity>
         <TouchableOpacity
           onPress={() => setShowCompare(true)}
           style={styles.compare}
@@ -443,9 +438,76 @@ export default function MortgageCalculatorScreen({ onClose, leadScenario }: Mort
       ) : (
         <View style={styles.footer}>
           <PrimaryButton ghost label="Copy" onPress={copy} flex={0.6} />
-          <PrimaryButton label="Text to borrower" onPress={text} />
+          {saveToLead ? <PrimaryButton ghost label="Save to lead" onPress={() => setShowSaveToLead(true)} flex={0.9} /> : null}
+          <PrimaryButton label={saveToLead ? 'Text' : 'Text to borrower'} onPress={text} />
         </View>
       )}
+
+      {showOptions ? (
+        <Sheet title="Options" onClose={() => setShowOptions(false)}>
+          <ScrollView>
+            {computed.map((item, index) => {
+              const on = index === activeIndex;
+              return (
+                <TouchableOpacity
+                  key={item.option.id}
+                  style={styles.optionRow}
+                  onPress={() => {
+                    setSet({ ...set, activeId: item.option.id });
+                    setShowOptions(false);
+                  }}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: on }}
+                  accessibilityLabel={`Option ${letterOf(index)}, ${optionLabel(item.form)}, ${formatMoney(item.result.totalPayment)} a month, ${formatMoney(item.result.closingCosts.cashToClose)} cash to close`}
+                >
+                  <Text style={[styles.optionLetter, on && styles.optionLetterOn]}>{letterOf(index)}</Text>
+                  <View style={styles.optionRowText}>
+                    <Text style={styles.optionRowName} numberOfLines={1}>{optionLabel(item.form)}</Text>
+                    <Text style={styles.optionRowNumbers} numberOfLines={1}>
+                      {formatMoney(item.result.totalPayment)}/mo · {formatMoney(item.result.closingCosts.cashToClose)} to close
+                    </Text>
+                  </View>
+                  {on ? <Ionicons name="checkmark" size={20} color={BLUE} /> : null}
+                </TouchableOpacity>
+              );
+            })}
+            {set.options.length < MAX_OPTIONS ? (
+              <TouchableOpacity
+                style={styles.optionRow}
+                onPress={() => {
+                  setSet(addOption(set));
+                  setShowOptions(false);
+                }}
+                accessibilityRole="button"
+              >
+                <Ionicons name="add-circle-outline" size={22} color={BLUE} />
+                <View style={styles.optionRowText}>
+                  <Text style={[styles.optionRowName, styles.optionAdd]}>Add option</Text>
+                  <Text style={styles.optionRowNumbers}>Starts as a copy of option {letterOf(activeIndex)}</Text>
+                </View>
+              </TouchableOpacity>
+            ) : (
+              <Text style={styles.optionFull}>You have all {MAX_OPTIONS} options. Remove one to add another.</Text>
+            )}
+          </ScrollView>
+        </Sheet>
+      ) : null}
+      {showSaveToLead && saveToLead ? (
+        <SaveToLead
+          scope={saveToLead.scope}
+          assistedLoId={saveToLead.assistedLoId}
+          options={set.options.map((option) => ({ form: option.form, marketRate: getRateForLoanType(rates, option.form.loanType) }))}
+          activeIndex={activeIndex}
+          onClose={() => setShowSaveToLead(false)}
+          onSaved={(lead, count) => {
+            setShowSaveToLead(false);
+            Alert.alert('Saved', `${count === 1 ? '1 scenario' : `${count} scenarios`} added to ${lead.name}.`, [
+              { text: 'Stay here', style: 'cancel' },
+              { text: 'Open lead', onPress: () => saveToLead.onOpenLead(lead.id, lead.source) },
+            ]);
+          }}
+        />
+      ) : null}
 
       {editing ? (
         <EditSheet
@@ -492,7 +554,17 @@ const styles = StyleSheet.create({
   headerFoot: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', gap: 10 },
   link: { fontSize: 13, fontWeight: '700', color: '#93C5FD' },
   strip: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFFFFF', borderBottomWidth: 1, borderBottomColor: LINE },
-  stripChips: { gap: 6, paddingHorizontal: 14, paddingVertical: 8, alignItems: 'center' },
+  optionPicker: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14, minHeight: 48 },
+  optionLetter: { width: 26, height: 26, borderRadius: 13, overflow: 'hidden', textAlign: 'center', lineHeight: 26, fontSize: 13, fontWeight: '800', color: INK, backgroundColor: '#E9EEF6' },
+  optionLetterOn: { color: '#FFFFFF', backgroundColor: INK },
+  optionName: { flexShrink: 1, fontSize: 15, fontWeight: '700', color: INK },
+  optionCount: { flex: 1, textAlign: 'right', fontSize: 13, color: MUTED },
+  optionRow: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 58, borderBottomWidth: 1, borderBottomColor: '#EEF2F7' },
+  optionRowText: { flex: 1 },
+  optionRowName: { fontSize: 16, fontWeight: '700', color: INK },
+  optionRowNumbers: { fontSize: 13, color: MUTED, marginTop: 1 },
+  optionAdd: { color: BLUE },
+  optionFull: { fontSize: 13, color: MUTED, textAlign: 'center', paddingVertical: 14 },
   compare: { paddingHorizontal: 14, minHeight: 44, justifyContent: 'center', borderLeftWidth: 1, borderLeftColor: LINE },
   compareText: { fontSize: 14, fontWeight: '700', color: BLUE },
   scroll: { flex: 1 },

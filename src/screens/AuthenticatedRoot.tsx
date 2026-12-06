@@ -220,7 +220,7 @@ export default function AuthenticatedRoot({
           />
         );
       case 'calculator':
-        return <CalculatorTabScreen onNavigateToLeads={handleNavigateToDashboard} />;
+        return <CalculatorTabScreen onNavigateToLeads={handleNavigateToDashboard} userRole={effectiveRole} onNavigateToLead={handleNavigateToLead} />;
       case 'messages':
         return (
           <MessagesTabScreen

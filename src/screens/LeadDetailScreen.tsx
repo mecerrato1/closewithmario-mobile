@@ -84,7 +84,10 @@ import { useLeadActivityBodies } from '../features/leads/useLeadActivityBodies';
 import { searchActiveRealtors } from '../lib/supabase/leadRealtorRoles';
 import { PARTNER_UPDATE_TIMEOUT_MESSAGE, useSendGuard } from '../features/messages/sendGuard';
 import MortgageCalculatorScreen, { type LeadScenarioSession } from './MortgageCalculatorScreen';
-import { isPurchaseRecord } from '../features/calculator/leadScenario';
+import { formFromRecord, isPurchaseRecord, savedResult } from '../features/calculator/leadScenario';
+import { Compare } from '../features/calculator/Compare';
+import { ScenarioTextSheet } from '../features/calculator/ScenarioTextSheet';
+import { compareText, type Computed } from '../features/calculator/options';
 
 const INK = '#0B1220';
 const CRM_API_BASE_URL = (
@@ -2665,6 +2668,9 @@ export function LeadDetailView({
   const [scenarioActionKey, setScenarioActionKey] = useState<string | null>(null);
   // The scenario open in the calculator: one of the saved ones, or 'new'.
   const [openScenario, setOpenScenario] = useState<LeadScenarioSummary | 'new' | null>(null);
+  const [showScenarioCompare, setShowScenarioCompare] = useState(false);
+  // The comparison picture waiting to be reviewed and texted.
+  const [scenarioPicture, setScenarioPicture] = useState<string | null>(null);
   const [qualificationSubmissions, setQualificationSubmissions] = useState<QualificationLinkSubmission[]>([]);
   const [qualificationSubmissionActionKey, setQualificationSubmissionActionKey] = useState<string | null>(null);
   const [scenarioActivityClock, setScenarioActivityClock] = useState(Date.now());
@@ -3232,6 +3238,23 @@ export function LeadDetailView({
     };
   }, [activeDetailTab, crmLeadSource, record?.id]);
 
+  // The lead's purchase scenarios side by side, each with the totals it was saved with.
+  const comparedScenarios = useMemo(() => {
+    const items: Computed[] = [];
+    const names: string[] = [];
+    for (const scenario of leadScenarios) {
+      if (items.length >= 7 || !isPurchaseRecord(scenario)) continue;
+      try {
+        const form = formFromRecord(scenario);
+        items.push({ option: { id: scenario.id, form }, form, result: savedResult(scenario, form) });
+        names.push(scenario.name || 'Saved scenario');
+      } catch (error) {
+        console.error('[LeadDetail] Scenario left out of Compare:', error);
+      }
+    }
+    return { items, names };
+  }, [leadScenarios]);
+
   const scenarioSession: LeadScenarioSession | null = useMemo(() => {
     if (!openScenario || !record) return null;
     const saved = openScenario === 'new' ? null : openScenario;
@@ -3496,11 +3519,53 @@ export function LeadDetailView({
             <MortgageCalculatorScreen onClose={() => setOpenScenario(null)} leadScenario={scenarioSession} />
           ) : null}
         </Modal>
+        {showScenarioCompare && comparedScenarios.items.length > 0 ? (
+          <Compare
+            title={comparedScenarios.items.length > 1 ? 'Compare scenarios' : 'Scenario summary'}
+            items={comparedScenarios.items}
+            names={comparedScenarios.names}
+            onOpen={(id) => {
+              setShowScenarioCompare(false);
+              // One full-screen view finishes closing before the next opens.
+              setTimeout(() => setOpenScenario(leadScenarios.find((scenario) => scenario.id === id) ?? null), 400);
+            }}
+            onClose={() => {
+              setShowScenarioCompare(false);
+              setScenarioPicture(null);
+            }}
+            pictureHeading={comparedScenarios.items.length > 1 ? 'Your mortgage options' : 'Your mortgage estimate'}
+            onTextPicture={record ? setScenarioPicture : undefined}
+            overlay={scenarioPicture && record ? (
+              <ScenarioTextSheet
+                target={{ leadId: record.id, leadSource: crmLeadSource, scenarioIds: comparedScenarios.items.map((item) => item.option.id) }}
+                imageBase64={scenarioPicture}
+                onClose={() => {
+                  setScenarioPicture(null);
+                  loadLeadScenarios().catch(() => undefined);
+                }}
+              />
+            ) : null}
+            onCopy={() => {
+              Clipboard.setString(compareText(comparedScenarios.items));
+              Alert.alert('Copied', 'The comparison was copied.');
+            }}
+          />
+        ) : null}
         {renderCollapsibleSectionHeader(
           'scenarios',
           scenarioTitle,
           'albums-outline',
           <View style={scenarioShareStyles.headerActions}>
+            {comparedScenarios.items.length > 0 ? (
+              <TouchableOpacity
+                style={scenarioShareStyles.compareScenariosButton}
+                onPress={() => setShowScenarioCompare(true)}
+                accessibilityRole="button"
+                accessibilityLabel={comparedScenarios.items.length > 1 ? `Compare ${comparedScenarios.items.length} scenarios` : 'Scenario summary'}
+              >
+                <Text style={scenarioShareStyles.compareScenariosText}>{comparedScenarios.items.length > 1 ? 'Compare' : 'Summary'}</Text>
+              </TouchableOpacity>
+            ) : null}
             <TouchableOpacity
               style={scenarioShareStyles.newScenarioButton}
               onPress={() => setOpenScenario('new')}
@@ -8639,6 +8704,14 @@ const scenarioShareStyles = StyleSheet.create({
     backgroundColor: '#2563EB',
   },
   newScenarioText: { fontSize: 13, fontWeight: '700', color: '#FFFFFF' },
+  compareScenariosButton: {
+    minHeight: 34,
+    paddingHorizontal: 12,
+    borderRadius: 17,
+    justifyContent: 'center',
+    backgroundColor: '#F3F7FE',
+  },
+  compareScenariosText: { fontSize: 13, fontWeight: '700', color: '#2563EB' },
   openScenarioButton: {
     flexDirection: 'row',
     alignItems: 'center',

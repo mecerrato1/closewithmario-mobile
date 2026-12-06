@@ -1,30 +1,55 @@
 // Every option side by side, and "Quick options" that makes several at once.
-import React, { useState } from 'react';
-import { Modal, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View, useWindowDimensions } from 'react-native';
+import React, { useRef, useState } from 'react';
+import { Alert, Modal, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { DENSE_TEXT_MAX_SCALE } from '../../brand/layout';
 import { screenTop, sheetBottom } from '../../lib/screenTop';
 import { MAX_OPTIONS, TAX_STEP_PCT, compareRows, letterOf, optionLabel, type Computed } from './options';
 import { BLUE, INK, LINE, MUTED, PrimaryButton, Sheet } from './ui';
+import { ComparisonPicture, type ComparisonPictureHandle } from './ComparisonPicture';
 
 const LABEL_WIDTH = 104;
 const MIN_COLUMN_WIDTH = 112;
 /** Screen padding and the table's borders, which the columns cannot use. */
 const TABLE_CHROME = 14 * 2 + 3;
 
-export function Compare({ items, activeId, typedTax, onOpen, onQuickOptions, onClose, onCopy, onText }: {
+export function Compare({ items, activeId, typedTax, names, title, textLabel, pictureHeading, overlay, onOpen, onQuickOptions, onClose, onCopy, onText, onTextPicture }: {
   items: Computed[];
-  activeId: string;
+  /** The column shown as current. Left out when no column is. */
+  activeId?: string;
+  /** A name for each column, for a lead's saved scenarios. */
+  names?: string[];
+  title?: string;
+  textLabel?: string;
   /** The current option has a typed property tax, so Quick options will step it. */
-  typedTax: boolean;
+  typedTax?: boolean;
   /** Makes an option current and returns to the calculator. */
   onOpen: (id: string) => void;
   /** Adds options from typed prices and rates. Returns an error message, or null when added. */
-  onQuickOptions: (prices: string, rates: string) => string | null;
+  onQuickOptions?: (prices: string, rates: string) => string | null;
   onClose: () => void;
   onCopy: () => void;
-  onText: () => void;
+  /** Left out when there is no way to text from here. */
+  onText?: () => void;
+  /** Texts the comparison as a picture. Given the picture as base64 PNG. */
+  onTextPicture?: (imageBase64: string) => void;
+  pictureHeading?: string;
+  /** Shown over the comparison, e.g. the send sheet. */
+  overlay?: React.ReactNode;
 }) {
+  const picture = useRef<ComparisonPictureHandle>(null);
+  const [preparing, setPreparing] = useState(false);
+  const textPicture = async () => {
+    if (preparing || !picture.current) return;
+    setPreparing(true);
+    try {
+      onTextPicture?.(await picture.current.capture());
+    } catch (problem: any) {
+      Alert.alert('Picture not made', problem?.message || 'The comparison picture could not be made.');
+    } finally {
+      setPreparing(false);
+    }
+  };
   const [quick, setQuick] = useState(false);
   const [prices, setPrices] = useState('');
   const [rates, setRates] = useState('');
@@ -36,7 +61,7 @@ export function Compare({ items, activeId, typedTax, onOpen, onQuickOptions, onC
   const columnWidth = Math.max(MIN_COLUMN_WIDTH, Math.floor((width - TABLE_CHROME - LABEL_WIDTH) / items.length));
 
   const add = () => {
-    const problem = onQuickOptions(prices, rates);
+    const problem = onQuickOptions?.(prices, rates) ?? null;
     setError(problem);
     if (problem) return;
     setPrices('');
@@ -52,7 +77,7 @@ export function Compare({ items, activeId, typedTax, onOpen, onQuickOptions, onC
             <Ionicons name="chevron-back" size={22} color="#FFFFFF" />
             <Text style={styles.backText}>Back</Text>
           </TouchableOpacity>
-          <Text style={styles.title}>Compare options</Text>
+          <Text style={styles.title} numberOfLines={1}>{title ?? 'Compare options'}</Text>
           <View style={styles.back} />
         </View>
 
@@ -81,10 +106,10 @@ export function Compare({ items, activeId, typedTax, onOpen, onQuickOptions, onC
                       style={styles.head}
                       onPress={() => onOpen(item.option.id)}
                       accessibilityRole="button"
-                      accessibilityLabel={`Option ${letterOf(column)}, ${optionLabel(item.form)}. Open in the calculator.`}
+                      accessibilityLabel={`Option ${letterOf(column)}, ${names?.[column] ?? optionLabel(item.form)}. Open in the calculator.`}
                     >
                       <Text style={styles.letter} maxFontSizeMultiplier={DENSE_TEXT_MAX_SCALE}>{letterOf(column)}</Text>
-                      <Text style={styles.headLabel} numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={DENSE_TEXT_MAX_SCALE}>{optionLabel(item.form)}</Text>
+                      <Text style={styles.headLabel} numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={DENSE_TEXT_MAX_SCALE}>{names?.[column] ?? optionLabel(item.form)}</Text>
                       <Text style={styles.edit} maxFontSizeMultiplier={DENSE_TEXT_MAX_SCALE}>Edit ›</Text>
                     </TouchableOpacity>
                     {rows.map((row, i) => row.kind === 'section' ? (
@@ -108,6 +133,7 @@ export function Compare({ items, activeId, typedTax, onOpen, onQuickOptions, onC
             </ScrollView>
           </View>
 
+          {onQuickOptions ? (
           <TouchableOpacity
             style={styles.quick}
             onPress={() => { setError(null); setQuick(true); }}
@@ -122,6 +148,7 @@ export function Compare({ items, activeId, typedTax, onOpen, onQuickOptions, onC
             </View>
             <Ionicons name="chevron-forward" size={16} color="#CBD5E1" />
           </TouchableOpacity>
+          ) : null}
 
           <Text style={styles.disclaimer}>
             These results are for comparison and education only. They are not a Loan Estimate under the Truth in Lending
@@ -131,8 +158,10 @@ export function Compare({ items, activeId, typedTax, onOpen, onQuickOptions, onC
         </ScrollView>
 
         <View style={styles.footer}>
-          <PrimaryButton ghost label="Copy" onPress={onCopy} flex={0.6} />
-          <PrimaryButton label="Text to borrower" onPress={onText} />
+          <PrimaryButton ghost={Boolean(onText || onTextPicture)} label="Copy" onPress={onCopy} flex={onText || onTextPicture ? 0.6 : 1} />
+          {onTextPicture ? (
+            <PrimaryButton label={preparing ? 'Making picture…' : textLabel ?? 'Text to borrower'} onPress={textPicture} disabled={preparing} />
+          ) : onText ? <PrimaryButton label={textLabel ?? 'Text to borrower'} onPress={onText} /> : null}
         </View>
 
         {quick ? (
@@ -168,6 +197,8 @@ export function Compare({ items, activeId, typedTax, onOpen, onQuickOptions, onC
             <View style={styles.sheetButton}><PrimaryButton label="Add options" onPress={add} flex={0} /></View>
           </Sheet>
         ) : null}
+        {onTextPicture ? <ComparisonPicture ref={picture} items={items} names={names} heading={pictureHeading ?? 'Mortgage options'} /> : null}
+        {overlay}
       </View>
     </Modal>
   );
