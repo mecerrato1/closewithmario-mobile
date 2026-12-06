@@ -2,7 +2,7 @@
 // The record itself is built by the website's shared code (scenarioRecord.ts), so a
 // scenario saved here is the same record the website's Scenario Builder would save.
 // No React, so it can be tested.
-import { getDpaAssistanceOptions, type DpaProgram } from '../../lib/websiteMortgage/lib/mortgage/closingCostCalculator';
+import { getDpaAssistanceOptions, type DpaProgram, type ExternalStateClosingCosts } from '../../lib/websiteMortgage/lib/mortgage/closingCostCalculator';
 import { computeScenario } from '../../lib/websiteMortgage/lib/mortgage/computeScenario';
 import {
   buildPurchaseScenarioRecord,
@@ -23,6 +23,7 @@ import {
   programsForCounty, runCalculator, yearlyTax,
   type Assistance, type CalculatorForm, type CalculatorResult, type LoanType, type ProgramName, type ScenarioBase,
 } from './model';
+import { isStateCode } from './places';
 
 type Part = Record<string, unknown>;
 export type SavedRecord = PurchaseScenarioRecordParts;
@@ -42,7 +43,7 @@ export function newLeadRecord(input: {
   form: CalculatorForm; marketRate: number; lead?: PurchaseScenarioRecordLead | null; now?: Date;
 }): PurchaseScenarioRecord {
   const { form, marketRate, lead, now } = input;
-  const groups = getDefaultPurchaseScenarioInputs({ loanType: form.loanType, state: 'FL', county: form.county, now });
+  const groups = getDefaultPurchaseScenarioInputs({ loanType: form.loanType, state: form.state, county: form.county, now });
   const inputs = {
     ...groups,
     loan: { ...groups.loan, salesPrice: form.price, interestRate: form.customRate ?? marketRate, downPaymentPct: downPercent(form) },
@@ -54,11 +55,11 @@ export function newLeadRecord(input: {
   return buildLeadRecord({ form, marketRate, existing: stored(blank), lead, now });
 }
 
-function assistanceOf(cs: Part, second: boolean, baseLoan: number, price: number, county: string): Assistance | null | 'unknown' {
+function assistanceOf(cs: Part, second: boolean, baseLoan: number, price: number, county: string, state: string): Assistance | null | 'unknown' {
   if (cs[second ? 'useSecondDpa' : 'useDpa'] !== true) return null;
   const program = String(cs[second ? 'secondDpaProgram' : 'dpaProgram'] ?? '') as ProgramName;
   if (!program) return null;
-  if (!programsForCounty(county).includes(program)) return 'unknown';
+  if (!programsForCounty(county, state).includes(program)) return 'unknown';
   const amount = num(cs[second ? 'secondDpaAmount' : 'dpaAmount']);
   const monthlyPayment = num(cs[second ? 'secondCustomDpaMonthlyPayment' : 'customDpaMonthlyPayment']);
   if (program === 'Custom DPA Amount') {
@@ -80,9 +81,11 @@ export function formFromRecord(record: SavedRecord): CalculatorForm {
   const cs = part(scenarioData.calculatorState);
   const loanType = (LOAN_TYPES as string[]).includes(String(base.loanType)) ? (base.loanType as LoanType) : 'Conventional';
   const price = num(base.salesPrice);
-  const county = typeof base.county === 'string' ? base.county : DEFAULT_FORM.county;
+  const savedState = String(scenarioData.propertyState || 'FL').trim().toUpperCase();
+  const state = isStateCode(savedState) ? savedState : 'FL';
+  const county = typeof base.county === 'string' ? base.county : state === 'FL' ? DEFAULT_FORM.county : '';
   const plain = computeScenario({ ...base, calculatorState: { ...base.calculatorState, useDpa: false, useSecondDpa: false } } as never);
-  const assistance = [assistanceOf(cs, false, plain.baseLoan, price, county), assistanceOf(cs, true, plain.baseLoan, price, county)]
+  const assistance = [assistanceOf(cs, false, plain.baseLoan, price, county, state), assistanceOf(cs, true, plain.baseLoan, price, county, state)]
     .filter((item): item is Assistance => item != null && item !== 'unknown');
   const sellerCreditType = base.calculatorState?.sellerCreditType === 'dollar' ? 'dollar' : 'percentage';
   return {
@@ -93,7 +96,9 @@ export function formFromRecord(record: SavedRecord): CalculatorForm {
     downValue: num(base.downPaymentPct),
     termYears: num(base.termYears) || 30,
     creditBand: bandOf(num(base.creditScore) || 740),
+    state,
     county,
+    township: typeof cs.closingCostTownship === 'string' && cs.closingCostTownship ? cs.closingCostTownship : null,
     annualTax: num(base.annualTax),
     annualIns: num(base.annualIns),
     monthlyHoa: num(base.monthlyHoa),
@@ -109,8 +114,10 @@ export function formFromRecord(record: SavedRecord): CalculatorForm {
 }
 
 /** The result shown for a lead scenario: the same numbers the save will hold. */
-export function runLeadScenario(form: CalculatorForm, marketRate: number, existing: SavedRecord): CalculatorResult {
-  return runCalculator(form, form.customRate ?? marketRate, baseOf(existing));
+export function runLeadScenario(
+  form: CalculatorForm, marketRate: number, existing: SavedRecord, quote?: ExternalStateClosingCosts | null,
+): CalculatorResult {
+  return runCalculator(form, form.customRate ?? marketRate, baseOf(existing), quote);
 }
 
 /**
@@ -135,13 +142,15 @@ const same = (a: unknown, b: unknown) =>
 /** The record to save: this screen's answers over everything else the record holds. */
 export function buildLeadRecord(input: {
   form: CalculatorForm; marketRate: number; existing: SavedRecord; lead?: PurchaseScenarioRecordLead | null; now?: Date;
+  /** The live quote in use, or null for none. Leave out to keep whatever quote the record holds. */
+  quote?: ExternalStateClosingCosts | null;
 }): PurchaseScenarioRecord {
-  const { form, marketRate, existing, lead, now } = input;
+  const { form, marketRate, existing, lead, now, quote } = input;
   const saved = getPurchaseScenarioInputsFromRecord(existing);
   if (!saved) throw new Error('Only purchase scenarios can be saved from the app.');
   const base = baseOf(existing);
   const rate = form.customRate ?? marketRate;
-  const result = runCalculator(form, rate, base);
+  const result = runCalculator(form, rate, base, quote);
   const funded = form.assistance
     .map((item, index) => ({ item, amount: result.assistanceAmounts[index] }))
     .filter((entry) => entry.amount > 0);
@@ -152,6 +161,11 @@ export function buildLeadRecord(input: {
   for (const [key, value] of Object.entries(ownedCalculatorState(form, funded))) {
     if (key === 'usda' || key === 'vaLoanUsage' || key === 'sellerCredit' || key === 'sellerCreditType') continue;
     if (!same(calculatorState[key], value)) calculatorState[key] = value;
+  }
+  // Saved where the website keeps them: the township picked for the quote, and the quote.
+  if (!same(calculatorState.closingCostTownship, form.township)) calculatorState.closingCostTownship = form.township;
+  if (quote !== undefined && JSON.stringify(calculatorState.externalStateCosts ?? null) !== JSON.stringify(quote)) {
+    calculatorState.externalStateCosts = quote;
   }
 
   const annualTax = yearlyTax(form);
@@ -182,6 +196,7 @@ export function buildLeadRecord(input: {
         annualIns: form.annualIns,
         monthlyHoa: form.monthlyHoa,
         county: form.county,
+        propertyState: String(property.propertyState || 'FL').trim().toUpperCase() === form.state ? property.propertyState : form.state,
         // A figure typed here replaces one the website worked out from a percentage.
         ...(taxChanged ? {} : { annualTaxInputMode, annualTaxRatePct }),
         ...(insChanged ? {} : { annualInsInputMode, annualInsRatePct }),
@@ -206,8 +221,6 @@ const entered = (value: unknown) =>
 export function viewOnlyReasons(record: SavedRecord, marketRate: number): string[] {
   if (!isPurchaseRecord(record)) return ['Refinance and 2nd lien scenarios are edited on the website.'];
   const scenarioData = part(record.scenarioData);
-  const state = String(scenarioData.propertyState || 'FL');
-  if (state !== 'FL') return [`The property is in ${state}. The app works out Florida costs only.`];
   if (!(LOAN_TYPES as string[]).includes(String(scenarioData.loanType))) return ['This loan type is edited on the website.'];
   if (!(num(scenarioData.interestRate) > 0)) return [];
   try {

@@ -17,8 +17,10 @@ import { Compare } from '../features/calculator/Compare';
 import { EditSheet, type Editing } from '../features/calculator/EditSheet';
 import {
   DEFAULT_FORM, LOAN_LABEL, LOAN_TYPES, MIN_DOWN, VA_USAGE_LABEL, downDollars, downPercent, formatMoney, formatNumber,
-  runCalculator, withLoanType, yearlyTax, type CalculatorForm,
+  runCalculator, withLoanType, withState, yearlyTax, type CalculatorForm,
 } from '../features/calculator/model';
+import { quotesEnabled, stateCodeOf, shortCountyName, stateName, type QuoteScenario } from '../features/calculator/places';
+import { useQuotes, type QuoteStatus } from '../features/calculator/useQuotes';
 import {
   MAX_OPTIONS, OPTIONS_KEY, activeOption, addOption, addQuickOptions, compareText, letterOf, optionLabel,
   readOptionSet, removeOption, setActiveForm, singleOption, type Computed, type OptionSet,
@@ -46,6 +48,8 @@ export type LeadScenarioSession = {
   /** Null for a new scenario. */
   existing: SavedRecord | null;
   lead?: PurchaseScenarioRecordLead;
+  /** The lead's property state, where a new scenario starts. */
+  leadState?: string | null;
   /** Saves to the lead. Rejects with a message to show when it fails. */
   onSave: (record: PurchaseScenarioRecord, name: string | undefined) => Promise<void>;
 };
@@ -61,6 +65,22 @@ interface MortgageCalculatorScreenProps {
   };
 }
 
+/** A new scenario starts in the lead's state when it has one; otherwise in Florida. */
+function startingForm(leadState?: string | null): CalculatorForm {
+  const code = stateCodeOf(leadState);
+  return code ? withState(DEFAULT_FORM, code) : DEFAULT_FORM;
+}
+
+/** What is said under the location rows outside Florida. No text means the formula's own note is shown. */
+const QUOTE_NOTE: Record<QuoteStatus, { text?: string; warn?: boolean }> = {
+  off: {},
+  loading: { text: 'Getting a live title and tax quote…' },
+  quoted: { text: '✓ Live quote applied to title and transfer taxes.' },
+  needs_county: { text: 'Choose the county to get a live quote.', warn: true },
+  needs_township: { text: 'Choose a city or township to get a live quote.', warn: true },
+  unavailable: { text: 'Live quote not available. Using the built-in estimate.', warn: true },
+};
+
 export default function MortgageCalculatorScreen({ onClose, leadScenario, saveToLead }: MortgageCalculatorScreenProps) {
   const [showOptions, setShowOptions] = useState(false);
   const [showSaveToLead, setShowSaveToLead] = useState(false);
@@ -68,7 +88,7 @@ export default function MortgageCalculatorScreen({ onClose, leadScenario, saveTo
   // A lead's saved scenario opened from this tab, edited in its own full screen.
   const [fromLead, setFromLead] = useState<LeadScenarioSession | null>(null);
   const [set, setSet] = useState<OptionSet>(() =>
-    singleOption(leadScenario?.existing ? formFromRecord(leadScenario.existing) : DEFAULT_FORM));
+    singleOption(leadScenario?.existing ? formFromRecord(leadScenario.existing) : startingForm(leadScenario?.leadState)));
   const [opened] = useState(() => activeOption(set).form);
   const [saving, setSaving] = useState(false);
   const [editing, setEditing] = useState<Editing | null>(null);
@@ -120,19 +140,54 @@ export default function MortgageCalculatorScreen({ onClose, leadScenario, saveTo
     if (!leadScenario) return null;
     return leadScenario.existing ?? newLeadRecord({ form, marketRate: todaysRate, lead: leadScenario.lead });
   }, [leadScenario, form, todaysRate]);
-  const computed: Computed[] = useMemo(
+  // First without a live quote: this gives the loan amount a quote is priced on, and
+  // shows whether a quote saved with the scenario still fits it.
+  const plain = useMemo(
     () => set.options.map((option) => {
+      const marketRate = getRateForLoanType(rates, option.form.loanType);
+      return leadRecord
+        ? viewOnly ? savedResult(leadRecord, option.form) : runLeadScenario(option.form, marketRate, leadRecord)
+        : runCalculator(option.form, option.form.customRate ?? marketRate);
+    }),
+    [set.options, rates, leadRecord, viewOnly],
+  );
+  const savedTownship = (leadScenario?.existing?.scenarioData as any)?.calculatorState?.closingCostTownship || null;
+  const quotesOn = quotesEnabled();
+  const quoteScenarios: (QuoteScenario | null)[] = set.options.map(({ form: item }, index) => {
+    if (viewOnly || item.state === 'FL') return null;
+    // The saved quote is still good: nothing new to ask for.
+    if (plain[index].closingCosts.formulaStatus === 'quoted' && (item.township ?? null) === savedTownship) return null;
+    return {
+      state: item.state,
+      county: item.county,
+      city: leadScenario?.lead?.subjectCity,
+      township: item.township,
+      loanAmount: plain[index].effectiveLoan,
+      salesPrice: item.price,
+      loanType: item.loanType,
+    };
+  });
+  const quotes = useQuotes(quoteScenarios, quotesOn);
+  // Null keeps a saved quote for another township from being used while a new one loads.
+  const quoteFor = (index: number) => (quoteScenarios[index] ? quotes[index].outcome?.costs ?? null : undefined);
+  const quoteSignature = quotes.map((quote, index) => `${quoteScenarios[index] ? 1 : 0}${quote.outcome?.costs?.retrievedAt ?? ''}`).join('|');
+  const computed: Computed[] = useMemo(
+    () => set.options.map((option, index) => {
+      const quote = quoteFor(index);
+      if (quote === undefined) return { option, form: option.form, result: plain[index] };
       const marketRate = getRateForLoanType(rates, option.form.loanType);
       return {
         option,
         form: option.form,
         result: leadRecord
-          ? viewOnly ? savedResult(leadRecord, option.form) : runLeadScenario(option.form, marketRate, leadRecord)
-          : runCalculator(option.form, option.form.customRate ?? marketRate),
+          ? runLeadScenario(option.form, marketRate, leadRecord, quote)
+          : runCalculator(option.form, option.form.customRate ?? marketRate, undefined, quote),
       };
     }),
-    [set.options, rates, leadRecord, viewOnly],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [plain, quoteSignature],
   );
+  const activeIndex = Math.max(0, set.options.findIndex((option) => option.id === activeOption(set).id));
   const kept = useMemo(() => (leadScenario?.existing ? keptFromWebsite(leadScenario.existing) : []), [leadScenario]);
   const changed = form !== opened;
   const waitingForRate = form.customRate == null && loadingRates;
@@ -142,8 +197,8 @@ export default function MortgageCalculatorScreen({ onClose, leadScenario, saveTo
     setSaving(true);
     try {
       const record = leadScenario.existing
-        ? buildLeadRecord({ form, marketRate: todaysRate, existing: leadScenario.existing, lead: leadScenario.lead })
-        : (leadRecord as PurchaseScenarioRecord);
+        ? buildLeadRecord({ form, marketRate: todaysRate, existing: leadScenario.existing, lead: leadScenario.lead, quote: quoteFor(activeIndex) })
+        : buildLeadRecord({ form, marketRate: todaysRate, existing: leadRecord, lead: leadScenario.lead, quote: quoteFor(activeIndex) });
       await leadScenario.onSave(record, scenarioNameFor(form, leadScenario.scenarioName));
       hapticSuccess();
       onClose();
@@ -162,8 +217,14 @@ export default function MortgageCalculatorScreen({ onClose, leadScenario, saveTo
       { text: 'Leave', style: 'destructive', onPress: onClose },
     ]);
   };
-  const activeIndex = Math.max(0, set.options.findIndex((option) => option.id === activeOption(set).id));
   const result = computed[activeIndex].result;
+  const outsideFlorida = form.state !== 'FL';
+  const quote = quotes[activeIndex];
+  // A quote saved with the scenario counts as applied, like one that just arrived.
+  const quoteStatus: QuoteStatus = result.closingCosts.formulaStatus === 'quoted' ? 'quoted' : quote.status;
+  const townships = quote.outcome?.townships ?? [];
+  const township = quote.outcome?.township ?? form.township;
+  const askTownship = outsideFlorida && !viewOnly && (townships.length > 1 || Boolean(form.township));
   const cashToClose = result.closingCosts.cashToClose;
   const assisted = result.dpaTotalAmount > 0;
   const several = set.options.length > 1;
@@ -364,7 +425,23 @@ export default function MortgageCalculatorScreen({ onClose, leadScenario, saveTo
             onPress={() => setEditing({ field: 'rate' })}
           />
           <Row label="Term · Credit" value={`${form.termYears} yr · ${form.creditBand}`} onPress={() => setEditing({ field: 'loan' })} />
-          <Row label="County" value={form.county} onPress={() => setEditing({ field: 'county' })} />
+          <Row label="State" value={stateName(form.state)} onPress={() => setEditing({ field: 'state' })} />
+          <Row
+            label="County"
+            tag={form.county ? undefined : 'CHOOSE'}
+            tagTone="warn"
+            value={form.county ? shortCountyName(form.county) : ''}
+            onPress={() => setEditing({ field: 'county' })}
+          />
+          {askTownship ? (
+            <Row
+              label="City / township"
+              tag={township ? undefined : 'CHOOSE'}
+              tagTone="warn"
+              value={township ?? ''}
+              onPress={() => setEditing({ field: 'township' })}
+            />
+          ) : null}
           <Row
             label="Property tax"
             tag={form.annualTax == null ? 'EST.' : undefined}
@@ -374,6 +451,12 @@ export default function MortgageCalculatorScreen({ onClose, leadScenario, saveTo
           />
           <Row label="Insurance" value={`${formatMoney(form.annualIns)}/yr`} onPress={() => setEditing({ field: 'insurance' })} />
         </View>
+
+        {outsideFlorida && !viewOnly ? (
+          <Text style={[styles.quoteNote, (QUOTE_NOTE[quoteStatus].warn || (quoteStatus === 'off' && result.closingCosts.formulaStatus !== 'reviewed')) && styles.quoteNoteWarn]}>
+            {QUOTE_NOTE[quoteStatus].text ?? `${result.closingCosts.formulaStatusLabel}. ${result.closingCosts.formulaStatusDetail}`}
+          </Text>
+        ) : null}
 
         {extraRows.length > 0 ? (
           <View style={styles.card}>
@@ -557,6 +640,7 @@ export default function MortgageCalculatorScreen({ onClose, leadScenario, saveTo
                   } as LeadScenarioSession['existing']
                 : null,
               lead: { subjectAddress: field(lead.subject_address), subjectCity: field(lead.subject_city), subjectZipcode: field(lead.subject_zipcode) },
+              leadState: field((lead as any).subject_state),
               onSave: async (record, name) => {
                 await saveLeadScenario({ leadId: lead.id, source: lead.source, scenarioId: scenario?.id, name, record });
               },
@@ -656,5 +740,7 @@ const styles = StyleSheet.create({
   removeText: { color: '#B91C1C' },
   resetText: { fontSize: 14, fontWeight: '600', color: BLUE },
   disclaimer: { fontSize: 11, color: MUTED, textAlign: 'center' },
+  quoteNote: { fontSize: 12, color: MUTED, paddingHorizontal: 6, marginTop: -4 },
+  quoteNoteWarn: { color: '#92400E' },
   footer: { flexDirection: 'row', gap: 10, paddingHorizontal: 14, paddingVertical: 9, backgroundColor: '#FFFFFF', borderTopWidth: 1, borderTopColor: LINE },
 });

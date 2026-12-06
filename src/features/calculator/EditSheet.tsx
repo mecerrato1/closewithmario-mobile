@@ -1,7 +1,7 @@
 // One bottom sheet whose contents follow what is being edited, so "Next" can move
 // between fields without closing and reopening a modal.
-import React, { useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
 import { TouchableOpacity } from '../../components/AppTouchable';
 import { Text, TextInput } from '../../components/AppText';
 import { Ionicons } from '@expo/vector-icons';
@@ -9,14 +9,16 @@ import { FLORIDA_COUNTIES } from '../../utils/floridaCounties';
 import { NumberPad, type PadUnit } from './NumberPad';
 import {
   BROWARD_CITIES, CREDIT_BANDS, MIN_DOWN, VA_USAGE_LABEL, termsFor, amountOptions, clampDown, downDollars,
-  downPercent, formatMoney, formatNumber, programsForCounty, withCounty, yearlyTax, TAX_ESTIMATE_PCT,
+  downPercent, formatMoney, formatNumber, programsForCounty, withCounty, withState, yearlyTax, TAX_ESTIMATE_PCT,
   type Assistance, type CalculatorForm, type CalculatorResult, type ProgramName, type VaUsage,
 } from './model';
+import { US_STATES, quotesEnabled, shortCountyName, stateCostNote, stateName, toQuoteCounty } from './places';
+import { fetchCounties, loadTownships } from './quoteApi';
 import { BLUE, Chip, INK, MUTED, PrimaryButton, Segmented, Sheet } from './ui';
 
 export type Editing =
   | { field: 'price' | 'down' | 'rate' | 'tax' | 'insurance' | 'hoa' | 'sellerCredit' | 'points' }
-  | { field: 'loan' | 'county' | 'va' }
+  | { field: 'loan' | 'state' | 'county' | 'township' | 'va' }
   | { field: 'programs' }
   | { field: 'program'; index: number }
   | { field: 'custom'; index: number; part: 'amount' | 'monthlyPayment' | 'minContributionPct' };
@@ -35,7 +37,6 @@ const NEXT = { price: 'down', down: 'rate', rate: 'tax', tax: 'insurance' } as c
 const NEXT_LABEL = { price: 'Next: Down', down: 'Next: Rate', rate: 'Next: Taxes', tax: 'Next: Insurance' } as const;
 
 export function EditSheet({ editing, form, result, todaysRate, onChange, onEdit }: Props) {
-  const [search, setSearch] = useState('');
   const set = (patch: Partial<CalculatorForm>) => onChange({ ...form, ...patch });
 
   // Leaving the down payment (or the price it depends on) applies the loan type's minimum.
@@ -221,35 +222,67 @@ export function EditSheet({ editing, form, result, todaysRate, onChange, onEdit 
         </Sheet>
       );
 
-    case 'county': {
-      const matches = FLORIDA_COUNTIES.filter((county) => county.toLowerCase().includes(search.trim().toLowerCase()));
+    case 'state':
       return (
-        <Sheet title="County" onClose={close}>
-          <TextInput
-            style={styles.search}
-            value={search}
-            onChangeText={setSearch}
-            placeholder="Search counties"
-            placeholderTextColor={MUTED}
-            autoCorrect={false}
-            returnKeyType="done"
+        <Sheet title="State" onClose={close}>
+          <PlaceList
+            key="state"
+            placeholder="Search states"
+            items={US_STATES.map((state) => ({
+              value: state.code,
+              label: state.name,
+              detail: stateCostNote(state.code, quotesEnabled()).text,
+            }))}
+            selected={form.state}
+            onPick={(state) => {
+              const next = withState(form, state);
+              onChange(next);
+              // A new state has no county yet, so the county list comes next.
+              onEdit(next.county ? null : { field: 'county' });
+            }}
           />
-          <ScrollView style={styles.list} keyboardShouldPersistTaps="handled">
-            {matches.map((county) => (
-              <Choice
-                key={county}
-                label={county}
-                on={form.county === county}
-                onPress={() => {
-                  onChange(withCounty(form, county));
-                  onEdit(null);
-                }}
-              />
-            ))}
-          </ScrollView>
+          <Text style={styles.note}>The label says how title and government charges are worked out for that state.</Text>
         </Sheet>
       );
-    }
+
+    case 'county':
+      return (
+        <Sheet title={`County in ${stateName(form.state)}`} onClose={close}>
+          <PlaceList
+            key={`county-${form.state}`}
+            placeholder="Search counties"
+            load={form.state === 'FL' ? undefined : () => fetchCounties(form.state)}
+            items={form.state === 'FL' ? FLORIDA_COUNTIES.map((county) => ({ value: county, label: county })) : undefined}
+            label={shortCountyName}
+            selected={form.county}
+            onPick={(county) => {
+              onChange(withCounty(form, county));
+              onEdit(null);
+            }}
+          />
+        </Sheet>
+      );
+
+    case 'township':
+      return (
+        <Sheet title="City or township" onClose={close}>
+          <PlaceList
+            key={`township-${form.state}-${form.county}`}
+            placeholder="Search cities and townships"
+            load={async () => {
+              const list = await loadTownships(form.state, toQuoteCounty(form.county));
+              if (!list) throw new Error('The list is not available right now. Try again.');
+              return list;
+            }}
+            selected={form.township ?? ''}
+            onPick={(township) => {
+              set({ township });
+              onEdit(null);
+            }}
+          />
+          <Text style={styles.note}>Local transfer taxes in this county depend on the city or township.</Text>
+        </Sheet>
+      );
 
     case 'va':
       return (
@@ -280,11 +313,15 @@ export function EditSheet({ editing, form, result, todaysRate, onChange, onEdit 
       return (
         <Sheet title="Down payment assistance" action="Cancel" onClose={close}>
           <ScrollView style={styles.list}>
-            {programsForCounty(form.county).filter((program) => !taken.includes(program)).map((program) => (
+            {programsForCounty(form.county, form.state).filter((program) => !taken.includes(program)).map((program) => (
               <Choice key={program} label={program} onPress={() => add(program)} />
             ))}
           </ScrollView>
-          <Text style={styles.note}>Programs shown for {form.county} County. Confirm the buyer qualifies.</Text>
+          <Text style={styles.note}>
+            {form.state === 'FL'
+              ? `Programs shown for ${form.county} County. Confirm the buyer qualifies.`
+              : `The listed programs are Florida's. In ${stateName(form.state)}, enter the assistance amount yourself.`}
+          </Text>
         </Sheet>
       );
     }
@@ -360,6 +397,74 @@ export function EditSheet({ editing, form, result, todaysRate, onChange, onEdit 
   }
 }
 
+type Place = { value: string; label: string; detail?: string };
+
+/** A searchable list of places, given outright or loaded from the website. */
+function PlaceList({ items, load, label, placeholder, selected, onPick }: {
+  items?: Place[];
+  load?: () => Promise<string[]>;
+  label?: (value: string) => string;
+  placeholder: string;
+  selected: string;
+  onPick: (value: string) => void;
+}) {
+  const [search, setSearch] = useState('');
+  const [loaded, setLoaded] = useState<Place[] | null>(items ?? null);
+  const [error, setError] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    if (!load) return;
+    let active = true;
+    setError(null);
+    load()
+      .then((values) => active && setLoaded(values.map((value) => ({ value, label: label ? label(value) : value }))))
+      .catch((failure: Error) => active && setError(failure.message));
+    return () => {
+      active = false;
+    };
+    // Loads once per list, and again when Try again is pressed.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [attempt]);
+
+  if (error) {
+    return (
+      <View style={styles.placeState}>
+        <Text style={styles.note}>{error}</Text>
+        <PrimaryButton ghost flex={0} label="Try again" onPress={() => setAttempt(attempt + 1)} />
+      </View>
+    );
+  }
+  if (!loaded) {
+    return (
+      <View style={styles.placeState}>
+        <ActivityIndicator color={BLUE} />
+      </View>
+    );
+  }
+  const wanted = search.trim().toLowerCase();
+  const matches = loaded.filter((item) => item.label.toLowerCase().includes(wanted) || item.value.toLowerCase() === wanted);
+  return (
+    <>
+      <TextInput
+        style={styles.search}
+        value={search}
+        onChangeText={setSearch}
+        placeholder={placeholder}
+        placeholderTextColor={MUTED}
+        autoCorrect={false}
+        returnKeyType="done"
+      />
+      <ScrollView style={styles.list} keyboardShouldPersistTaps="handled">
+        {matches.map((item) => (
+          <Choice key={item.value} label={item.label} detail={item.detail} on={selected === item.value} onPress={() => onPick(item.value)} />
+        ))}
+        {matches.length === 0 ? <Text style={styles.note}>Nothing matches “{search.trim()}”.</Text> : null}
+      </ScrollView>
+    </>
+  );
+}
+
 function Choice({ label, detail, on, onPress }: { label: string; detail?: string; on?: boolean; onPress: () => void }) {
   return (
     <TouchableOpacity
@@ -393,6 +498,7 @@ const styles = StyleSheet.create({
   choiceRight: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   choiceDetail: { fontSize: 14, color: MUTED },
   note: { fontSize: 12, color: MUTED, marginTop: 8 },
+  placeState: { minHeight: 120, alignItems: 'center', justifyContent: 'center', gap: 12 },
   remove: { alignItems: 'center', justifyContent: 'center', minHeight: 44, marginTop: 6 },
   removeText: { fontSize: 15, fontWeight: '600', color: '#DC2626' },
 });

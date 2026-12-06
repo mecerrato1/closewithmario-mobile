@@ -3274,6 +3274,7 @@ export function LeadDetailView({
         subjectCity: (record as any).subject_city ?? null,
         subjectZipcode: (record as any).subject_zipcode ?? null,
       },
+      leadState: (record as any).subject_state ?? null,
       onSave: async (parts, name) => {
         const payload = await fetchCrmApi('/api/leads/scenarios', {
           method: 'POST',

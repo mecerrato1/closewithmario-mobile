@@ -1,4 +1,5 @@
 // The message "Text to borrower" and "Copy" produce.
+import { shortCountyName } from './places';
 import { LOAN_NAME, UPFRONT_FEE_NAME, downPercent, formatMoney, formatNumber, type CalculatorForm, type CalculatorResult } from './model';
 
 export function shareText(form: CalculatorForm, result: CalculatorResult): string {
@@ -38,7 +39,7 @@ export function shareText(form: CalculatorForm, result: CalculatorResult): strin
 
 🏠 See Mortgage Illustration:
 
-📍 ${form.county} County, FL
+📍 ${form.county ? `${shortCountyName(form.county)} County, ` : ''}${form.state}
 💰 Sales Price: ${money(form.price)}
 💵 Down Payment: ${money(costs.downPayment)}${assisted ? '' : ` (${down}%)`}
 📊 LTV: ${result.effectiveLtv.toFixed(2)}%${assisted ? ` | CLTV: ${result.cltv.toFixed(2)}%` : ''}

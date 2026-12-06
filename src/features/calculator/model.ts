@@ -10,6 +10,7 @@ import {
   getSalesPriceDerivedDpaAmount,
   getStrictestDpaAdjustmentProgram,
   type DpaProgram,
+  type ExternalStateClosingCosts,
 } from '../../lib/websiteMortgage/lib/mortgage/closingCostCalculator';
 import { getHometownHeroesLimitNote } from '../../lib/websiteMortgage/dpa/programs';
 import browardHpa from '../../lib/websiteMortgage/data/broward-hpa.json';
@@ -72,7 +73,12 @@ export type CalculatorForm = {
   downValue: number;
   termYears: number;
   creditBand: CreditBand;
+  /** Two-letter state of the property. */
+  state: string;
+  /** A Florida county by its short name; elsewhere as the website names it: "Lee County, Georgia". Empty until picked. */
   county: string;
+  /** City or township the live quote is priced for, where a county has more than one. */
+  township: string | null;
   /** Null estimates it from the price. */
   annualTax: number | null;
   annualIns: number;
@@ -97,7 +103,9 @@ export const DEFAULT_FORM: CalculatorForm = {
   downValue: 3,
   termYears: 30,
   creditBand: '740-759',
+  state: 'FL',
   county: 'Broward',
+  township: null,
   annualTax: null,
   annualIns: 2400,
   monthlyHoa: 0,
@@ -161,13 +169,25 @@ export function withLoanType(form: CalculatorForm, loanType: LoanType): Calculat
   };
 }
 
-export function programsForCounty(county: string): ProgramName[] {
-  return getAvailableDpaPrograms(county) as ProgramName[];
+/** The listed programs are Florida's. Elsewhere only an amount typed by hand is offered. */
+export function programsForCounty(county: string, state = 'FL'): ProgramName[] {
+  return state === 'FL' ? (getAvailableDpaPrograms(county) as ProgramName[]) : ['Custom DPA Amount'];
 }
 
 export function withCounty(form: CalculatorForm, county: string): CalculatorForm {
-  const offered = programsForCounty(county);
-  return { ...form, county, assistance: form.assistance.filter((item) => offered.includes(item.program)) };
+  const offered = programsForCounty(county, form.state);
+  return {
+    ...form,
+    county,
+    township: county === form.county ? form.township : null,
+    assistance: form.assistance.filter((item) => offered.includes(item.program)),
+  };
+}
+
+/** A new state starts without a county, except Florida, which starts in Broward. */
+export function withState(form: CalculatorForm, state: string): CalculatorForm {
+  if (state === form.state) return form;
+  return withCounty({ ...form, state, township: null }, state === 'FL' ? DEFAULT_FORM.county : '');
 }
 
 /**
@@ -206,6 +226,7 @@ function scenario(
   noteRatePct: number,
   funded: { item: Assistance; amount: number }[],
   base: ScenarioBase = {},
+  quote?: ExternalStateClosingCosts | null,
 ) {
   const owned = ownedCalculatorState(form, funded);
   return computeScenario({
@@ -220,9 +241,11 @@ function scenario(
     annualIns: form.annualIns,
     monthlyHoa: form.monthlyHoa,
     county: form.county,
-    state: base.state ?? 'FL',
+    state: form.state,
     calculatorState: {
       ...base.calculatorState,
+      // A live quote replaces a saved one. The math ignores either unless it fits these numbers.
+      ...(quote !== undefined ? { externalStateCosts: quote } : {}),
       ...owned,
       // A saved scenario keeps its own USDA settings; only the fee choice is asked here.
       ...(owned.usda ? { usda: { ...base.calculatorState?.usda, ...owned.usda } } : {}),
@@ -261,15 +284,21 @@ export type CalculatorResult = ComputeScenarioResult & {
   notes: string[];
 };
 
-export function runCalculator(form: CalculatorForm, noteRatePct: number, base?: ScenarioBase): CalculatorResult {
-  const plain = scenario(form, noteRatePct, [], base);
+export function runCalculator(
+  form: CalculatorForm,
+  noteRatePct: number,
+  base?: ScenarioBase,
+  /** A live quote for title and government charges. Leave out to use whatever the base holds. */
+  quote?: ExternalStateClosingCosts | null,
+): CalculatorResult {
+  const plain = scenario(form, noteRatePct, [], base, quote);
   const assistanceAmounts = form.assistance.map((item) => assistanceAmount(item, plain.baseLoan, form.price));
   const funded = form.assistance
     .map((item, index) => ({ item, amount: assistanceAmounts[index] }))
     .filter((entry) => entry.amount > 0);
   if (funded.length === 0) return { ...plain, assistanceAmounts, notes: usdaNotes(plain) };
 
-  const result = scenario(form, noteRatePct, funded, base);
+  const result = scenario(form, noteRatePct, funded, base, quote);
   const notes: string[] = [];
   if (result.effectiveLoan < result.baseLoan - 1) {
     notes.push(`Program rules lowered the loan from ${formatMoney(result.baseLoan)} to ${formatMoney(result.effectiveLoan)}.`);
@@ -315,8 +344,13 @@ export function pressKey(typed: string, key: string, decimals: number): string {
 }
 
 /** Closing-cost lines that add up to the closing-cost total. */
-export function closingCostLines(result: ComputeScenarioResult, fees: Record<string, number>): [string, number][] {
+export function closingCostLines(result: ComputeScenarioResult, fees: Record<string, number>, state = 'FL'): [string, number][] {
   const c = result.closingCosts;
+  // A live quote brings its own title agent and recording charges, to the cent.
+  const agent: [string, number][] = c.quotedTitleAgentFees !== undefined
+    ? [['Title agent fees (quoted)', c.quotedTitleAgentFees]]
+    : [['Title closing', fees.titleClosingFee], ['Title search', fees.titleSearchFee], ['Endorsements', fees.endorsements]];
+  const florida = state === 'FL';
   const lines: [string, number][] = [
     ['Underwriting', fees.underwritingFee],
     ['Processing', fees.processingFee],
@@ -327,14 +361,12 @@ export function closingCostLines(result: ComputeScenarioResult, fees: Record<str
     ['Realtor fee', fees.realtorFee],
     ['Buffer', fees.bufferFee],
     ['Survey', fees.surveyFee],
-    ['Title closing', fees.titleClosingFee],
-    ['Title search', fees.titleSearchFee],
-    ['Endorsements', fees.endorsements],
-    ['Recording', fees.recordingFee],
+    ...agent,
+    c.quotedRecordingFees !== undefined ? ['Recording (quoted)', c.quotedRecordingFees] : ['Recording', fees.recordingFee],
     ["Lender's title", c.lendersTitle],
     ["Owner's title", c.ownersTitleBuyerSide],
-    ['Intangible tax', c.intangibleTax],
-    ['Doc stamps / deed tax', c.deedTax],
+    [florida ? 'Intangible tax' : 'Mortgage tax', c.intangibleTax],
+    [florida ? 'Doc stamps / deed tax' : 'Transfer tax', c.deedTax],
     ['Assistance program fee', c.dpaProgramFee],
     ['USDA guarantee fee', c.usdaCashGuaranteeFee ?? 0],
     ['USDA technology fee', c.usdaTechnologyFee ?? 0],

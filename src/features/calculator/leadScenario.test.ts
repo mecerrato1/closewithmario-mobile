@@ -12,7 +12,7 @@ import {
   buildLeadRecord, formFromRecord, keptFromWebsite, newLeadRecord, runLeadScenario, savedResult, scenarioNameFor, viewOnlyReasons,
   type SavedRecord,
 } from './leadScenario';
-import { DEFAULT_FORM, withLoanType } from './model';
+import { DEFAULT_FORM, withCounty, withLoanType, withState } from './model';
 
 process.env.TZ = 'America/New_York';
 
@@ -44,9 +44,8 @@ test('every website record opens for editing with the website numbers, or opens 
 
 test('what the app cannot show is opened view-only instead of being rewritten', (t) => {
   freeze(t);
-  // A partly financed USDA fee and a property outside Florida.
+  // A partly financed USDA fee.
   assert.equal(viewOnlyReasons(record('USDA-partial-fee-student-loan'), MARKET).length, 1);
-  assert.match(viewOnlyReasons(record('Conventional-out-of-state'), MARKET)[0], /Florida/);
   // Its totals are the website's own, including the part of the fee paid in cash.
   const partial = record('USDA-partial-fee-student-loan');
   assert.equal(savedResult(partial, formFromRecord(partial)).totalPayment, partial.resultSnapshot.totalPayment);
@@ -101,3 +100,55 @@ test('a new scenario is the website blank scenario with the answers from the scr
 function runCalculatorTotal(saved: SavedRecord) {
   return runLeadScenario(formFromRecord(saved), MARKET, saved).totalPayment;
 }
+
+test('a property outside Florida opens for editing in its own state', (t) => {
+  freeze(t);
+  const saved = record('Conventional-out-of-state');
+  assert.deepEqual(viewOnlyReasons(saved, MARKET), []);
+  const form = formFromRecord(saved);
+  assert.equal(form.state, saved.scenarioData.propertyState);
+  assert.notEqual(form.state, 'FL');
+  const website = computeScenario(getComputeInputsFromScenarioRecord(saved)!);
+  assert.equal(runLeadScenario(form, MARKET, saved).closingCosts.cashToClose, website.closingCosts.cashToClose);
+});
+
+test('a live quote and the township it was priced for are saved where the website keeps them', (t) => {
+  freeze(t);
+  const saved = record('Conventional-out-of-state');
+  const form = { ...formFromRecord(saved), township: 'Springfield' };
+  const formula = runLeadScenario(form, MARKET, saved, null);
+  const quote = {
+    state: form.state, transactionType: 'purchase' as const, lendersTitle: 1234.56, ownersTitleBuyer: 0, mortgageTax: 321,
+    buyerTransferTax: 0, sellerTransferTax: 0, titleAgentFees: 900, recordingFees: 150,
+    county: form.county, loanAmount: Math.round(formula.effectiveLoan), salesPrice: form.price, retrievedAt: '2026-12-06T12:00:00.000Z',
+  };
+  const shown = runLeadScenario(form, MARKET, saved, quote);
+  assert.equal(shown.closingCosts.formulaStatus, 'quoted');
+  assert.equal(shown.closingCosts.lendersTitle, 1234.56);
+
+  const next = asStored(buildLeadRecord({ form, marketRate: MARKET, existing: saved, now: clock, quote }));
+  const state = next.scenarioData.calculatorState as any;
+  assert.equal(state.closingCostTownship, 'Springfield');
+  assert.deepEqual(state.externalStateCosts, quote);
+  assert.equal(next.resultSnapshot.cashToClose, shown.closingCosts.cashToClose);
+  // Opened again, the saved quote still applies and the township is remembered.
+  assert.equal(formFromRecord(next).township, 'Springfield');
+  assert.equal(runLeadScenario(formFromRecord(next), MARKET, next).closingCosts.formulaStatus, 'quoted');
+  // A quote priced on other numbers is never used.
+  assert.notEqual(runLeadScenario({ ...form, price: form.price + 10000 }, MARKET, next).closingCosts.formulaStatus, 'quoted');
+});
+
+test('moving a new scenario to another state saves that state and drops Florida programs', (t) => {
+  freeze(t);
+  const florida = { ...DEFAULT_FORM, assistance: [{ program: 'FL Assist 10k Bond' as const, option: 0 }] };
+  const form = withCounty(withState(florida, 'GA'), 'Lee County, Georgia');
+  assert.equal(form.county, 'Lee County, Georgia');
+  assert.deepEqual(form.assistance, []);
+  assert.equal(withState(florida, 'GA').county, '');
+  assert.equal(withState(form, 'FL').county, 'Broward');
+  const next = asStored(newLeadRecord({ form, marketRate: MARKET, now: clock }));
+  assert.equal(next.scenarioData.propertyState, 'GA');
+  assert.equal(next.scenarioData.county, 'Lee County, Georgia');
+  assert.deepEqual(viewOnlyReasons(next, MARKET), []);
+  assert.equal(formFromRecord(next).state, 'GA');
+});

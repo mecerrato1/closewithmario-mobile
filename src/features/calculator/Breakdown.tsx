@@ -4,7 +4,7 @@ import { Modal, ScrollView, StyleSheet, View } from 'react-native';
 import { TouchableOpacity } from '../../components/AppTouchable';
 import { Text } from '../../components/AppText';
 import { Ionicons } from '@expo/vector-icons';
-import { DEFAULT_FEES } from '../../lib/websiteMortgage/lib/mortgage/closingCostCalculator';
+import { getDefaultClosingCostFees } from '../../lib/websiteMortgage/lib/mortgage/closingCostCalculator';
 import { screenTop, sheetBottom } from '../../lib/screenTop';
 import { UPFRONT_FEE_NAME, closingCostLines, formatMoney, type CalculatorForm, type CalculatorResult } from './model';
 import { BLUE, INK, LINE, MUTED, PrimaryButton } from './ui';
@@ -99,13 +99,17 @@ export function Breakdown({ form, result, onClose, onCopy, onText }: {
           <View style={styles.card}>
             {line(['Down payment', costs.downPayment], 0)}
             {expandable('closing', 'Closing costs', costs.closingCostsTotal,
-              closingCostLines(result, DEFAULT_FEES as unknown as Record<string, number>))}
+              closingCostLines(result, getDefaultClosingCostFees(form.state, 'purchase') as unknown as Record<string, number>, form.state))}
             {expandable('prepaids', 'Prepaids', costs.prepaidsTotal, prepaidLines)}
             {costs.discountPointsAmount > 0 ? line(['Discount points', costs.discountPointsAmount], 1) : null}
             {(costs.mortgageRoundingCash ?? 0) > 0 ? line(['Loan rounding', costs.mortgageRoundingCash ?? 0], 1) : null}
             {credits.map((entry) => line(entry, 1))}
             {total('Total', costs.cashToClose)}
           </View>
+
+          {form.state === 'FL' ? null : (
+            <Text style={[styles.disclaimer, { marginTop: 0, marginBottom: 14 }]}>{costs.formulaStatusLabel}. {costs.formulaStatusDetail}</Text>
+          )}
 
           <Text style={styles.group}>LOAN</Text>
           <View style={styles.card}>
