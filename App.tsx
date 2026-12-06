@@ -20,11 +20,10 @@ import { leadSourceLine } from './src/features/dashboard/leadSummary';
 import { isTextSuggestion, readableStatuses, suggestedMessage } from './src/features/leads/followUpText';
 import { fetchSenderContact } from './src/lib/senderContact';
 import React, { useCallback, useEffect, useMemo, useState, useRef } from 'react';
+import { DENSE_TEXT_MAX_SCALE } from './src/brand/layout';
 import {
   StyleSheet,
-  Text,
   View,
-  TextInput,
   TouchableOpacity,
   ActivityIndicator,
   ScrollView,
@@ -41,6 +40,7 @@ import {
   Linking,
   Switch,
 } from 'react-native';
+import { Text, TextInput } from './src/components/AppText';
 import { GestureHandlerRootView, Swipeable } from 'react-native-gesture-handler';
 import { Ionicons } from '@expo/vector-icons';
 import { Session } from '@supabase/supabase-js';
@@ -2036,21 +2036,21 @@ function LeadsScreen({ onSignOut, session, notificationLead, onNotificationHandl
             <View style={{ flex: 1, height: 60, justifyContent: 'center' }}>
               <Animated.View style={{ opacity: dashboardContentOpacity }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                  <Text style={styles.dashLabel}>DASHBOARD</Text>
-                  {superAdminMode ? <Text style={styles.superAdminTag}>SUPER ADMIN</Text> : null}
+                  <Text maxFontSizeMultiplier={DENSE_TEXT_MAX_SCALE} style={styles.dashLabel}>DASHBOARD</Text>
+                  {superAdminMode ? <Text maxFontSizeMultiplier={DENSE_TEXT_MAX_SCALE} style={styles.superAdminTag}>SUPER ADMIN</Text> : null}
                 </View>
-                <Text style={styles.dashGreeting} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
+                <Text maxFontSizeMultiplier={DENSE_TEXT_MAX_SCALE} style={styles.dashGreeting} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
                   Good {new Date().getHours() < 12 ? 'morning' : new Date().getHours() < 18 ? 'afternoon' : 'evening'}, {userFirstName}
                 </Text>
-                <Text style={styles.dashDate}>
+                <Text maxFontSizeMultiplier={DENSE_TEXT_MAX_SCALE} style={styles.dashDate}>
                   {new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}
                 </Text>
               </Animated.View>
               <Animated.View pointerEvents="none" style={[styles.dashSlim, { opacity: dashboardSlimOpacity }]}>
-                <Text style={styles.dashSlimTitle}>Dashboard</Text>
+                <Text maxFontSizeMultiplier={DENSE_TEXT_MAX_SCALE} style={styles.dashSlimTitle}>Dashboard</Text>
                 {heroFocusCards.map((card) => (
                   <View key={card.key} style={[styles.dashSlimChip, card.tone]}>
-                    <Text style={styles.dashSlimChipText}>
+                    <Text maxFontSizeMultiplier={DENSE_TEXT_MAX_SCALE} style={styles.dashSlimChipText}>
                       {countsPlaceholder ?? card.value} {card.key === 'attention' ? 'due' : card.label.replace(' Leads', '').toLowerCase()}
                     </Text>
                   </View>
@@ -2094,7 +2094,7 @@ function LeadsScreen({ onSignOut, session, notificationLead, onNotificationHandl
                       alignItems: 'center',
                       paddingHorizontal: 4,
                     }}>
-                      <Text style={{ color: '#FFFFFF', fontSize: 11, fontWeight: '700' }}>
+                      <Text maxFontSizeMultiplier={DENSE_TEXT_MAX_SCALE} style={{ color: '#FFFFFF', fontSize: 11, fontWeight: '700' }}>
                         {unreadConversationCount > 99
                           ? '99+' 
                           : unreadConversationCount}
@@ -2116,7 +2116,7 @@ function LeadsScreen({ onSignOut, session, notificationLead, onNotificationHandl
                     />
                   ) : (
                     <View style={styles.profileButtonPlaceholder}>
-                      <Text style={styles.profileButtonText}>
+                      <Text maxFontSizeMultiplier={DENSE_TEXT_MAX_SCALE} style={styles.profileButtonText}>
                         {session?.user?.email?.[0]?.toUpperCase() || 'U'}
                       </Text>
                     </View>
@@ -2134,8 +2134,8 @@ function LeadsScreen({ onSignOut, session, notificationLead, onNotificationHandl
                 disabled={!card.onPress}
                 activeOpacity={0.85}
               >
-                <Text style={styles.dashChipValue}>{countsPlaceholder ?? card.value}</Text>
-                <Text style={styles.dashChipLabel} numberOfLines={1}>{card.label}</Text>
+                <Text maxFontSizeMultiplier={DENSE_TEXT_MAX_SCALE} style={styles.dashChipValue}>{countsPlaceholder ?? card.value}</Text>
+                <Text maxFontSizeMultiplier={DENSE_TEXT_MAX_SCALE} style={styles.dashChipLabel} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>{card.label}</Text>
               </TouchableOpacity>
             ))}
           </Animated.View>
@@ -2616,9 +2616,9 @@ function LeadsScreen({ onSignOut, session, notificationLead, onNotificationHandl
           >
             <Ionicons name="chevron-back" size={26} color="#FFFFFF" />
           </TouchableOpacity>
-          <Text style={styles.leadsTopTitle}>
+          <Text maxFontSizeMultiplier={DENSE_TEXT_MAX_SCALE} style={styles.leadsTopTitle}>
             Leads
-            {superAdminMode ? <Text style={styles.superAdminTitleTag}>  SUPER ADMIN</Text> : null}
+            {superAdminMode ? <Text maxFontSizeMultiplier={DENSE_TEXT_MAX_SCALE} style={styles.superAdminTitleTag}>  SUPER ADMIN</Text> : null}
           </Text>
           {captureLeadsAllowed && (
             <TouchableOpacity accessibilityRole="button"
@@ -2721,7 +2721,7 @@ function LeadsScreen({ onSignOut, session, notificationLead, onNotificationHandl
                   style={[styles.leadsTab, isActive && styles.leadsTabActive]}
                   onPress={() => handleSelectLeadListTab(tab.key)}
                 >
-                  <Text style={[styles.leadsTabText, isActive && styles.leadsTabTextActive]}>
+                  <Text maxFontSizeMultiplier={DENSE_TEXT_MAX_SCALE} style={[styles.leadsTabText, isActive && styles.leadsTabTextActive]}>
                     {tab.label} {count ?? '…'}
                   </Text>
                 </TouchableOpacity>

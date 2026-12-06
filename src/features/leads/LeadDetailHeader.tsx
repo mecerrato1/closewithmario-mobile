@@ -1,5 +1,7 @@
 import React from 'react';
-import { Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { DENSE_TEXT_MAX_SCALE } from '../../brand/layout';
+import { Platform, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { Text } from '../../components/AppText';
 import { Ionicons } from '@expo/vector-icons';
 
 import { formatStatus, STATUS_COLOR_MAP } from '../../lib/leadsHelpers';
@@ -66,7 +68,7 @@ export function LeadDetailHeader<K extends string>({
       style={styles.action}
     >
       <Ionicons name={name_} size={20} color={onPress ? '#93C5FD' : '#475569'} />
-      <Text style={[styles.actionText, !onPress && styles.disabledText]}>{label}</Text>
+      <Text maxFontSizeMultiplier={DENSE_TEXT_MAX_SCALE} style={[styles.actionText, !onPress && styles.disabledText]}>{label}</Text>
     </TouchableOpacity>
   );
 
@@ -75,9 +77,9 @@ export function LeadDetailHeader<K extends string>({
       <View style={styles.top}>
         {icon('close', 'Close lead', onClose, '#FFFFFF', 26)}
         <View style={styles.title}>
-          <Text style={[styles.name, compact && styles.nameCompact]} numberOfLines={1}>{name}</Text>
-          {!compact && phone ? <Text style={styles.phone}>{phone}</Text> : null}
-          {!compact && submitted ? <Text style={styles.phone}>{submitted}</Text> : null}
+          <Text maxFontSizeMultiplier={DENSE_TEXT_MAX_SCALE} style={[styles.name, compact && styles.nameCompact]} numberOfLines={1}>{name}</Text>
+          {!compact && phone ? <Text maxFontSizeMultiplier={DENSE_TEXT_MAX_SCALE} style={styles.phone}>{phone}</Text> : null}
+          {!compact && submitted ? <Text maxFontSizeMultiplier={DENSE_TEXT_MAX_SCALE} style={styles.phone}>{submitted}</Text> : null}
         </View>
         {compact ? (
           <>
@@ -87,7 +89,7 @@ export function LeadDetailHeader<K extends string>({
         ) : (
           <>
             {icon('chevron-back', 'Previous lead', onPrevious)}
-            <Text style={styles.position}>{position}</Text>
+            <Text maxFontSizeMultiplier={DENSE_TEXT_MAX_SCALE} style={styles.position}>{position}</Text>
             {icon('chevron-forward', 'Next lead', onNext)}
           </>
         )}
@@ -104,7 +106,7 @@ export function LeadDetailHeader<K extends string>({
               style={styles.pill}
             >
               <View style={[styles.pillDot, { backgroundColor: statusColor.text }]} />
-              <Text style={styles.pillText}>{statusLabel}</Text>
+              <Text maxFontSizeMultiplier={DENSE_TEXT_MAX_SCALE} style={styles.pillText}>{statusLabel}</Text>
               <Ionicons name="chevron-down" size={13} color="#94A3B8" />
             </TouchableOpacity>
             <View
@@ -127,7 +129,7 @@ export function LeadDetailHeader<K extends string>({
       )}
 
       {optedOut ? (
-        <Text style={styles.optedOut} accessibilityRole="alert">Do not call or text: this lead opted out.</Text>
+        <Text maxFontSizeMultiplier={DENSE_TEXT_MAX_SCALE} style={styles.optedOut} accessibilityRole="alert">Do not call or text: this lead opted out.</Text>
       ) : null}
 
       <View style={styles.tabs}>
@@ -141,10 +143,10 @@ export function LeadDetailHeader<K extends string>({
               style={[styles.tab, active && styles.tabActive]}
               onPress={() => onTabPress(tab.key)}
             >
-              <Text style={[styles.tabText, active && styles.tabTextActive]}>{tab.label}</Text>
+              <Text maxFontSizeMultiplier={DENSE_TEXT_MAX_SCALE} style={[styles.tabText, active && styles.tabTextActive]}>{tab.label}</Text>
               {tab.badge ? (
                 <View style={styles.badge}>
-                  <Text style={styles.badgeText}>{tab.badge}</Text>
+                  <Text maxFontSizeMultiplier={DENSE_TEXT_MAX_SCALE} style={styles.badgeText}>{tab.badge}</Text>
                 </View>
               ) : null}
             </TouchableOpacity>

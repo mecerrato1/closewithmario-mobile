@@ -1,7 +1,8 @@
 // The comparison as one picture for a text message: every column at full width,
 // drawn off screen so nothing is cut off where the on-screen table scrolls.
 import React, { forwardRef, useImperativeHandle, useRef } from 'react';
-import { PixelRatio, StyleSheet, Text, View } from 'react-native';
+import { PixelRatio, StyleSheet, View } from 'react-native';
+import { Text } from '../../components/AppText';
 import { compareRows, letterOf, optionLabel, type Computed } from './options';
 import { MAX_IMAGE_BYTES, MAX_IMAGE_WIDTH_PX, base64Bytes } from './scenarioText';
 import { INK, LINE, MUTED } from './ui';

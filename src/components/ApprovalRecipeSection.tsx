@@ -3,11 +3,10 @@ import {
   ActivityIndicator,
   Alert,
   StyleSheet,
-  Text,
-  TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
+import { Text, TextInput } from './AppText';
 import { Ionicons } from '@expo/vector-icons';
 import * as WebBrowser from 'expo-web-browser';
 import { useThemeColors } from '../styles/theme';

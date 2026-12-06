@@ -1,7 +1,8 @@
 // Review and send a comparison picture to the borrower through the website's
 // texting line. Nothing is sent until Send is tapped.
 import React, { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Image, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Image, ScrollView, StyleSheet, View } from 'react-native';
+import { Text, TextInput } from '../../components/AppText';
 import {
   MAX_CAPTION_LENGTH, ScenarioTextError, newRequestId, previewScenarioText, scenarioTextStatus, sendScenarioText,
   statusMessage, stillSending, type ScenarioTextDelivery, type ScenarioTextPreview, type ScenarioTextTarget,

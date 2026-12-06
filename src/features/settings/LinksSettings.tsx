@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Share, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Share, TouchableOpacity, View } from 'react-native';
+import { Text, TextInput } from '../../components/AppText';
 import * as Clipboard from 'expo-clipboard';
 
 import { API_BASE_URL } from '../../lib/apiBaseUrl';

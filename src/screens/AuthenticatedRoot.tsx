@@ -1,6 +1,7 @@
 // src/screens/AuthenticatedRoot.tsx
 import React, { useState, useEffect } from 'react';
-import { View, Text, TouchableOpacity, ActivityIndicator, StyleSheet } from 'react-native';
+import { View, TouchableOpacity, ActivityIndicator, StyleSheet } from 'react-native';
+import { Text } from '../components/AppText';
 import { Session } from '@supabase/supabase-js';
 import BottomTabs, { TabKey } from '../components/navigation/BottomTabs';
 import QuickCaptureTab from '../features/quickCapture/QuickCaptureTab';

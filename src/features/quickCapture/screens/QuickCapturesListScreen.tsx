@@ -4,8 +4,6 @@ import React from 'react';
 import { StatusBar } from 'expo-status-bar';
 import {
   View,
-  Text,
-  TextInput,
   FlatList,
   TouchableOpacity,
   StyleSheet,
@@ -13,6 +11,7 @@ import {
   RefreshControl,
   Platform,
 } from 'react-native';
+import { Text, TextInput } from '../../../components/AppText';
 import { Ionicons } from '@expo/vector-icons';
 import { useQuickCaptures } from '../hooks/useQuickCaptures';
 import type { QuickCapture, QuickCaptureStatus } from '../types';
@@ -446,7 +445,7 @@ const styles = StyleSheet.create({
   },
   timeAgo: {
     fontSize: 11,
-    color: '#9CA3AF',
+    color: '#64748B',
   },
   statusBadge: {
     paddingHorizontal: 8,
@@ -460,7 +459,7 @@ const styles = StyleSheet.create({
   },
   notesPreview: {
     fontSize: 12,
-    color: '#9CA3AF',
+    color: '#64748B',
     marginTop: 8,
     paddingLeft: 52,
   },

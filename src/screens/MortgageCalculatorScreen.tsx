@@ -4,7 +4,8 @@
 // Up to seven versions of the estimate ("options") are kept on the device and compared.
 // Opened from a lead, it edits one of the lead's saved scenarios instead (leadScenario).
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, Clipboard, Linking, Modal, Platform, ScrollView, StyleSheet, Switch, Text, TouchableOpacity, View } from 'react-native';
+import { Alert, Clipboard, Linking, Modal, Platform, ScrollView, StyleSheet, Switch, TouchableOpacity, View } from 'react-native';
+import { Text } from '../components/AppText';
 import { StatusBar } from 'expo-status-bar';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { fetchRates, getRateForLoanType, type RateData } from '../utils/rateService';

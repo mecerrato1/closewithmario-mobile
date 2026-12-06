@@ -1,7 +1,8 @@
 // The large number pad. It replaces the system keyboard, which has no Done key
 // and covered the field and the totals.
 import React, { useState } from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, TouchableOpacity, View } from 'react-native';
+import { Text } from '../../components/AppText';
 import { Ionicons } from '@expo/vector-icons';
 import { formatMoney, pressKey } from './model';
 import { INK, MUTED } from './ui';

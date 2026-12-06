@@ -2,13 +2,13 @@
 import React, { useState } from 'react';
 import {
   View,
-  Text,
   TouchableOpacity,
   ScrollView,
   StyleSheet,
   ActivityIndicator,
   Alert,
 } from 'react-native';
+import { Text } from '../../../components/AppText';
 import { Ionicons } from '@expo/vector-icons';
 import type { QuickCapture } from '../types';
 import type { MatchedLead } from '../services/leadMatchService';
@@ -397,7 +397,7 @@ const s = StyleSheet.create({
   },
   fieldOptionTextEmpty: {
     fontStyle: 'italic',
-    color: '#9CA3AF',
+    color: '#64748B',
   },
   conflictBadge: {
     flexDirection: 'row',

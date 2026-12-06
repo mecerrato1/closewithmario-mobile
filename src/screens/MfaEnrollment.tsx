@@ -12,11 +12,10 @@ import {
   Platform,
   ScrollView,
   StyleSheet,
-  Text,
-  TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
+import { Text, TextInput } from '../components/AppText';
 import * as Clipboard from 'expo-clipboard';
 import { supabase } from '../lib/supabase';
 import { formatSetupKey, uniqueFactorName } from '../features/session/mfaAccount';

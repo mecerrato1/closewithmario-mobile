@@ -1,5 +1,6 @@
 import React from 'react';
-import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, TouchableOpacity, View } from 'react-native';
+import { Text } from '../../components/AppText';
 import { authenticatedFetch } from '../../lib/authenticatedFetch';
 import { CRM_API_BASE_URL } from '../leads/crmLeadApi';
 import { TEXT_MAX_SCALE } from '../../brand/layout';

@@ -7,12 +7,11 @@ import {
   Linking,
   Platform,
   StyleSheet,
-  Text,
-  TextInput,
   TouchableOpacity,
   TouchableWithoutFeedback,
   View,
 } from 'react-native';
+import { Text, TextInput } from './AppText';
 import { Ionicons } from '@expo/vector-icons';
 import { supabase } from '../lib/supabase';
 import { authenticatedFetch } from '../lib/authenticatedFetch';

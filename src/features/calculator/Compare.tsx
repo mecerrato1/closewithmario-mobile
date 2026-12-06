@@ -1,6 +1,7 @@
 // Every option side by side, and "Quick options" that makes several at once.
 import React, { useRef, useState } from 'react';
-import { Alert, Modal, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View, useWindowDimensions } from 'react-native';
+import { Alert, Modal, ScrollView, StyleSheet, TouchableOpacity, View, useWindowDimensions } from 'react-native';
+import { Text, TextInput } from '../../components/AppText';
 import { Ionicons } from '@expo/vector-icons';
 import { DENSE_TEXT_MAX_SCALE } from '../../brand/layout';
 import { screenTop, sheetBottom } from '../../lib/screenTop';

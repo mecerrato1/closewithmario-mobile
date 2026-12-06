@@ -604,7 +604,7 @@ export const styles = StyleSheet.create({
   },
   dashboardEmptyText: {
     textAlign: 'center',
-    color: '#94A3B8',
+    color: '#64748B',
     fontSize: 14,
     paddingVertical: 20,
   },
@@ -1822,7 +1822,7 @@ export const styles = StyleSheet.create({
   },
   searchClearText: {
     fontSize: 18,
-    color: '#94A3B8',
+    color: '#64748B',
     fontWeight: '600',
   },
   // Team Management styles
@@ -2033,7 +2033,7 @@ export const styles = StyleSheet.create({
     color: '#16A34A',
   },
   teamMemberEligibleNo: {
-    color: '#94A3B8',
+    color: '#64748B',
   },
   teamModalContent: {
     backgroundColor: '#FFFFFF',
@@ -2515,7 +2515,7 @@ export const styles = StyleSheet.create({
   },
   newLeadTime: {
     fontSize: 11,
-    color: '#9CA3AF',
+    color: '#64748B',
   },
   dashboardHeroBadge: {
     alignSelf: 'flex-start',

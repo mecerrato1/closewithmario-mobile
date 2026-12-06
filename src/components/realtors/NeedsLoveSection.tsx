@@ -1,6 +1,7 @@
 // src/components/realtors/NeedsLoveSection.tsx
 import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, ScrollView, Linking } from 'react-native';
+import { View, TouchableOpacity, StyleSheet, ScrollView, Linking } from 'react-native';
+import { Text } from '../AppText';
 import { Ionicons } from '@expo/vector-icons';
 import { useThemeColors } from '../../styles/theme';
 import { AssignedRealtor, getRealtorFullName, getRealtorInitials } from '../../lib/types/realtors';

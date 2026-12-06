@@ -3,8 +3,6 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import {
   View,
-  Text,
-  TextInput,
   FlatList,
   TouchableOpacity,
   StyleSheet,
@@ -13,6 +11,7 @@ import {
   Platform,
   Modal,
 } from 'react-native';
+import { Text, TextInput } from '../../components/AppText';
 import { Ionicons } from '@expo/vector-icons';
 import { useThemeColors } from '../../styles/theme';
 import { useRealtors } from '../../hooks/useRealtors';

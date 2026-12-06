@@ -1,8 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   View,
-  Text,
-  TextInput,
   TouchableOpacity,
   FlatList,
   ActivityIndicator,
@@ -16,6 +14,7 @@ import {
   Alert,
   Linking,
 } from 'react-native';
+import { Text, TextInput } from './AppText';
 import { Ionicons } from '@expo/vector-icons';
 import { Audio, InterruptionModeIOS } from 'expo-av';
 import { File as FSFile, Paths } from 'expo-file-system';
@@ -1312,7 +1311,7 @@ const smsStyles = StyleSheet.create({
     color: 'rgba(255, 255, 255, 0.7)',
   },
   inboundTime: {
-    color: '#94A3B8',
+    color: '#64748B',
   },
   messageStatus: {
     fontSize: 11,
@@ -1332,7 +1331,7 @@ const smsStyles = StyleSheet.create({
   },
   emptySubtext: {
     fontSize: 14,
-    color: '#94A3B8',
+    color: '#64748B',
     marginTop: 4,
   },
   inputContainer: {

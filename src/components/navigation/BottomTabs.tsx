@@ -1,8 +1,12 @@
 // src/components/navigation/BottomTabs.tsx
 import React from 'react';
-import { View, Text, TouchableOpacity, Platform,
+import {
+  View,
+  TouchableOpacity,
+  Platform,
   StyleSheet,
 } from 'react-native';
+import { Text } from '../AppText';
 import { Ionicons } from '@expo/vector-icons';
 import { useThemeColors } from '../../styles/theme';
 import { PUBLIC_BRAND } from '../../brand/brands';

@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Switch, Text, TextInput, TouchableOpacity, View, StyleSheet } from 'react-native';
+import { ActivityIndicator, Switch, TouchableOpacity, View, StyleSheet } from 'react-native';
+import { Text, TextInput } from '../../components/AppText';
 
 import { API_BASE_URL } from '../../lib/apiBaseUrl';
 import { authenticatedFetch } from '../../lib/authenticatedFetch';

@@ -1,13 +1,12 @@
 import React, { useState, forwardRef, useImperativeHandle } from 'react';
 import {
   View,
-  Text,
   TouchableOpacity,
-  TextInput,
   ActivityIndicator,
   Alert,
   StyleSheet,
 } from 'react-native';
+import { Text, TextInput } from './AppText';
 import { Ionicons } from '@expo/vector-icons';
 import { callRewriteApi } from '../lib/aiRewriteService';
 

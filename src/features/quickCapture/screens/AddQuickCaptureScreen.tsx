@@ -4,8 +4,6 @@ import React, { useState, useCallback } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import {
   View,
-  Text,
-  TextInput,
   TouchableOpacity,
   ScrollView,
   StyleSheet,
@@ -16,6 +14,7 @@ import {
   ActionSheetIOS,
   Modal,
 } from 'react-native';
+import { Text, TextInput } from '../../../components/AppText';
 import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import * as FileSystem from 'expo-file-system/legacy';

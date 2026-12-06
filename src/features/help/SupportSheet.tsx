@@ -1,5 +1,6 @@
 import React from 'react';
-import { Keyboard, KeyboardAvoidingView, Modal, Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Keyboard, KeyboardAvoidingView, Modal, Pressable, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { Text } from '../../components/AppText';
 import { Ionicons } from '@expo/vector-icons';
 import { PUBLIC_BRAND } from '../../brand/brands';
 import { sheetBottom } from '../../lib/screenTop';

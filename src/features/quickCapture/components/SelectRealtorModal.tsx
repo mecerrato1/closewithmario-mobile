@@ -4,8 +4,6 @@
 import React, { useState, useCallback, useEffect } from 'react';
 import {
   View,
-  Text,
-  TextInput,
   FlatList,
   TouchableOpacity,
   Modal,
@@ -14,6 +12,7 @@ import {
   Platform,
   KeyboardAvoidingView,
 } from 'react-native';
+import { Text, TextInput } from '../../../components/AppText';
 import { Ionicons } from '@expo/vector-icons';
 import { useRealtors } from '../../../hooks/useRealtors';
 import type { AssignedRealtor } from '../../../lib/types/realtors';
@@ -301,7 +300,7 @@ const styles = StyleSheet.create({
   },
   emptyText: {
     fontSize: 14,
-    color: '#9CA3AF',
+    color: '#64748B',
     textAlign: 'center',
   },
   retryButton: {

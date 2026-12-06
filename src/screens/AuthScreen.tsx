@@ -2,9 +2,7 @@ import React, { useState, useEffect } from 'react';
 import {
   AppState,
   StyleSheet,
-  Text,
   View,
-  TextInput,
   TouchableOpacity,
   KeyboardAvoidingView,
   Platform,
@@ -15,6 +13,7 @@ import {
   Linking,
   Image,
 } from 'react-native';
+import { Text, TextInput } from '../components/AppText';
 import { StatusBar } from 'expo-status-bar';
 import { LinearGradient } from 'expo-linear-gradient';
 import BrandLogo from '../brand/BrandLogo';
@@ -535,7 +534,7 @@ export default function AuthScreen({ onAuth }: AuthScreenProps) {
               <View style={s.biometricWrap}>
                 <View style={s.biometricDivider}>
                   <View style={[s.biometricDividerLine, { backgroundColor: colors.border }]} />
-                  <Text style={[s.biometricDividerText, { color: '#94A3B8' }]}>or</Text>
+                  <Text style={[s.biometricDividerText, { color: '#64748B' }]}>or</Text>
                   <View style={[s.biometricDividerLine, { backgroundColor: colors.border }]} />
                 </View>
                 <TouchableOpacity accessibilityRole="button"
@@ -588,7 +587,7 @@ export default function AuthScreen({ onAuth }: AuthScreenProps) {
           {/* OAuth Divider */}
           <View style={s.oauthDivider}>
             <View style={[s.oauthDividerLine, { backgroundColor: colors.border }]} />
-            <Text style={[s.oauthDividerText, { color: '#94A3B8' }]}>or continue with</Text>
+            <Text style={[s.oauthDividerText, { color: '#64748B' }]}>or continue with</Text>
             <View style={[s.oauthDividerLine, { backgroundColor: colors.border }]} />
           </View>
 
@@ -871,7 +870,7 @@ const s = StyleSheet.create({
   },
   versionText: {
     fontSize: 12,
-    color: '#94A3B8',
+    color: '#64748B',
     textAlign: 'center',
     marginTop: 8,
     fontWeight: '500',

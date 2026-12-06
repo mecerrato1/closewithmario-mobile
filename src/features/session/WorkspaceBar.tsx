@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
-import { Modal, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { DENSE_TEXT_MAX_SCALE } from '../../brand/layout';
+import { Modal, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { Text } from '../../components/AppText';
 import { Ionicons } from '@expo/vector-icons';
 import { useWorkspace } from './useWorkspace';
 import { describeAssisted, isAssisting, setAssistedLoanOfficer, type WorkspaceMode } from './workspace';
@@ -28,7 +30,7 @@ export function WorkspaceBar() {
         style={[styles.segment, on && (mode === 'assisting' ? styles.segmentAmber : styles.segmentOn)]}
         onPress={() => chooseWorkspaceMode(workspace.userId as string, mode)}
       >
-        <Text style={[styles.segmentText, on && (mode === 'assisting' ? styles.segmentTextAmber : styles.segmentTextOn)]}>
+        <Text maxFontSizeMultiplier={DENSE_TEXT_MAX_SCALE} style={[styles.segmentText, on && (mode === 'assisting' ? styles.segmentTextAmber : styles.segmentTextOn)]}>
           {label}
         </Text>
       </TouchableOpacity>
@@ -48,10 +50,10 @@ export function WorkspaceBar() {
       {assisting ? (
         <View style={styles.bar}>
           <View style={styles.barText}>
-            <Text style={styles.title} numberOfLines={1}>
+            <Text maxFontSizeMultiplier={DENSE_TEXT_MAX_SCALE} style={styles.title} numberOfLines={1}>
               Assisting {describeAssisted(picked ? [picked] : workspace.assisted)}
             </Text>
-            <Text style={styles.hint}>Changes are saved to their leads</Text>
+            <Text maxFontSizeMultiplier={DENSE_TEXT_MAX_SCALE} style={styles.hint}>Changes are saved to their leads</Text>
           </View>
           {workspace.assisted.length > 1 ? (
             <TouchableOpacity
@@ -60,7 +62,7 @@ export function WorkspaceBar() {
               style={styles.drop}
               onPress={() => setPicking(true)}
             >
-              <Text style={styles.dropText} numberOfLines={1}>{picked?.name ?? 'All'}</Text>
+              <Text maxFontSizeMultiplier={DENSE_TEXT_MAX_SCALE} style={styles.dropText} numberOfLines={1}>{picked?.name ?? 'All'}</Text>
               <Ionicons name="chevron-down" size={14} color="#451A03" />
             </TouchableOpacity>
           ) : null}

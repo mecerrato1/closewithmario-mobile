@@ -4,8 +4,6 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import {
   View,
-  Text,
-  TextInput,
   TouchableOpacity,
   ScrollView,
   StyleSheet,
@@ -18,6 +16,7 @@ import {
   Modal,
   FlatList,
 } from 'react-native';
+import { Text, TextInput } from '../../../components/AppText';
 import { Ionicons } from '@expo/vector-icons';
 import {
   updateQuickCapture,
@@ -1085,7 +1084,7 @@ const styles = StyleSheet.create({
   },
   dateText: {
     fontSize: 12,
-    color: '#9CA3AF',
+    color: '#64748B',
   },
   field: {
     marginBottom: 16,
@@ -1171,7 +1170,7 @@ const styles = StyleSheet.create({
   infoLabel: {
     fontSize: 11,
     fontWeight: '600',
-    color: '#9CA3AF',
+    color: '#64748B',
     textTransform: 'uppercase',
     letterSpacing: 0.5,
     marginBottom: 2,
@@ -1435,7 +1434,7 @@ const styles = StyleSheet.create({
   emptySearchText: {
     textAlign: 'center',
     fontSize: 14,
-    color: '#9CA3AF',
+    color: '#64748B',
     paddingVertical: 20,
   },
 });

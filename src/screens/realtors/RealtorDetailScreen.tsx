@@ -3,10 +3,8 @@ import React, { useState, useEffect, useRef } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import {
   View,
-  Text,
   ScrollView,
   TouchableOpacity,
-  TextInput,
   StyleSheet,
   Linking,
   Alert,
@@ -17,6 +15,7 @@ import {
   FlatList,
   Image,
 } from 'react-native';
+import { Text, TextInput } from '../../components/AppText';
 import { Ionicons } from '@expo/vector-icons';
 import { useThemeColors } from '../../styles/theme';
 import { formatPhoneNumber } from '../../lib/textTemplates';
@@ -95,7 +94,7 @@ const LEAD_STATUS_CONFIG: Record<string, { label: string; color: string; bgColor
 };
 
 const getLeadStatusDisplay = (status: string | null) => {
-  if (!status) return { label: 'No Status', color: '#9CA3AF', bgColor: '#F3F4F6' };
+  if (!status) return { label: 'No Status', color: '#64748B', bgColor: '#F3F4F6' };
   const normalized = status.toLowerCase();
   return LEAD_STATUS_CONFIG[normalized] || { 
     label: status.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase()), 
@@ -624,7 +623,7 @@ export default function RealtorDetailScreen({
       {/* Header */}
       <View style={[styles.header, { backgroundColor: INK }]}>
         <StatusBar style="light" />
-        <TouchableOpacity style={styles.backButton} onPress={onBack}>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back" style={styles.backButton} onPress={onBack}>
           <Ionicons name="arrow-back" size={24} color="#FFFFFF" />
         </TouchableOpacity>
         <Text style={styles.headerTitle} numberOfLines={1}>
@@ -1020,7 +1019,7 @@ export default function RealtorDetailScreen({
                       ? (useSpanishTemplates ? 'Elegir Plantilla de Texto' : 'Choose a Text Template')
                       : (useSpanishTemplates ? 'Elegir Plantilla de Correo' : 'Choose an Email Template')}
                 </Text>
-                <TouchableOpacity 
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" 
                   onPress={() => {
                     setShowTemplateModal(false);
                     setShowCustomMessage(false);
@@ -1810,7 +1809,7 @@ const styles = StyleSheet.create({
   },
   templateModalCloseText: {
     fontSize: 20,
-    color: '#9CA3AF',
+    color: '#64748B',
   },
   languageToggleContainer: {
     flexDirection: 'row',

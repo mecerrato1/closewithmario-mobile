@@ -4,7 +4,6 @@
 import React, { useState } from 'react';
 import {
   View,
-  Text,
   Image,
   TouchableOpacity,
   ScrollView,
@@ -14,6 +13,7 @@ import {
   Dimensions,
   Alert,
 } from 'react-native';
+import { Text } from '../../../components/AppText';
 import { Ionicons } from '@expo/vector-icons';
 import type { QuickCaptureAttachment, LocalAttachment } from '../types';
 
@@ -188,7 +188,7 @@ const styles = StyleSheet.create({
   },
   emptyText: {
     fontSize: 13,
-    color: '#9CA3AF',
+    color: '#64748B',
     paddingVertical: 8,
   },
   emptyCard: {
@@ -202,7 +202,7 @@ const styles = StyleSheet.create({
   },
   emptyCardText: {
     fontSize: 13,
-    color: '#9CA3AF',
+    color: '#64748B',
   },
   strip: {
     gap: 8,

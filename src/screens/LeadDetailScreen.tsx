@@ -8,10 +8,8 @@ import React, {
 } from 'react';
 import {
   View,
-  Text,
   TouchableOpacity,
   ScrollView,
-  TextInput,
   Linking,
   Modal,
   FlatList,
@@ -35,6 +33,7 @@ import {
   NativeScrollEvent,
   NativeSyntheticEvent,
 } from 'react-native';
+import { Text, TextInput } from '../components/AppText';
 import { StatusBar } from 'expo-status-bar';
 import { senderNames } from '../features/leads/senderName';
 import { submittedAtLabel } from '../features/leads/submittedAt';
@@ -3575,7 +3574,7 @@ export function LeadDetailView({
               <Ionicons name="add" size={16} color="#FFFFFF" />
               <Text style={scenarioShareStyles.newScenarioText}>New</Text>
             </TouchableOpacity>
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Refresh scenarios"
               style={scenarioShareStyles.iconButton}
               onPress={loadLeadScenarios}
               disabled={loadingScenarios}
@@ -3624,7 +3623,7 @@ export function LeadDetailView({
                       {pendingSubmissions.length} pending scenario update{pendingSubmissions.length === 1 ? '' : 's'}
                     </Text>
                   </View>
-                  <TouchableOpacity onPress={loadLeadScenarios} disabled={loadingScenarios}>
+                  <TouchableOpacity accessibilityRole="button" accessibilityLabel="Refresh scenarios" onPress={loadLeadScenarios} disabled={loadingScenarios}>
                     <Ionicons name="refresh" size={15} color="#B45309" />
                   </TouchableOpacity>
                 </View>
@@ -6131,7 +6130,7 @@ export function LeadDetailView({
       <View style={[styles.container, { backgroundColor: colors.background }]}>
         <StatusBar style="light" />
         <View style={styles.detailHeader}>
-          <TouchableOpacity onPress={onBack} style={styles.backButton}>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={onBack} style={styles.backButton}>
             <Text style={styles.backButtonText}>✕</Text>
           </TouchableOpacity>
           <Text style={styles.detailHeaderTitle}>
@@ -6500,7 +6499,7 @@ export function LeadDetailView({
                 {pendingVoiceNoteUri ? (
                   <View style={styles.voiceNotePreviewContainer}>
                     <View style={styles.voiceNotePreviewRow}>
-                      <TouchableOpacity
+                      <TouchableOpacity accessibilityRole="button" accessibilityLabel={isPlayingPreview ? 'Pause voice note' : 'Play voice note'}
                         style={styles.voiceNotePlayButton}
                         onPress={togglePreviewPlayback}
                       >
@@ -6667,7 +6666,7 @@ export function LeadDetailView({
                     </TouchableOpacity>
                     {/* Delete button: super_admin always, or LO for their own "My Lead" leads */}
                     {(propUserRole === 'super_admin' || (!isMeta && (record as Lead).source === 'My Lead')) && (
-                      <TouchableOpacity
+                      <TouchableOpacity accessibilityRole="button" accessibilityLabel="Delete this activity"
                         onPress={() => handleDeleteActivity(activity.id)}
                         disabled={deletingActivityId === activity.id}
                         style={styles.deleteActivityButton}
@@ -6979,7 +6978,7 @@ export function LeadDetailView({
                   <View style={styles.statusPickerContainer}>
                     <View style={styles.statusPickerHeader}>
                       <Text style={styles.statusPickerTitle}>Assign Loan Officer</Text>
-                      <TouchableOpacity onPress={() => setShowLOPicker(false)}>
+                      <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={() => setShowLOPicker(false)}>
                         <Text style={styles.statusPickerClose}>✕</Text>
                       </TouchableOpacity>
                     </View>
@@ -7046,7 +7045,7 @@ export function LeadDetailView({
               <View style={[styles.statusPickerContainer, { maxHeight: '70%' }]}>
                 <View style={styles.statusPickerHeader}>
                   <Text style={styles.statusPickerTitle}>Assign Realtor</Text>
-                  <TouchableOpacity onPress={() => {
+                  <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={() => {
                     setShowRealtorPicker(false);
                     setRealtorSearchQuery('');
                   }}>
@@ -7547,7 +7546,7 @@ export function LeadDetailView({
                             borderColor: colors.border || '#E2E8F0',
                           }}
                         >
-                          <Text style={{ fontSize: 11, fontWeight: '600', color: '#94A3B8', marginBottom: 2, textTransform: 'uppercase', letterSpacing: 0.3 }}>
+                          <Text style={{ fontSize: 11, fontWeight: '600', color: '#64748B', marginBottom: 2, textTransform: 'uppercase', letterSpacing: 0.3 }}>
                             {formatLabel(key)}
                           </Text>
                           <Text style={{ fontSize: 14, color: colors.textPrimary, fontWeight: '500' }} selectable={true}>
@@ -7707,7 +7706,7 @@ export function LeadDetailView({
                     </>
                   )}
                 </TouchableOpacity>
-                <TouchableOpacity 
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel="About tracking" 
                   style={trackingStyles.infoButton}
                   onPress={() => setShowTrackingInfo(true)}
                 >
@@ -7878,7 +7877,7 @@ export function LeadDetailView({
                           <Text style={styles.templateSendActionText}>Send</Text>
                         </TouchableOpacity>
                       ) : null}
-                      <TouchableOpacity
+                      <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close"
                   disabled={preparingTemplate}
                         onPress={() => {
                           setShowTemplateModal(false);
@@ -8052,7 +8051,7 @@ export function LeadDetailView({
               <View style={styles.callbackModalContent}>
                 <View style={styles.templateModalHeader}>
                   <Text style={styles.templateModalTitle}>Schedule Callback</Text>
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close"
                     onPress={() => setShowCallbackModal(false)}
                     style={styles.templateModalClose}
                   >
@@ -8225,7 +8224,7 @@ export function LeadDetailView({
                 <Text style={[partnerUpdateStyles.modalTitle, { color: colors.textPrimary }]}>
                   Send Partner Update
                 </Text>
-                <TouchableOpacity onPress={() => setShowPartnerUpdateModal(false)}>
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close" onPress={() => setShowPartnerUpdateModal(false)}>
                   <Ionicons name="close" size={24} color={colors.textSecondary} />
                 </TouchableOpacity>
               </View>
@@ -8367,7 +8366,7 @@ export function LeadDetailView({
               <View style={aiRecommendationStyles.container}>
                 <View style={aiRecommendationStyles.header}>
                   <Text style={aiRecommendationStyles.title}>Why this needs attention</Text>
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close"
                     onPress={() => setShowAiRecommendation(false)}
                     style={styles.templateModalClose}
                   >

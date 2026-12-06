@@ -1,8 +1,8 @@
 import React, { useEffect, useState, useCallback } from 'react';
+import { DENSE_TEXT_MAX_SCALE } from '../brand/layout';
 import { openPrivacyPolicy } from '../features/help/openPrivacyPolicy';
 import {
   View,
-  Text,
   TouchableOpacity,
   StyleSheet,
   Alert,
@@ -10,12 +10,12 @@ import {
   ScrollView,
   ActivityIndicator,
   BackHandler,
-  TextInput,
   Switch,
   Modal,
   KeyboardAvoidingView,
   Platform,
 } from 'react-native';
+import { Text, TextInput } from '../components/AppText';
 import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
 import { AiTextingCard, ServiceCountiesCard } from '../features/settings/LeadsSettings';
@@ -524,7 +524,7 @@ export default function ProfileSettingsScreen({ session, onBack, onSignOut, real
                 style={[localStyles.tab, active && localStyles.tabActive]}
                 onPress={() => setTab(item.key)}
               >
-                <Text style={[localStyles.tabText, active && localStyles.tabTextActive]}>{item.label}</Text>
+                <Text maxFontSizeMultiplier={DENSE_TEXT_MAX_SCALE} style={[localStyles.tabText, active && localStyles.tabTextActive]}>{item.label}</Text>
               </TouchableOpacity>
             );
           })}

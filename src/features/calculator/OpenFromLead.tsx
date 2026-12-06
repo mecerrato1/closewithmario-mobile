@@ -1,7 +1,8 @@
 // Opens a scenario saved on a lead from the Scenarios tab: pick the lead, then
 // one of its scenarios (or start a new one for it). Nothing is saved here.
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { Text } from '../../components/AppText';
 import { Ionicons } from '@expo/vector-icons';
 import type { CrmLeadScope, CrmLeadSummary } from '../leads/crmLeadApi';
 import { isPurchaseRecord } from './leadScenario';

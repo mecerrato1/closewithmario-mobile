@@ -1,7 +1,8 @@
 // Picks a lead for options built in the Calculator tab and saves them to it as
 // scenarios. Nothing is saved until a lead is tapped and the save is confirmed.
 import React, { useState } from 'react';
-import { ActivityIndicator, Alert, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, View } from 'react-native';
+import { Text } from '../../components/AppText';
 import type { CrmLeadScope, CrmLeadSource, CrmLeadSummary } from '../leads/crmLeadApi';
 import { LeadSearchList, leadListStyles, leadNameOf } from './LeadSearchList';
 import { newLeadRecord, scenarioNameFor } from './leadScenario';

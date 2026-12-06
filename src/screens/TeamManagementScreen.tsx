@@ -1,15 +1,14 @@
 ﻿import React, { useState, useEffect } from 'react';
 import {
   View,
-  Text,
   TouchableOpacity,
   ScrollView,
-  TextInput,
   Modal,
   ActivityIndicator,
   FlatList,
   Platform,
 } from 'react-native';
+import { Text, TextInput } from '../components/AppText';
 import { StatusBar } from 'expo-status-bar';
 import { Session } from '@supabase/supabase-js';
 import type { LoanOfficer, Realtor } from '../lib/types/leads';
@@ -366,7 +365,7 @@ export default function TeamManagementScreen({ onBack, session }: TeamManagement
                 autoCorrect={false}
               />
               {searchQuery.length > 0 && (
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel="Clear search"
                   onPress={() => setSearchQuery('')}
                   style={styles.searchClearButton}
                 >
