@@ -1,6 +1,7 @@
 // A search box over the leads this person can see, used to pick one lead.
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, FlatList, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, FlatList, StyleSheet, View } from 'react-native';
+import { TouchableOpacity } from '../../components/AppTouchable';
 import { Text, TextInput } from '../../components/AppText';
 import { fetchCrmLeadListPage, type CrmLeadScope, type CrmLeadSummary } from '../leads/crmLeadApi';
 import { INK, LINE, MUTED } from './ui';

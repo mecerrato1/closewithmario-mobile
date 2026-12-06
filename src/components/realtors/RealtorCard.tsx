@@ -1,6 +1,7 @@
 // src/components/realtors/RealtorCard.tsx
 import React from 'react';
-import { View, TouchableOpacity, StyleSheet, Image } from 'react-native';
+import { View, StyleSheet, Image } from 'react-native';
+import { TouchableOpacity } from '../AppTouchable';
 import { Text } from '../AppText';
 import { Ionicons } from '@expo/vector-icons';
 import { useThemeColors } from '../../styles/theme';

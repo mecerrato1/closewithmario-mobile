@@ -24,7 +24,6 @@ import { DENSE_TEXT_MAX_SCALE } from './src/brand/layout';
 import {
   StyleSheet,
   View,
-  TouchableOpacity,
   ActivityIndicator,
   ScrollView,
   FlatList,
@@ -40,6 +39,7 @@ import {
   Linking,
   Switch,
 } from 'react-native';
+import { TouchableOpacity } from './src/components/AppTouchable';
 import { Text, TextInput } from './src/components/AppText';
 import { GestureHandlerRootView, Swipeable } from 'react-native-gesture-handler';
 import { Ionicons } from '@expo/vector-icons';

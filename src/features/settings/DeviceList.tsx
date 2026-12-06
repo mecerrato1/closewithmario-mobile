@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Alert, Platform, TouchableOpacity, View } from 'react-native';
+import { Alert, Platform, View } from 'react-native';
+import { TouchableOpacity } from '../../components/AppTouchable';
 import { Text } from '../../components/AppText';
 import { Ionicons } from '@expo/vector-icons';
 

@@ -5,13 +5,13 @@ import React, { useState, useCallback, useEffect } from 'react';
 import {
   View,
   FlatList,
-  TouchableOpacity,
   Modal,
   StyleSheet,
   ActivityIndicator,
   Platform,
   KeyboardAvoidingView,
 } from 'react-native';
+import { TouchableOpacity } from '../../../components/AppTouchable';
 import { Text, TextInput } from '../../../components/AppText';
 import { Ionicons } from '@expo/vector-icons';
 import { useRealtors } from '../../../hooks/useRealtors';

@@ -6,10 +6,10 @@ import {
   Modal,
   ScrollView,
   StyleSheet,
-  TouchableOpacity,
   TouchableWithoutFeedback,
   View,
 } from 'react-native';
+import { TouchableOpacity } from './AppTouchable';
 import { Text, TextInput } from './AppText';
 import { Ionicons } from '@expo/vector-icons';
 import { useThemeColors } from '../styles/theme';

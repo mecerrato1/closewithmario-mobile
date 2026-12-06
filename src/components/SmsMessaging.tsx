@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   View,
-  TouchableOpacity,
   FlatList,
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -14,6 +13,7 @@ import {
   Alert,
   Linking,
 } from 'react-native';
+import { TouchableOpacity } from './AppTouchable';
 import { Text, TextInput } from './AppText';
 import { Ionicons } from '@expo/vector-icons';
 import { Audio, InterruptionModeIOS } from 'expo-av';

@@ -3,7 +3,6 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import {
   View,
-  TouchableOpacity,
   StyleSheet,
   ScrollView,
   Alert,
@@ -15,6 +14,7 @@ import {
   FlatList,
   Image,
 } from 'react-native';
+import { TouchableOpacity } from '../../components/AppTouchable';
 import { Text, TextInput } from '../../components/AppText';
 import { Ionicons } from '@expo/vector-icons';
 import { useThemeColors } from '../../styles/theme';

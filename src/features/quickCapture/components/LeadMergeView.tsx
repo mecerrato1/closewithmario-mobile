@@ -2,12 +2,12 @@
 import React, { useState } from 'react';
 import {
   View,
-  TouchableOpacity,
   ScrollView,
   StyleSheet,
   ActivityIndicator,
   Alert,
 } from 'react-native';
+import { TouchableOpacity } from '../../../components/AppTouchable';
 import { Text } from '../../../components/AppText';
 import { Ionicons } from '@expo/vector-icons';
 import type { QuickCapture } from '../types';

@@ -1,6 +1,7 @@
 import React from 'react';
 import { DENSE_TEXT_MAX_SCALE } from '../../brand/layout';
-import { Platform, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
+import { TouchableOpacity } from '../../components/AppTouchable';
 import { Text } from '../../components/AppText';
 import { Ionicons } from '@expo/vector-icons';
 

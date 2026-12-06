@@ -4,12 +4,12 @@ import {
   View,
   StyleSheet,
   FlatList,
-  TouchableOpacity,
   ActivityIndicator,
   Linking,
   Alert,
   RefreshControl,
 } from 'react-native';
+import { TouchableOpacity } from '../../components/AppTouchable';
 import { Text } from '../../components/AppText';
 import { Ionicons } from '@expo/vector-icons';
 import { Session } from '@supabase/supabase-js';

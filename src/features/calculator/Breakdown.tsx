@@ -1,6 +1,7 @@
 // The detail behind the two totals, on its own screen.
 import React, { useState } from 'react';
-import { Modal, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { Modal, ScrollView, StyleSheet, View } from 'react-native';
+import { TouchableOpacity } from '../../components/AppTouchable';
 import { Text } from '../../components/AppText';
 import { Ionicons } from '@expo/vector-icons';
 import { DEFAULT_FEES } from '../../lib/websiteMortgage/lib/mortgage/closingCostCalculator';

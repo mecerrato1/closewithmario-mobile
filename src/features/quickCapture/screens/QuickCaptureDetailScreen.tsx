@@ -4,7 +4,6 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import {
   View,
-  TouchableOpacity,
   ScrollView,
   StyleSheet,
   Platform,
@@ -16,6 +15,7 @@ import {
   Modal,
   FlatList,
 } from 'react-native';
+import { TouchableOpacity } from '../../../components/AppTouchable';
 import { Text, TextInput } from '../../../components/AppText';
 import { Ionicons } from '@expo/vector-icons';
 import {

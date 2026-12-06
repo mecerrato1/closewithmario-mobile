@@ -4,7 +4,9 @@
 // Up to seven versions of the estimate ("options") are kept on the device and compared.
 // Opened from a lead, it edits one of the lead's saved scenarios instead (leadScenario).
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, Clipboard, Linking, Modal, Platform, ScrollView, StyleSheet, Switch, TouchableOpacity, View } from 'react-native';
+import { Alert, Clipboard, Linking, Modal, Platform, ScrollView, StyleSheet, Switch, View } from 'react-native';
+import { hapticError, hapticSuccess } from '../lib/haptics';
+import { TouchableOpacity } from '../components/AppTouchable';
 import { Text } from '../components/AppText';
 import { StatusBar } from 'expo-status-bar';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -143,8 +145,10 @@ export default function MortgageCalculatorScreen({ onClose, leadScenario, saveTo
         ? buildLeadRecord({ form, marketRate: todaysRate, existing: leadScenario.existing, lead: leadScenario.lead })
         : (leadRecord as PurchaseScenarioRecord);
       await leadScenario.onSave(record, scenarioNameFor(form, leadScenario.scenarioName));
+      hapticSuccess();
       onClose();
     } catch (error: any) {
+      hapticError();
       Alert.alert('Not saved', error?.message || 'The scenario could not be saved. Try again.');
     } finally {
       setSaving(false);

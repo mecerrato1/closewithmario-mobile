@@ -4,7 +4,6 @@ import { StatusBar } from 'expo-status-bar';
 import {
   View,
   ScrollView,
-  TouchableOpacity,
   StyleSheet,
   Linking,
   Alert,
@@ -15,6 +14,8 @@ import {
   FlatList,
   Image,
 } from 'react-native';
+import { hapticWarning } from '../../lib/haptics';
+import { TouchableOpacity } from '../../components/AppTouchable';
 import { Text, TextInput } from '../../components/AppText';
 import { Ionicons } from '@expo/vector-icons';
 import { useThemeColors } from '../../styles/theme';
@@ -537,7 +538,7 @@ export default function RealtorDetailScreen({
     if (removing) return;
     Alert.alert('Remove from your list?', 'They stay in the shared directory and on your leads.', [
       { text: 'Cancel', style: 'cancel' },
-      { text: 'Remove', style: 'destructive', onPress: () => void removeFromList() },
+      { text: 'Remove', style: 'destructive', onPress: () => { hapticWarning(); void removeFromList(); } },
     ]);
   };
 

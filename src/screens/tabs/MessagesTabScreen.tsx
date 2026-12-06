@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import {
   View,
-  TouchableOpacity,
   StyleSheet,
   FlatList,
   ScrollView,
@@ -10,6 +9,7 @@ import {
   RefreshControl,
   SafeAreaView,
 } from 'react-native';
+import { TouchableOpacity } from '../../components/AppTouchable';
 import { Text, TextInput } from '../../components/AppText';
 import { Session } from '@supabase/supabase-js';
 import { Ionicons } from '@expo/vector-icons';

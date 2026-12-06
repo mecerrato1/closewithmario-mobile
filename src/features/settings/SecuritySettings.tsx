@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Alert, Modal, TouchableOpacity, View } from 'react-native';
+import { Alert, Modal, View } from 'react-native';
+import { TouchableOpacity } from '../../components/AppTouchable';
 import { Text, TextInput } from '../../components/AppText';
 import { Ionicons } from '@expo/vector-icons';
 import type { Factor } from '@supabase/supabase-js';

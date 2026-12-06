@@ -2,6 +2,7 @@
 // texting line. Nothing is sent until Send is tapped.
 import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Image, ScrollView, StyleSheet, View } from 'react-native';
+import { hapticError, hapticSuccess } from '../../lib/haptics';
 import { Text, TextInput } from '../../components/AppText';
 import {
   MAX_CAPTION_LENGTH, ScenarioTextError, newRequestId, previewScenarioText, scenarioTextStatus, sendScenarioText,
@@ -70,9 +71,11 @@ export function ScenarioTextSheet({ target, imageBase64, onClose, api = WEBSITE 
       const result = await api.send({ ...target, requestId, caption, imageBase64 });
       if (!open.current) return;
       setDelivery(result);
+      hapticSuccess();
       void follow(result);
     } catch (error) {
       if (!open.current) return;
+      hapticError();
       const unsure = error instanceof ScenarioTextError && error.mayHaveSent;
       setProblem(
         `${(error as Error)?.message || 'The text was not sent.'}${unsure ? ' It may still have gone out. Tap Send to check: the same text is never sent twice.' : ''}`,

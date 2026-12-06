@@ -5,12 +5,12 @@ import { StatusBar } from 'expo-status-bar';
 import {
   View,
   FlatList,
-  TouchableOpacity,
   StyleSheet,
   ActivityIndicator,
   RefreshControl,
   Platform,
 } from 'react-native';
+import { TouchableOpacity } from '../../../components/AppTouchable';
 import { Text, TextInput } from '../../../components/AppText';
 import { Ionicons } from '@expo/vector-icons';
 import { useQuickCaptures } from '../hooks/useQuickCaptures';

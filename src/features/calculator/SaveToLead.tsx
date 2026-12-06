@@ -2,6 +2,7 @@
 // scenarios. Nothing is saved until a lead is tapped and the save is confirmed.
 import React, { useState } from 'react';
 import { ActivityIndicator, Alert, View } from 'react-native';
+import { hapticError, hapticSuccess } from '../../lib/haptics';
 import { Text } from '../../components/AppText';
 import type { CrmLeadScope, CrmLeadSource, CrmLeadSummary } from '../leads/crmLeadApi';
 import { LeadSearchList, leadListStyles, leadNameOf } from './LeadSearchList';
@@ -46,8 +47,10 @@ export function SaveToLead({ scope, assistedLoId, options, activeIndex, onClose,
         });
         saved += 1;
       }
+      hapticSuccess();
       onSaved({ id: lead.id, source: lead.source, name: nameOf(lead) }, saved);
     } catch (problem: any) {
+      hapticError();
       Alert.alert(
         saved > 0 ? `Saved ${saved} of ${chosen.length}` : 'Not saved',
         problem?.message || 'The scenario could not be saved. Try again.',

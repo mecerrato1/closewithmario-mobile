@@ -1,6 +1,7 @@
 // src/components/realtors/RealtorFilters.tsx
 import React from 'react';
-import { View, TouchableOpacity, StyleSheet, ScrollView } from 'react-native';
+import { View, StyleSheet, ScrollView } from 'react-native';
+import { TouchableOpacity } from '../AppTouchable';
 import { Text } from '../AppText';
 import { useThemeColors } from '../../styles/theme';
 import { RelationshipStage, STAGE_CONFIG } from '../../lib/types/realtors';

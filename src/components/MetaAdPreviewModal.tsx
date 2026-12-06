@@ -8,10 +8,10 @@ import {
   SafeAreaView,
   ScrollView,
   StyleSheet,
-  TouchableOpacity,
   useWindowDimensions,
   View,
 } from 'react-native';
+import { TouchableOpacity } from './AppTouchable';
 import { Text } from './AppText';
 import { Audio, InterruptionModeIOS, ResizeMode, Video, type AVPlaybackStatus } from 'expo-av';
 import { WebView } from 'react-native-webview';

@@ -6,10 +6,10 @@ import {
   type ImageSourcePropType,
   RefreshControl,
   StyleSheet,
-  TouchableOpacity,
   type ViewToken,
   View,
 } from 'react-native';
+import { TouchableOpacity } from '../components/AppTouchable';
 import { Text, TextInput } from '../components/AppText';
 import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';

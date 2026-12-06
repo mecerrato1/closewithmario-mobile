@@ -4,10 +4,10 @@ import {
   Alert,
   Modal,
   ScrollView,
-  TouchableOpacity,
   View,
   useWindowDimensions,
 } from 'react-native';
+import { TouchableOpacity } from '../../components/AppTouchable';
 import { Text, TextInput } from '../../components/AppText';
 import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';

@@ -9,9 +9,9 @@ import {
   KeyboardAvoidingView,
   Platform,
   StyleSheet,
-  TouchableOpacity,
   View,
 } from 'react-native';
+import { TouchableOpacity } from '../components/AppTouchable';
 import { Text, TextInput } from '../components/AppText';
 import { Session } from '@supabase/supabase-js';
 import { supabase } from '../lib/supabase';

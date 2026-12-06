@@ -8,7 +8,6 @@ import React, {
 } from 'react';
 import {
   View,
-  TouchableOpacity,
   ScrollView,
   Linking,
   Modal,
@@ -33,6 +32,8 @@ import {
   NativeScrollEvent,
   NativeSyntheticEvent,
 } from 'react-native';
+import { hapticSuccess } from '../lib/haptics';
+import { TouchableOpacity } from '../components/AppTouchable';
 import { Text, TextInput } from '../components/AppText';
 import { StatusBar } from 'expo-status-bar';
 import { senderNames } from '../features/leads/senderName';
@@ -4455,7 +4456,7 @@ export function LeadDetailView({
     aiAttention: aiAttention ? { badge: aiAttention.badge, priority: aiAttention.priority } : 'none'
   });
 
-  const handleDetailStatusChange = async (newStatus: string) => {
+  const handleDetailStatusChange = async (newStatus: string, quiet = false) => {
     if (!record) return;
     // Nurturing needs a reason and goes through the server's Nurturing action.
     if (newStatus === 'nurturing') {
@@ -4467,7 +4468,10 @@ export function LeadDetailView({
       preserveSelectedLead: true,
     });
     // This screen keeps its own copy of the lead; show the saved status right away.
-    if (saved) setRecordOverride({ ...record, ...saved } as Lead | MetaLead);
+    if (saved) {
+      setRecordOverride({ ...record, ...saved } as Lead | MetaLead);
+      if (!quiet) hapticSuccess();
+    }
   };
 
   const handleSaveNurture = async (reason: string): Promise<string | null> => {
@@ -4475,6 +4479,7 @@ export function LeadDetailView({
     const result = await saveLeadNurture(authenticatedFetch, CRM_API_BASE_URL, record.id, isMeta ? 'meta' : 'organic', reason);
     if ('error' in result) return result.error;
     setShowNurtureSheet(false);
+    hapticSuccess();
     onLeadUpdate({ ...record, ...result.lead }, isMeta ? 'meta' : 'lead');
     if (onInvalidateAttention) void onInvalidateAttention(record.id);
     // Shows the new "Moved to Nurturing" note in Activity.
@@ -4486,7 +4491,8 @@ export function LeadDetailView({
   // Returns true if status was advanced (so callers can include it in subsequent updates)
   const autoAdvanceStatus = async (): Promise<boolean> => {
     if (record?.status === 'new') {
-      await handleDetailStatusChange('attempting_contact');
+      // Not a change the person asked for by hand, so no tap.
+      await handleDetailStatusChange('attempting_contact', true);
       return true;
     }
     return false;

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { DENSE_TEXT_MAX_SCALE } from '../../brand/layout';
-import { Modal, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { Modal, ScrollView, StyleSheet, View } from 'react-native';
+import { TouchableOpacity } from '../../components/AppTouchable';
 import { Text } from '../../components/AppText';
 import { Ionicons } from '@expo/vector-icons';
 import { useWorkspace } from './useWorkspace';

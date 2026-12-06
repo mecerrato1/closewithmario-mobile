@@ -3,7 +3,6 @@ import {
   AppState,
   StyleSheet,
   View,
-  TouchableOpacity,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -13,6 +12,7 @@ import {
   Linking,
   Image,
 } from 'react-native';
+import { TouchableOpacity } from '../components/AppTouchable';
 import { Text, TextInput } from '../components/AppText';
 import { StatusBar } from 'expo-status-bar';
 import { LinearGradient } from 'expo-linear-gradient';

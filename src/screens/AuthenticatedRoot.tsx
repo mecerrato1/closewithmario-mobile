@@ -1,6 +1,7 @@
 // src/screens/AuthenticatedRoot.tsx
 import React, { useState, useEffect } from 'react';
-import { View, TouchableOpacity, ActivityIndicator, StyleSheet } from 'react-native';
+import { View, ActivityIndicator, StyleSheet } from 'react-native';
+import { TouchableOpacity } from '../components/AppTouchable';
 import { Text } from '../components/AppText';
 import { Session } from '@supabase/supabase-js';
 import BottomTabs, { TabKey } from '../components/navigation/BottomTabs';

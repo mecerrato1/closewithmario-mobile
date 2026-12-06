@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
 import {
   View,
-  TouchableOpacity,
   ActivityIndicator,
   StyleSheet,
 } from 'react-native';
+import { TouchableOpacity } from './AppTouchable';
 import { Text } from './AppText';
 import { Ionicons } from '@expo/vector-icons';
 import * as WebBrowser from 'expo-web-browser';

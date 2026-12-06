@@ -1,6 +1,7 @@
 // src/screens/LockScreen.tsx
 import React from 'react';
-import { View, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, StyleSheet } from 'react-native';
+import { TouchableOpacity } from '../components/AppTouchable';
 import { Text } from '../components/AppText';
 import { useAppLock } from '../contexts/AppLockContext';
 import BrandLogo from '../brand/BrandLogo';

@@ -3,7 +3,6 @@ import { DENSE_TEXT_MAX_SCALE } from '../brand/layout';
 import { openPrivacyPolicy } from '../features/help/openPrivacyPolicy';
 import {
   View,
-  TouchableOpacity,
   StyleSheet,
   Alert,
   Image,
@@ -15,6 +14,7 @@ import {
   KeyboardAvoidingView,
   Platform,
 } from 'react-native';
+import { TouchableOpacity } from '../components/AppTouchable';
 import { Text, TextInput } from '../components/AppText';
 import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';

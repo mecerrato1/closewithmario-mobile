@@ -1,6 +1,7 @@
 // src/components/realtors/NeedsLoveSection.tsx
 import React from 'react';
-import { View, TouchableOpacity, StyleSheet, ScrollView, Linking } from 'react-native';
+import { View, StyleSheet, ScrollView, Linking } from 'react-native';
+import { TouchableOpacity } from '../AppTouchable';
 import { Text } from '../AppText';
 import { Ionicons } from '@expo/vector-icons';
 import { useThemeColors } from '../../styles/theme';

@@ -5,7 +5,6 @@ import React, { useState } from 'react';
 import {
   View,
   Image,
-  TouchableOpacity,
   ScrollView,
   StyleSheet,
   ActivityIndicator,
@@ -13,6 +12,7 @@ import {
   Dimensions,
   Alert,
 } from 'react-native';
+import { TouchableOpacity } from '../../../components/AppTouchable';
 import { Text } from '../../../components/AppText';
 import { Ionicons } from '@expo/vector-icons';
 import type { QuickCaptureAttachment, LocalAttachment } from '../types';

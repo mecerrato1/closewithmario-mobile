@@ -1,13 +1,13 @@
 ﻿import React, { useState, useEffect } from 'react';
 import {
   View,
-  TouchableOpacity,
   ScrollView,
   Modal,
   ActivityIndicator,
   FlatList,
   Platform,
 } from 'react-native';
+import { TouchableOpacity } from '../components/AppTouchable';
 import { Text, TextInput } from '../components/AppText';
 import { StatusBar } from 'expo-status-bar';
 import { Session } from '@supabase/supabase-js';

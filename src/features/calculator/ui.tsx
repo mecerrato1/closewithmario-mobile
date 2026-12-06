@@ -1,6 +1,7 @@
 // Shared pieces of the calculator screen. The app is light-only, so colors are fixed.
 import React from 'react';
-import { KeyboardAvoidingView, Modal, Pressable, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { KeyboardAvoidingView, Modal, Pressable, StyleSheet, View } from 'react-native';
+import { TouchableOpacity } from '../../components/AppTouchable';
 import { Text } from '../../components/AppText';
 import { Ionicons } from '@expo/vector-icons';
 import { sheetBottom } from '../../lib/screenTop';

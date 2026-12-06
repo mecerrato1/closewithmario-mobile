@@ -12,9 +12,9 @@ import {
   Platform,
   ScrollView,
   StyleSheet,
-  TouchableOpacity,
   View,
 } from 'react-native';
+import { TouchableOpacity } from '../components/AppTouchable';
 import { Text, TextInput } from '../components/AppText';
 import * as Clipboard from 'expo-clipboard';
 import { supabase } from '../lib/supabase';

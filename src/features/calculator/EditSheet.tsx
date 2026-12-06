@@ -1,7 +1,8 @@
 // One bottom sheet whose contents follow what is being edited, so "Next" can move
 // between fields without closing and reopening a modal.
 import React, { useState } from 'react';
-import { ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { TouchableOpacity } from '../../components/AppTouchable';
 import { Text, TextInput } from '../../components/AppText';
 import { Ionicons } from '@expo/vector-icons';
 import { FLORIDA_COUNTIES } from '../../utils/floridaCounties';
