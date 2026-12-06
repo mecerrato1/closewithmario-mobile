@@ -84,6 +84,7 @@ import { useLeadActivityBodies } from '../features/leads/useLeadActivityBodies';
 import { searchActiveRealtors } from '../lib/supabase/leadRealtorRoles';
 import { PARTNER_UPDATE_TIMEOUT_MESSAGE, useSendGuard } from '../features/messages/sendGuard';
 import MortgageCalculatorScreen, { type LeadScenarioSession } from './MortgageCalculatorScreen';
+import { isPurchaseRecord } from '../features/calculator/leadScenario';
 
 const INK = '#0B1220';
 const CRM_API_BASE_URL = (
@@ -3726,6 +3727,8 @@ export function LeadDetailView({
                     )}
                   </View>
 
+                  {/* Refinance and 2nd lien scenarios are not purchase records; the calculator cannot show them. */}
+                  {isPurchaseRecord(scenario) ? (
                   <TouchableOpacity
                     style={scenarioShareStyles.openScenarioButton}
                     onPress={() => setOpenScenario(scenario)}
@@ -3735,6 +3738,7 @@ export function LeadDetailView({
                     <Ionicons name="calculator-outline" size={15} color="#2563EB" />
                     <Text style={scenarioShareStyles.openScenarioText}>Open in calculator</Text>
                   </TouchableOpacity>
+                  ) : null}
 
                   <View style={scenarioShareStyles.metricGrid}>
                     <View style={scenarioShareStyles.metricItem}>
