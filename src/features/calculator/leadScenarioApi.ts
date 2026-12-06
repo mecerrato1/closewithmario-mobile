@@ -39,3 +39,32 @@ export async function saveLeadScenario(
   if (!response.ok) throw new Error(payload.error || `The scenario was not saved (${response.status}).`);
   return payload;
 }
+
+/** A scenario saved on a lead, as the website lists it. */
+export type LeadScenarioListItem = {
+  id: string;
+  name: string;
+  updatedAt?: string | null;
+  scenarioData: Record<string, unknown>;
+  borrowerInputs: Record<string, unknown>;
+  qualificationState: Record<string, unknown>;
+  resultSnapshot: Record<string, unknown>;
+};
+
+/** The scenarios saved on one lead. */
+export async function fetchLeadScenarios(
+  input: { leadId: string; source: CrmLeadSource },
+  request: Requester = authenticatedFetch,
+): Promise<LeadScenarioListItem[]> {
+  const query = `leadId=${encodeURIComponent(input.leadId)}&source=${encodeURIComponent(input.source)}`;
+  const response = await request(`${CRM_API_BASE_URL}/api/leads/scenarios?${query}`, { headers: { Accept: 'application/json' } });
+  const text = await response.text();
+  let payload: Record<string, any> = {};
+  try {
+    payload = text ? JSON.parse(text) : {};
+  } catch {
+    payload = {};
+  }
+  if (!response.ok) throw new Error(payload.error || `The scenarios could not be loaded (${response.status}).`);
+  return Array.isArray(payload.scenarios) ? payload.scenarios.filter((item: any) => item && typeof item.id === 'string') : [];
+}

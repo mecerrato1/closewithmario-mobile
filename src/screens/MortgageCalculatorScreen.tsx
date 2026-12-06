@@ -4,7 +4,7 @@
 // Up to seven versions of the estimate ("options") are kept on the device and compared.
 // Opened from a lead, it edits one of the lead's saved scenarios instead (leadScenario).
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, Clipboard, Linking, Platform, ScrollView, StyleSheet, Switch, Text, TouchableOpacity, View } from 'react-native';
+import { Alert, Clipboard, Linking, Modal, Platform, ScrollView, StyleSheet, Switch, Text, TouchableOpacity, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { fetchRates, getRateForLoanType, type RateData } from '../utils/rateService';
@@ -26,6 +26,9 @@ import {
 } from '../features/calculator/leadScenario';
 import type { PurchaseScenarioRecord, PurchaseScenarioRecordLead } from '../lib/websiteMortgage/lib/mortgage/scenarioRecord';
 import { SaveToLead } from '../features/calculator/SaveToLead';
+import { OpenFromLead } from '../features/calculator/OpenFromLead';
+import { leadNameOf } from '../features/calculator/LeadSearchList';
+import { saveLeadScenario } from '../features/calculator/leadScenarioApi';
 import type { CrmLeadScope, CrmLeadSource } from '../features/leads/crmLeadApi';
 import { shareText } from '../features/calculator/shareText';
 import { FORM_KEY, LEGACY_KEY } from '../features/calculator/storage';
@@ -58,6 +61,9 @@ interface MortgageCalculatorScreenProps {
 export default function MortgageCalculatorScreen({ onClose, leadScenario, saveToLead }: MortgageCalculatorScreenProps) {
   const [showOptions, setShowOptions] = useState(false);
   const [showSaveToLead, setShowSaveToLead] = useState(false);
+  const [showOpenFromLead, setShowOpenFromLead] = useState(false);
+  // A lead's saved scenario opened from this tab, edited in its own full screen.
+  const [fromLead, setFromLead] = useState<LeadScenarioSession | null>(null);
   const [set, setSet] = useState<OptionSet>(() =>
     singleOption(leadScenario?.existing ? formFromRecord(leadScenario.existing) : DEFAULT_FORM));
   const [opened] = useState(() => activeOption(set).form);
@@ -489,6 +495,23 @@ export default function MortgageCalculatorScreen({ onClose, leadScenario, saveTo
             ) : (
               <Text style={styles.optionFull}>You have all {MAX_OPTIONS} options. Remove one to add another.</Text>
             )}
+            {saveToLead ? (
+              <TouchableOpacity
+                style={styles.optionRow}
+                onPress={() => {
+                  setShowOptions(false);
+                  // One sheet finishes closing before the next opens.
+                  setTimeout(() => setShowOpenFromLead(true), 400);
+                }}
+                accessibilityRole="button"
+              >
+                <Ionicons name="folder-open-outline" size={22} color={BLUE} />
+                <View style={styles.optionRowText}>
+                  <Text style={[styles.optionRowName, styles.optionAdd]}>Open from a lead</Text>
+                  <Text style={styles.optionRowNumbers}>A scenario saved on one of your leads</Text>
+                </View>
+              </TouchableOpacity>
+            ) : null}
           </ScrollView>
         </Sheet>
       ) : null}
@@ -508,6 +531,40 @@ export default function MortgageCalculatorScreen({ onClose, leadScenario, saveTo
           }}
         />
       ) : null}
+
+      {showOpenFromLead && saveToLead ? (
+        <OpenFromLead
+          scope={saveToLead.scope}
+          assistedLoId={saveToLead.assistedLoId}
+          onClose={() => setShowOpenFromLead(false)}
+          onOpen={(lead, scenario) => {
+            const field = (value: unknown) => (typeof value === 'string' && value ? value : null);
+            setShowOpenFromLead(false);
+            const session: LeadScenarioSession = {
+              leadName: leadNameOf(lead),
+              scenarioName: scenario?.name ?? null,
+              existing: scenario
+                ? {
+                    scenarioData: scenario.scenarioData,
+                    borrowerInputs: scenario.borrowerInputs,
+                    qualificationState: scenario.qualificationState,
+                    resultSnapshot: scenario.resultSnapshot,
+                  } as LeadScenarioSession['existing']
+                : null,
+              lead: { subjectAddress: field(lead.subject_address), subjectCity: field(lead.subject_city), subjectZipcode: field(lead.subject_zipcode) },
+              onSave: async (record, name) => {
+                await saveLeadScenario({ leadId: lead.id, source: lead.source, scenarioId: scenario?.id, name, record });
+              },
+            };
+            setTimeout(() => setFromLead(session), 400);
+          }}
+        />
+      ) : null}
+      {leadScenario ? null : (
+        <Modal visible={fromLead != null} animationType="slide" presentationStyle="fullScreen" onRequestClose={() => setFromLead(null)}>
+          {fromLead ? <MortgageCalculatorScreen onClose={() => setFromLead(null)} leadScenario={fromLead} /> : null}
+        </Modal>
+      )}
 
       {editing ? (
         <EditSheet
