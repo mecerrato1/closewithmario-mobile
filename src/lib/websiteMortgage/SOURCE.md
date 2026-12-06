@@ -1,4 +1,4 @@
 # Website mortgage math (copied, do not edit)
 
-Copied from the website repository at commit 68d4e252082a7722faa27275eda35b839d78f3bc
+Copied from the website repository at commit eab4df468fe7583dd3055590f3ffed648ac403d0
 (2026-12-05) by scripts/sync-website-mortgage.mjs.
