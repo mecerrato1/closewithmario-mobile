@@ -170,7 +170,7 @@ export default function RefinanceScenarioScreen({ session, onClose }: { session:
       case 'type':
         return (
           <ChoiceSheet
-            title="Kind of refinance" value={form.refinanceType}
+            title="Refinance type" value={form.refinanceType}
             options={REFI_TYPES.map((value) => ({ value, label: REFI_TYPE_LABEL[value], detail: TYPE_DETAIL[value] }))}
             onPick={(refinanceType) => {
               set({ refinanceType });
@@ -288,7 +288,7 @@ export default function RefinanceScenarioScreen({ session, onClose }: { session:
       </View>
 
       <View style={frameStyles.card}>
-        <Row first label="Kind" value={REFI_TYPE_LABEL[form.refinanceType]} onPress={() => setEditing('type')} />
+        <Row first label="Refinance type" value={REFI_TYPE_LABEL[form.refinanceType]} onPress={() => setEditing('type')} />
         {form.refinanceType === 'specificAmount' ? (
           <Row label="Cash wanted" value={formatMoney(form.cashOut)} onPress={() => setEditing('cashOut')} />
         ) : null}
