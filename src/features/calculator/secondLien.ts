@@ -1,8 +1,14 @@
 // Opening a lead's saved 2nd lien (HELOC or closed-end second) in the app and saving it
 // back. The math and the record are the website's (secondLienScenario.ts,
 // secondLienRecord.ts). No React, so it can be tested.
+//
+// Outside Florida a live quote, priced as a refinance on the 2nd lien amount, supplies the
+// mortgage and transfer taxes and the recording charges. The website's 2nd lien math has
+// no place for a quote, so the amounts go where typed ones go (the tax overrides and the
+// recording fee) and are saved there.
+import type { ExternalStateClosingCosts } from '../../lib/websiteMortgage/lib/mortgage/closingCostCalculator';
 import {
-  computeSecondLienScenario, type SecondLienScenarioResult,
+  computeSecondLienScenario, getSecondLienInvestorPreset, type SecondLienClosingInput, type SecondLienScenarioResult,
 } from '../../lib/websiteMortgage/lib/mortgage/secondLienScenario';
 import {
   buildSecondLienComputeInputs, buildSecondLienScenarioRecord, getDefaultSecondLienInputs, getSecondLienInputsFromRecord,
@@ -10,6 +16,7 @@ import {
   type SecondLienScenarioRecord, type SecondLienScenarioRecordInputs, type SecondLienScenarioRecordLead,
 } from '../../lib/websiteMortgage/lib/mortgage/secondLienRecord';
 import { formatMoney } from './model';
+import { toQuoteCounty, type QuoteScenario } from './places';
 import { yearly } from './refinance';
 import type { Section } from './sections';
 
@@ -35,6 +42,8 @@ export type LienForm = {
   /** Highest combined loan to value allowed, as a percent. */
   maxCltv: number;
   points: number;
+  /** Two-letter state of the property. */
+  state: string;
   county: string;
   /** Null until typed here: the saved figure, or an estimate that follows the value. */
   annualTax: number | null;
@@ -70,6 +79,7 @@ export function lienFormFromRecord(record: LienRecord): LienForm {
     interestOnly: loan.secondLienPaymentType === 'interest_only',
     maxCltv: loan.maxCltv,
     points: closing.discountPoints,
+    state: property.propertyState.trim().toUpperCase() || 'FL',
     county: property.county,
     annualTax: null,
     annualIns: null,
@@ -93,7 +103,7 @@ export function lienGroups(form: LienForm, existing: LienRecord): Groups & { tax
       secondLienPaymentType: form.interestOnly ? 'interest_only' : 'amortizing',
       maxCltv: form.maxCltv,
     },
-    property: { ...saved.property, annualTax: tax.amount, annualIns: ins.amount, monthlyHoa: form.monthlyHoa, county: form.county },
+    property: { ...saved.property, annualTax: tax.amount, annualIns: ins.amount, monthlyHoa: form.monthlyHoa, county: form.county, propertyState: form.state },
     closing: { ...saved.closing, discountPoints: form.points },
     // Income, debts and ratio limits are set on the website and saved back as they are.
     qualification: saved.qualification,
@@ -102,19 +112,67 @@ export function lienGroups(form: LienForm, existing: LienRecord): Groups & { tax
   };
 }
 
-export type LienRun = { result: SecondLienScenarioResult; groups: ReturnType<typeof lienGroups> };
+export type LienQuote = ExternalStateClosingCosts | null | undefined;
+export type LienRun = {
+  result: SecondLienScenarioResult;
+  groups: ReturnType<typeof lienGroups>;
+  /** The live quote behind the taxes and recording charges, when one is applied. */
+  quote: ExternalStateClosingCosts | null;
+};
+
+const stateOf = (groups: Groups) => groups.property.propertyState.trim().toUpperCase();
+const sameCounty = (a: string, b: string) => toQuoteCounty(a).trim().toLowerCase() === toQuoteCounty(b).trim().toLowerCase();
+
+/** The quote to ask for: a refinance priced on the 2nd lien amount. Null in Florida, which has its formulas. */
+export function lienQuoteScenario(groups: Groups, city?: string | null, township?: string | null): QuoteScenario | null {
+  const state = stateOf(groups);
+  const loanAmount = Math.round(groups.loan.secondLienAmount);
+  if (!state || state === 'FL' || !(loanAmount > 0)) return null;
+  return { state, county: groups.property.county, city, township, loanAmount, salesPrice: 0, loanType: 'Conventional', transactionType: 'refinance' };
+}
+
+/** True when the quote was priced for this state, county and 2nd lien amount. */
+export function lienQuoteFits(groups: Groups, quote: LienQuote): quote is ExternalStateClosingCosts {
+  if (!quote || quote.transactionType !== 'refinance' || quote.state.trim().toUpperCase() !== stateOf(groups)) return false;
+  if (stateOf(groups) === 'FL') return false;
+  if (typeof quote.county === 'string' && !sameCounty(quote.county, groups.property.county)) return false;
+  return typeof quote.loanAmount !== 'number' || Math.abs(quote.loanAmount - Math.round(groups.loan.secondLienAmount)) < 1;
+}
+
+/** The fee sheet with the quote's taxes and recording charges in it. The title lines are left alone. */
+function quotedClosing(closing: SecondLienClosingInput, amount: number, quote: ExternalStateClosingCosts): SecondLienClosingInput {
+  // An investor that pays the mortgage tax itself keeps doing so.
+  const investorPays = getSecondLienInvestorPreset(closing.investor, amount).intangibleTaxOverride === 0;
+  return {
+    ...closing,
+    // A quote with no recording charges leaves the fee sheet's figure, so the line never drops to zero.
+    recordingFee: quote.recordingFees && quote.recordingFees > 0 ? quote.recordingFees : closing.recordingFee,
+    intangibleTaxOverride: investorPays ? 0 : quote.mortgageTax,
+    deedTaxOverride: quote.buyerTransferTax,
+  };
+}
 
 /** The numbers shown for a 2nd lien: the same ones the save will hold. */
-export function runSecondLien(form: LienForm, existing: LienRecord): LienRun {
-  const groups = lienGroups(form, existing);
-  return { groups, result: computeSecondLienScenario(buildSecondLienComputeInputs(groups)) };
+export function runSecondLien(form: LienForm, existing: LienRecord, quote?: LienQuote): LienRun {
+  const base = lienGroups(form, existing);
+  const applied = lienQuoteFits(base, quote) ? quote : null;
+  const groups = applied ? { ...base, closing: quotedClosing(base.closing, base.loan.secondLienAmount, applied) } : base;
+  return { groups, quote: applied, result: computeSecondLienScenario(buildSecondLienComputeInputs(groups)) };
+}
+
+/**
+ * Whether a change since the scenario was opened calls for a new quote. Only what the
+ * quote is priced on counts, so changing the rate or the HOA spends no search.
+ */
+export function lienNeedsQuote(form: LienForm, opened: LienForm, isNew: boolean, townshipPicked: boolean): boolean {
+  return isNew || townshipPicked || Math.round(form.amount) !== Math.round(opened.amount) || form.county !== opened.county || form.state !== opened.state;
 }
 
 /** The record to save. */
 export function buildSecondLienRecord(input: {
-  form: LienForm; existing: LienRecord; lead?: SecondLienScenarioRecordLead | null; now?: Date;
+  form: LienForm; existing: LienRecord; lead?: SecondLienScenarioRecordLead | null; now?: Date; quote?: LienQuote;
 }): SecondLienScenarioRecord {
-  const { groups: { loan, property, closing }, result } = runSecondLien(input.form, input.existing);
+  const { groups: { loan, property, closing }, result } = runSecondLien(input.form, input.existing, input.quote);
   // Left out, the qualification group is read from the record exactly as it was saved.
   return buildSecondLienScenarioRecord({ inputs: { loan, property, closing }, result, existing: input.existing, lead: input.lead, now: input.now });
 }
@@ -167,22 +225,33 @@ export function lienCash(result: SecondLienScenarioResult): { label: string; amo
 }
 
 /** What needs attention about this 2nd lien. */
-export function lienNotes({ result, groups }: LienRun): string[] {
+export function lienNotes({ result, groups, quote }: LienRun): string[] {
   const notes: string[] = [];
   if (!(result.amount > 0)) notes.push('Enter the 2nd lien amount.');
   if (!result.isWithinMaxCltv) {
     notes.push(`${formatMoney(result.overMaxCltvAmount)} over the ${result.maxCltv}% combined limit. The most available is ${formatMoney(result.availableSecondLien)}.`);
   }
   if (groups.property.propertyState.trim().toUpperCase() !== 'FL') {
-    notes.push('2nd lien title and tax costs use the Florida formulas. Check them for this state.');
+    const fees = result.closingFees;
+    if (!quote) notes.push('Without a live quote, 2nd lien title and tax costs use the Florida formulas. Check them for this state.');
+    else if (fees.lendersTitle > 0 && fees.lendersTitleOverride == null) notes.push("Lender's title uses the Florida formula. Check it for this state.");
   }
   return notes;
 }
 
 /** The detail behind the totals. */
-export function lienSections({ result, groups }: LienRun, form: LienForm): Section[] {
+export function lienSections({ result, groups, quote }: LienRun, form: LienForm): Section[] {
   const fees = result.closingFees;
   const cash = lienCash(result);
+  const florida = groups.property.propertyState.trim().toUpperCase() === 'FL';
+  // The quote's own names for a charge, when they add up to the amount shown.
+  const named = (items: { name: string; amount: number }[] | undefined, total: number, label: string) => {
+    const lines = (quote ? items ?? [] : []).filter((item) => item.amount > 0);
+    const sum = lines.reduce((all, item) => all + item.amount, 0);
+    return lines.length > 0 && Math.abs(sum - total) < 0.05
+      ? lines.map((item) => ({ label: item.name.trim() || label, amount: item.amount }))
+      : [{ label, amount: total, hideZero: true }];
+  };
   return [
     {
       title: 'EACH MONTH',
@@ -213,10 +282,10 @@ export function lienSections({ result, groups }: LienRun, form: LienForm): Secti
             { label: 'Tax service', amount: fees.taxServiceFee, hideZero: true },
             { label: 'Title search', amount: fees.titleSearchFee, hideZero: true },
             { label: 'Title closing', amount: fees.titleClosingFee, hideZero: true },
-            { label: 'Recording', amount: fees.recordingFee, hideZero: true },
+            ...named(quote?.recordingFeeItems, fees.recordingFee, 'Recording'),
             { label: "Lender's title", amount: fees.lendersTitle, hideZero: true },
-            { label: 'Intangible tax', amount: fees.intangibleTax, hideZero: true },
-            { label: 'Doc stamps', amount: fees.deedTax, hideZero: true },
+            ...named(quote?.mortgageTaxItems, fees.intangibleTax, florida ? 'Intangible tax' : 'Mortgage tax'),
+            ...named(quote?.buyerTransferTaxItems, fees.deedTax, florida ? 'Doc stamps' : 'Transfer tax'),
             { label: 'Discount points', amount: fees.discountPointsAmount, hideZero: true },
             { label: `Interest (${fees.prepaidInterestDays} days)`, amount: fees.prepaidInterest, hideZero: true },
           ],

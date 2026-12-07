@@ -23,7 +23,8 @@ import { buildQuoteRequest, readQuote } from './places';
 import { scenarioKey } from './useQuotes';
 import { refinanceQuoteScenario, refinanceQuoteStatus } from './useRefinanceQuote';
 import {
-  blankSecondLienRecord, buildSecondLienRecord, lienCash, lienFormFromRecord, lienNotes, lienSections, runSecondLien,
+  blankSecondLienRecord, buildSecondLienRecord, lienCash, lienFormFromRecord, lienGroups, lienNeedsQuote, lienNotes,
+  lienQuoteScenario, lienSections, runSecondLien,
   secondLienKept, secondLienName, secondLienViewOnlyReasons,
 } from './secondLien';
 import { shownLines } from './sections';
@@ -301,4 +302,65 @@ test('an imported refinance with answers but no totals opens for editing with wo
   const again = asStored(buildRefinanceRecord({ form: refiFormFromRecord(record), marketRate: 0, existing: record, now: clock })) as unknown as Stored;
   assert.deepEqual(again.scenarioData.calculatorState.xmlImport, { file: 'loan.xml' });
   assert.equal(again.scenarioData.discountPoints, 1.253);
+});
+
+test('a 2nd lien outside Florida takes its taxes and recording charges from a quote priced as a refinance', () => {
+  const base = blankSecondLienRecord({ state: 'NY' });
+  const form = { ...lienFormFromRecord(base), propertyValue: 600000, firstBalance: 200000, amount: 80000, county: 'Suffolk' };
+  const scenario = lienQuoteScenario(lienGroups(form, base), null, 'Islip');
+  assert.deepEqual(scenario, {
+    state: 'NY', county: 'Suffolk', city: null, township: 'Islip', loanAmount: 80000, salesPrice: 0,
+    loanType: 'Conventional', transactionType: 'refinance',
+  });
+  assert.equal(lienQuoteScenario(lienGroups({ ...form, amount: 0 }, base)), null);
+  assert.equal(lienQuoteScenario(lienGroups({ ...form, state: 'FL' }, base)), null);
+
+  const quote = {
+    state: 'NY', transactionType: 'refinance' as const, county: 'Suffolk', loanAmount: 80000, salesPrice: 0,
+    lendersTitle: 900, ownersTitleBuyer: 0, mortgageTax: 640, buyerTransferTax: 0, sellerTransferTax: 0,
+    titleAgentFees: 1200, recordingFees: 455,
+    recordingFeeItems: [{ name: 'Mortgage Fee', amount: 355 }, { name: 'Affidavit Fee', amount: 100 }],
+    mortgageTaxItems: [{ name: 'Mortgage Tax', amount: 640 }],
+  };
+  const plain = runSecondLien(form, base);
+  const run = runSecondLien(form, base, quote);
+  const fees = run.result.closingFees;
+  assert.equal(fees.intangibleTax, 640);
+  assert.equal(fees.deedTax, 0);
+  assert.equal(fees.recordingFee, 455);
+  // Title is not taken from the quote.
+  assert.equal(fees.lendersTitle, plain.result.closingFees.lendersTitle);
+  assert.equal(fees.titleClosingFee, plain.result.closingFees.titleClosingFee);
+  assert.ok(plain.result.closingFees.intangibleTax !== 640);
+
+  const details = lienSections(run, form)[1].lines.find((line) => line.label === 'Closing costs')?.details ?? [];
+  const labels = details.filter((line) => !(line.hideZero && !line.amount)).map((line) => line.label);
+  assert.ok(labels.includes('Mortgage Fee') && labels.includes('Affidavit Fee') && labels.includes('Mortgage Tax'));
+  assert.ok(!labels.includes('Intangible tax') && !labels.includes('Doc stamps'));
+  assert.ok(!lienNotes(run).some((note) => note.includes('Florida formulas')));
+  assert.ok(lienNotes(plain).some((note) => note.includes('Florida formulas')));
+
+  // Saved, the quoted amounts are what the website reads back.
+  const saved = asStored(buildSecondLienRecord({ form, existing: base, quote, now: clock }));
+  assert.deepEqual(secondLienViewOnlyReasons(saved), []);
+  const reopened = runSecondLien(lienFormFromRecord(saved), saved);
+  assert.equal(reopened.result.closingFees.closingCosts, fees.closingCosts);
+  assert.equal(reopened.quote, null);
+
+  // A quote for another amount, county or state is set aside.
+  assert.equal(runSecondLien({ ...form, amount: 90000 }, base, quote).quote, null);
+  assert.equal(runSecondLien({ ...form, county: 'Nassau' }, base, quote).quote, null);
+  assert.equal(runSecondLien({ ...form, state: 'FL' }, base, quote).quote, null);
+  assert.equal(lienFormFromRecord(saved).state, 'NY');
+});
+
+test('a saved 2nd lien asks for a new quote only when the amount, county or township changes', () => {
+  const opened = { ...lienFormFromRecord(blankSecondLienRecord({ state: 'NY' })), amount: 80000, county: 'Suffolk' };
+  assert.equal(lienNeedsQuote(opened, opened, false, false), false);
+  assert.equal(lienNeedsQuote({ ...opened, rate: 8, monthlyHoa: 50 }, opened, false, false), false);
+  assert.equal(lienNeedsQuote({ ...opened, amount: 85000 }, opened, false, false), true);
+  assert.equal(lienNeedsQuote({ ...opened, county: 'Nassau' }, opened, false, false), true);
+  assert.equal(lienNeedsQuote({ ...opened, state: 'NJ' }, opened, false, false), true);
+  assert.equal(lienNeedsQuote(opened, opened, false, true), true);
+  assert.equal(lienNeedsQuote(opened, opened, true, false), true);
 });
