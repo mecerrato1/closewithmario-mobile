@@ -285,16 +285,20 @@ test('an imported refinance with answers but no totals opens for editing with wo
   const record = {
     id: 'imported', name: 'Imported from XML', borrowerInputs: {}, qualificationState: {}, resultSnapshot: {},
     scenarioData: {
-      scenarioKind: 'refinance', refinanceType: 'custom', loanType: 'Conventional', propertyState: 'NY', county: 'Kings',
+      scenarioKind: 'refinance', refinanceType: 'customLoanAmount', loanType: 'Conventional', propertyState: 'NY', county: 'Kings',
       propertyValue: 650000, salesPrice: 650000, customLoanAmount: 367601, loanAmount: 367601, interestRate: 7.25, termYears: 30,
       creditScore: 750, annualTax: 9000, annualIns: 2400, monthlyHoa: 0, downPaymentPct: 0, financedFeeRate: 0,
-      calculatorState: { discountPoints: 0, sellerCredit: 0, sellerCreditType: 'amount', useDpa: false, xmlImport: { file: 'loan.xml' } },
+      calculatorState: { discountPoints: 1.253, sellerCredit: 0, sellerCreditType: 'amount', useDpa: false, xmlImport: { file: 'loan.xml' } },
     },
   } as unknown as Parameters<typeof savedRefinance>[0];
   assert.deepEqual(refinanceViewOnlyReasons(record), []);
   const { result } = savedRefinance(record);
   assert.ok(Number.isFinite(result.totalMonthlyPayment) && result.totalMonthlyPayment > 0);
   assert.ok(Number.isFinite(result.cashToClose));
+  // Its discount points sit with the purchase settings; they are read from there, as on the website, and saved as the refinance's own.
+  assert.equal(refiFormFromRecord(record).points, 1.253);
+  assert.equal(Math.round(result.discountPointsAmount * 100) / 100, Math.round(367601 * 1.253) / 100);
   const again = asStored(buildRefinanceRecord({ form: refiFormFromRecord(record), marketRate: 0, existing: record, now: clock })) as unknown as Stored;
   assert.deepEqual(again.scenarioData.calculatorState.xmlImport, { file: 'loan.xml' });
+  assert.equal(again.scenarioData.discountPoints, 1.253);
 });

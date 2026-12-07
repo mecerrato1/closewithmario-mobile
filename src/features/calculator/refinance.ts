@@ -67,9 +67,19 @@ export type RefiForm = {
   vaUsage: VaUsage;
 };
 
-const groupsOf = (record: RefiRecord): Groups => {
-  const groups = getRefinanceInputsFromRecord(record);
+/**
+ * The record's answers. An imported scenario keeps its discount points with the purchase
+ * settings (calculatorState) and has none of its own; the website's screen reads them from
+ * there, so this does too.
+ */
+const groupsOf = (record: RefiRecord, options?: { now?: Date }): Groups => {
+  const groups = getRefinanceInputsFromRecord(record, options);
   if (!groups) throw new Error('This is not a refinance scenario.');
+  const data = part(record.scenarioData);
+  const imported = part(data.calculatorState).discountPoints;
+  if (data.discountPoints === undefined && typeof imported === 'number' && Number.isFinite(imported)) {
+    return { ...groups, loan: { ...groups.loan, discountPoints: imported } };
+  }
   return groups;
 };
 
@@ -230,8 +240,8 @@ export function refinanceViewOnlyReasons(record: RefiRecord): string[] {
   try {
     const now = new Date();
     const again = stored(buildRefinanceRecord({ form: refiFormFromRecord(record), marketRate: 0, existing: record, now }));
-    const same = JSON.stringify(sorted(getRefinanceInputsFromRecord(again, { now })))
-      === JSON.stringify(sorted(getRefinanceInputsFromRecord(stored(record), { now })))
+    const same = JSON.stringify(sorted(groupsOf(again, { now })))
+      === JSON.stringify(sorted(groupsOf(stored(record), { now })))
       && keptAsSaved(part(part(again.scenarioData).calculatorState), stored(part(data.calculatorState)));
     return same ? [] : ['It uses settings the app cannot show yet. Edit it on the website.'];
   } catch {
