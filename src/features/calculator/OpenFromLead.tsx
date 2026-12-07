@@ -16,7 +16,8 @@ export function OpenFromLead({ scope, assistedLoId, onClose, onOpen, load = fetc
   assistedLoId?: string | null;
   onClose: () => void;
   /** The scenario to open, or null to start a new one for the lead. */
-  onOpen: (lead: CrmLeadSummary, scenario: LeadScenarioListItem | null) => void;
+  /** `all` is every scenario saved on the lead, to jump between them once one is open. */
+  onOpen: (lead: CrmLeadSummary, scenario: LeadScenarioListItem | null, all: LeadScenarioListItem[]) => void;
   load?: typeof fetchLeadScenarios;
 }) {
   const [lead, setLead] = useState<CrmLeadSummary | null>(null);
@@ -60,7 +61,7 @@ export function OpenFromLead({ scope, assistedLoId, onClose, onOpen, load = fetc
               <TouchableOpacity
                 key={scenario.id}
                 style={styles.row}
-                onPress={() => onOpen(lead, scenario)}
+                onPress={() => onOpen(lead, scenario, scenarios)}
                 disabled={!canOpen}
                 accessibilityRole="button"
                 accessibilityState={{ disabled: !canOpen }}
@@ -73,7 +74,7 @@ export function OpenFromLead({ scope, assistedLoId, onClose, onOpen, load = fetc
               </TouchableOpacity>
             );
           })}
-          <TouchableOpacity style={styles.row} onPress={() => onOpen(lead, null)} accessibilityRole="button">
+          <TouchableOpacity style={styles.row} onPress={() => onOpen(lead, null, scenarios)} accessibilityRole="button">
             <Ionicons name="add-circle-outline" size={22} color={BLUE} />
             <View style={styles.rowText}><Text style={[styles.name, styles.add]}>New scenario for this lead</Text></View>
           </TouchableOpacity>

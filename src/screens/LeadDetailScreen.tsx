@@ -3275,6 +3275,13 @@ export function LeadDetailView({
         subjectZipcode: (record as any).subject_zipcode ?? null,
       },
       leadState: (record as any).subject_state ?? null,
+      scenarioId: saved?.id ?? null,
+      siblings: leadScenarios.map((scenario) => ({
+        id: scenario.id,
+        name: scenario.name || 'Saved scenario',
+        canOpen: isPurchaseRecord(scenario),
+      })),
+      onSwitch: (id) => setOpenScenario(leadScenarios.find((scenario) => scenario.id === id) ?? 'new'),
       onSave: async (parts, name) => {
         const payload = await fetchCrmApi('/api/leads/scenarios', {
           method: 'POST',
@@ -3517,7 +3524,11 @@ export function LeadDetailView({
           onRequestClose={() => setOpenScenario(null)}
         >
           {scenarioSession ? (
-            <MortgageCalculatorScreen onClose={() => setOpenScenario(null)} leadScenario={scenarioSession} />
+            <MortgageCalculatorScreen
+              key={scenarioSession.scenarioId ?? 'new'}
+              onClose={() => setOpenScenario(null)}
+              leadScenario={scenarioSession}
+            />
           ) : null}
         </Modal>
         {showScenarioCompare && comparedScenarios.items.length > 0 ? (
