@@ -2295,8 +2295,8 @@ export const styles = StyleSheet.create({
   dashLabel: { color: '#93C5FD', fontSize: 11, fontWeight: '700', letterSpacing: 1.2, marginBottom: 2 },
   dashGreeting: { color: '#FFFFFF', fontSize: 21, fontWeight: '700' },
   dashDate: { color: '#BFD3FB', fontSize: 12, marginTop: 2 },
-  gioHeaderButton: { width: 44, height: 44, borderRadius: 22, backgroundColor: '#16264A', borderWidth: 2, borderColor: '#3B82F6', alignItems: 'center', justifyContent: 'center' },
-  gioHeaderImage: { width: 38, height: 38 },
+  gioHeaderButton: { width: 36, height: 36, borderRadius: 18, backgroundColor: '#16264A', borderWidth: 2, borderColor: '#3B82F6', alignItems: 'center', justifyContent: 'center' },
+  gioHeaderImage: { width: 31, height: 31 },
   dashSlim: { position: 'absolute', top: 0, height: 44, left: 0, right: 0, flexDirection: 'row', alignItems: 'center', gap: 6 },
   dashSlimTitle: { color: '#FFFFFF', fontSize: 17, fontWeight: '700', marginRight: 2, flexShrink: 1 },
   dashSlimChip: { borderRadius: 999, paddingHorizontal: 8, paddingVertical: 3, borderWidth: 1 },
@@ -3329,9 +3329,9 @@ export const styles = StyleSheet.create({
   },
   // Profile button and menu styles
   profileButton: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
     overflow: 'hidden',
     borderWidth: 2,
     borderColor: 'rgba(255, 255, 255, 0.3)',
@@ -3348,7 +3348,7 @@ export const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   profileButtonText: {
-    fontSize: 18,
+    fontSize: 15,
     fontWeight: '700',
     color: '#FFFFFF',
   },

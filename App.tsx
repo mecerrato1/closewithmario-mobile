@@ -2063,6 +2063,7 @@ function LeadsScreen({ onSignOut, session, notificationLead, onNotificationHandl
                     accessibilityRole="button"
                     accessibilityLabel="Ask Gio"
                     style={styles.gioHeaderButton}
+                    hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
                     onPress={() => void openGio()}
                   >
                     <Image source={GIO.chat} style={styles.gioHeaderImage} resizeMode="contain" />
