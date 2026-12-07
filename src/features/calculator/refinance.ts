@@ -10,6 +10,8 @@ import {
   getRefinanceScenarioFeatures,
   type RefinanceScenarioRecord, type RefinanceScenarioRecordInputs, type RefinanceScenarioRecordLead,
 } from '../../lib/websiteMortgage/lib/mortgage/refinanceRecord';
+import type { ExternalStateClosingCosts } from '../../lib/websiteMortgage/lib/mortgage/closingCostCalculator';
+import { planRefinanceQuote } from '../../lib/websiteMortgage/lib/closing-costs/refinanceQuote';
 import { resolveRefinanceCustomLoan } from '../../lib/websiteMortgage/lib/mortgage/refinanceCustomLoan';
 import {
   LOAN_TYPES, UPFRONT_FEE_NAME, bandOf, closingCostLines, creditScoreFor, formatMoney,
@@ -162,14 +164,21 @@ export function refiGroups(form: RefiForm, marketRate: number, existing: RefiRec
 }
 
 export type RefiRun = { result: RefinanceScenarioResult; groups: ReturnType<typeof refiGroups> };
+/** Live quotes for a refinance: the first, and the one priced on the loan the first produced. */
+export type RefiQuotes = { first?: ExternalStateClosingCosts | null; second?: ExternalStateClosingCosts | null };
 
 /** The numbers shown for a refinance: the same ones the save will hold. */
-export function runRefinance(form: RefiForm, marketRate: number, existing: RefiRecord): RefiRun {
+export function runRefinance(form: RefiForm, marketRate: number, existing: RefiRecord, quotes?: RefiQuotes): RefiRun {
   const groups = refiGroups(form, marketRate, existing);
-  return { groups, result: computeRefinanceScenario(buildRefinanceComputeInputs(groups)) };
+  const inputs = buildRefinanceComputeInputs(groups);
+  // The website's rule for which quote applies; with none, this is the formulas.
+  return { groups, result: planRefinanceQuote(inputs, quotes?.first, quotes?.second).result };
 }
 
-/** A view-only refinance exactly as the website worked it out. */
+/** True when the saved title and tax figures came from a live quote. */
+export const refinanceSavedQuoted = (record: RefiRecord) => getRefinanceScenarioFeatures(record).quotedClosingCosts;
+
+/** A saved refinance exactly as it was worked out: shown until something is changed, and when view-only. */
 export function savedRefinance(record: RefiRecord): RefiRun {
   const data = part(record.scenarioData);
   const groups = { ...groupsOf(record), taxEstimated: false, insEstimated: false };
@@ -192,8 +201,9 @@ export function savedRefinance(record: RefiRecord): RefiRun {
 /** The record to save. */
 export function buildRefinanceRecord(input: {
   form: RefiForm; marketRate: number; existing: RefiRecord; lead?: RefinanceScenarioRecordLead | null; now?: Date;
+  quotes?: RefiQuotes;
 }): RefinanceScenarioRecord {
-  const { groups: { taxEstimated, insEstimated, ...inputs }, result } = runRefinance(input.form, input.marketRate, input.existing);
+  const { groups: { taxEstimated, insEstimated, ...inputs }, result } = runRefinance(input.form, input.marketRate, input.existing, input.quotes);
   return buildRefinanceScenarioRecord({ inputs, result, existing: input.existing, lead: input.lead, now: input.now });
 }
 
@@ -217,9 +227,6 @@ export function refinanceViewOnlyReasons(record: RefiRecord): string[] {
   const data = part(record.scenarioData);
   if (data.loanType === 'USDA') return ['USDA refinances are edited on the website.'];
   if (!(LOAN_TYPES as string[]).includes(String(data.loanType))) return ['This loan type is edited on the website.'];
-  if (getRefinanceScenarioFeatures(record).quotedClosingCosts) {
-    return ['Its title and tax figures came from a live quote. Edit it on the website.'];
-  }
   try {
     const now = new Date();
     const again = stored(buildRefinanceRecord({ form: refiFormFromRecord(record), marketRate: 0, existing: record, now }));

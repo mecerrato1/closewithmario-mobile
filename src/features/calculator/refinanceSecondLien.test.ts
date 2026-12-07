@@ -16,8 +16,12 @@ import {
 } from '../../lib/websiteMortgage/lib/mortgage/refinanceSecondLienGoldenCases.fixture';
 import {
   blankRefinanceRecord, buildRefinanceRecord, refiCash, refiFormFromRecord, refiNotes, refiSections, refinanceKept,
-  refinanceName, refinanceViewOnlyReasons, runRefinance, savedRefinance,
+  refinanceName, refinanceSavedQuoted, refinanceViewOnlyReasons, runRefinance, savedRefinance,
 } from './refinance';
+import { planRefinanceQuote } from '../../lib/websiteMortgage/lib/closing-costs/refinanceQuote';
+import { buildQuoteRequest, readQuote } from './places';
+import { scenarioKey } from './useQuotes';
+import { refinanceQuoteScenario, refinanceQuoteStatus } from './useRefinanceQuote';
 import {
   blankSecondLienRecord, buildSecondLienRecord, lienCash, lienFormFromRecord, lienNotes, lienSections, runSecondLien,
   secondLienKept, secondLienName, secondLienViewOnlyReasons,
@@ -90,13 +94,100 @@ test('a 2nd lien opened and saved unchanged is the record the website saved', (t
   }
 });
 
-test('a refinance with quoted title and tax figures opens view-only with its saved numbers', () => {
+test('a refinance saved with a live quote opens for editing and shows its saved numbers', () => {
   const record = asStored(refinance.get('Conventional-other-state')!);
   record.scenarioData.closingCostFormulaStatus = 'quoted';
-  assert.match(refinanceViewOnlyReasons(record)[0], /live quote/);
+  assert.deepEqual(refinanceViewOnlyReasons(record), []);
+  assert.equal(refinanceSavedQuoted(record), true);
   const { result } = savedRefinance(record);
   assert.equal(result.totalMonthlyPayment, record.scenarioData.totalMonthlyPayment);
   assert.equal(result.closingCosts.closingCostsTotal, record.scenarioData.closingFees.closingCostsTotal);
+});
+
+// A New York refinance and the quote the website's endpoint would return for it.
+const newYork = () => ({
+  ...refiFormFromRecord(blankRefinanceRecord({ state: 'NY', now: clock })),
+  balance: 300000, state: 'NY', county: 'Suffolk County, New York', customRate: 7,
+});
+const quoteFor = (form: ReturnType<typeof newYork>, loanAmount: number, mortgageTax: number) => readQuote({
+  provider: 'lodestar', state: 'NY', county: 'Suffolk', township: 'All Townships', transactionType: 'refinance',
+  lendersTitle: 1400, ownersTitleBuyer: 0, ownersTitleSeller: 0, mortgageTax, buyerTransferTax: 0, sellerTransferTax: 0,
+  recordingFees: 350, settlementFee: 0, titleAgentFeesBuyer: 900,
+  mortgageTaxItems: [{ name: 'Mortgage Tax', amount: mortgageTax }], retrievedAt: '2026-12-07T12:00:00.000Z',
+}, { county: form.county, loanAmount, salesPrice: 0, transactionType: 'refinance' })!;
+
+test('a refinance outside Florida is quoted on the loan the formulas give, as a refinance', () => {
+  const form = newYork();
+  const blank = blankRefinanceRecord({ state: 'NY', now: clock });
+  const formula = runRefinance(form, 7, blank);
+  const loan = Math.round(formula.result.finalLoanAmount);
+  const inputs = buildRefinanceComputeInputs(formula.groups);
+  const asked = refinanceQuoteScenario(inputs, loan, 'Islip', null)!;
+  assert.deepEqual(buildQuoteRequest(asked), {
+    state: 'NY', county: 'Suffolk', transactionType: 'refinance', loanAmount: loan, purchasePrice: 0, loanType: 'Conventional',
+  });
+  // Florida and USDA stay on the formulas, and a purchase quote is never read as a refinance one.
+  assert.equal(refinanceQuoteScenario({ ...inputs, state: 'FL' }, loan), null);
+  assert.equal(refinanceQuoteScenario({ ...inputs, loanType: 'USDA' }, loan), null);
+  assert.equal(readQuote({ state: 'NY', transactionType: 'purchase' }, asked), null);
+  assert.notEqual(scenarioKey(asked), scenarioKey({ ...asked, transactionType: 'purchase', salesPrice: 400000 }));
+});
+
+test('a quote close to the formulas is final; one that moves the loan asks for one more, and no more', () => {
+  const form = newYork();
+  const blank = blankRefinanceRecord({ state: 'NY', now: clock });
+  const formula = runRefinance(form, 7, blank);
+  const inputs = buildRefinanceComputeInputs(formula.groups);
+  const loan = Math.round(formula.result.finalLoanAmount);
+
+  // The formulas' own figure for the tax keeps the loan where it was.
+  const near = quoteFor(form, loan, formula.result.closingCosts.intangibleTax);
+  const settled = planRefinanceQuote(inputs, near, null);
+  assert.equal(settled.result.closingCosts.formulaStatus, 'quoted');
+  assert.equal(settled.secondLoanAmount, null);
+  assert.equal(settled.settled, true);
+
+  // A much larger tax moves the loan: the first quote is used meanwhile and a second is priced on the moved loan.
+  const far = quoteFor(form, loan, formula.result.closingCosts.intangibleTax + 9000);
+  const moved = planRefinanceQuote(inputs, far, null);
+  assert.equal(moved.settled, false);
+  assert.ok(moved.secondLoanAmount! > loan + 2500);
+  const run = runRefinance(form, 7, blank, { first: far });
+  assert.equal(run.result.closingCosts.formulaStatus, 'quoted');
+  assert.equal(Math.round(run.result.finalLoanAmount), moved.secondLoanAmount);
+
+  const second = quoteFor(form, moved.secondLoanAmount!, formula.result.closingCosts.intangibleTax + 9100);
+  const final = planRefinanceQuote(inputs, far, second);
+  assert.equal(final.settled, true);
+  assert.equal(final.result.closingCosts.intangibleTax + final.result.closingCosts.deedTax > 0, true);
+
+  // A quote for another loan amount is not used.
+  assert.equal(runRefinance(form, 7, blank, { first: quoteFor(form, loan + 50000, 1) }).result.closingCosts.formulaStatus === 'quoted', false);
+});
+
+test('one status covers both quotes', () => {
+  const state = (status: 'off' | 'loading' | 'quoted' | 'needs_township' | 'unavailable') => ({ status, outcome: null });
+  assert.equal(refinanceQuoteStatus(state('loading'), state('off'), false, false), 'loading');
+  assert.equal(refinanceQuoteStatus(state('needs_township'), state('off'), false, false), 'needs_township');
+  assert.equal(refinanceQuoteStatus(state('quoted'), state('off'), true, true), 'quoted');
+  assert.equal(refinanceQuoteStatus(state('quoted'), state('loading'), true, false), 'loading');
+  // A second quote that cannot be had leaves the first one applied.
+  assert.equal(refinanceQuoteStatus(state('quoted'), state('unavailable'), true, false), 'quoted');
+  assert.equal(refinanceQuoteStatus(state('quoted'), state('off'), false, false), 'unavailable');
+});
+
+test('a quoted refinance is saved as quoted, with the quoted figures', (t) => {
+  frozen(t);
+  const form = newYork();
+  const blank = blankRefinanceRecord({ state: 'NY', now: clock });
+  const formula = runRefinance(form, 7, blank);
+  const first = quoteFor(form, Math.round(formula.result.finalLoanAmount), formula.result.closingCosts.intangibleTax);
+  const saved = asStored(buildRefinanceRecord({ form, marketRate: 7, existing: blank, quotes: { first }, now: clock })) as unknown as Stored;
+  assert.equal(refinanceSavedQuoted(saved as never), true);
+  assert.equal(saved.scenarioData.closingFees.lendersTitle, 1400);
+  assert.deepEqual(refinanceViewOnlyReasons(saved as never), []);
+  // Opened again untouched, it shows what was saved without a new quote.
+  assert.equal(savedRefinance(saved as never).result.closingCosts.closingCostsTotal, saved.scenarioData.closingFees.closingCostsTotal);
 });
 
 test('changing a refinance changes only what was changed', (t) => {

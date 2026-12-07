@@ -1,7 +1,7 @@
 // A lead's refinance: the new payment and the cash at closing stay at the top; each
 // answer is one line that opens the number pad or a short list. The math and the
 // saved record are the website's (src/features/calculator/refinance.ts).
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { TouchableOpacity } from '../components/AppTouchable';
 import { Text } from '../components/AppText';
 import { View } from 'react-native';
@@ -10,12 +10,17 @@ import { EditSheet } from '../features/calculator/EditSheet';
 import {
   CREDIT_BANDS, DEFAULT_FORM, LOAN_LABEL, TERMS, VA_USAGE_LABEL, formatMoney, formatNumber, type VaUsage,
 } from '../features/calculator/model';
-import { shortCountyName, stateCodeOf, stateName } from '../features/calculator/places';
+import { chooseTownship, quotesEnabled, shortCountyName, stateCodeOf, stateName, toQuoteCounty } from '../features/calculator/places';
+import { loadTownships } from '../features/calculator/quoteApi';
+import { buildRefinanceComputeInputs } from '../lib/websiteMortgage/lib/mortgage/refinanceRecord';
 import {
   REFI_LOAN_TYPES, REFI_TYPES, REFI_TYPE_LABEL, blankRefinanceRecord, buildRefinanceRecord, refiCash, refiFormFromRecord,
-  refiNotes, refiSections, refiShareText, refinanceKept, refinanceName, refinanceViewOnlyReasons, runRefinance, savedRefinance,
+  refiGroups, refiNotes, refiSections, refiShareText, refinanceKept, refinanceName, refinanceSavedQuoted, refinanceViewOnlyReasons,
+  runRefinance, savedRefinance,
   type RefiForm,
 } from '../features/calculator/refinance';
+import { useRefinanceQuote } from '../features/calculator/useRefinanceQuote';
+import type { QuoteStatus } from '../features/calculator/useQuotes';
 import { ScenarioFrame, frameStyles } from '../features/calculator/ScenarioFrame';
 import { ChoiceSheet, PadSheet, SectionsScreen } from '../features/calculator/SimpleSheets';
 import type { LeadScenarioSession } from '../features/calculator/session';
@@ -24,7 +29,16 @@ import { copyMessage, textMessage, useRates, useSave } from '../features/calcula
 
 type Editing =
   | 'value' | 'balance' | 'payment' | 'cashOut' | 'custom' | 'rate' | 'tax' | 'insurance' | 'hoa' | 'points'
-  | 'type' | 'loan' | 'va' | 'state' | 'county';
+  | 'type' | 'loan' | 'va' | 'state' | 'county' | 'township';
+
+const QUOTE_NOTE: Record<QuoteStatus, { text?: string; warn?: boolean }> = {
+  off: {},
+  loading: { text: 'Getting a live title and tax quote…' },
+  quoted: { text: '✓ Live quote applied to title and mortgage taxes.' },
+  needs_county: { text: 'Choose the county to get a live quote.', warn: true },
+  needs_township: { text: 'Choose a city or township to get a live quote.', warn: true },
+  unavailable: { text: 'Live quote not available. Using the built-in estimate.', warn: true },
+};
 
 const TYPE_DETAIL: Record<(typeof REFI_TYPES)[number], string> = {
   rateAndTerm: 'Pays off the current loan and the costs. No cash out.',
@@ -42,6 +56,8 @@ export default function RefinanceScenarioScreen({ session, onClose }: { session:
   const [form, setForm] = useState<RefiForm>(() => refiFormFromRecord(base));
   const [opened] = useState(form);
   const [editing, setEditing] = useState<Editing | null>(null);
+  // Where the live quote is priced, in a county with more than one area. Not saved, as on the website.
+  const [pickedTownship, setPickedTownship] = useState<string | null>(null);
   const [showBreakdown, setShowBreakdown] = useState(false);
   const { rates, loading } = useRates();
   const set = (patch: Partial<RefiForm>) => setForm((current) => ({ ...current, ...patch }));
@@ -50,21 +66,62 @@ export default function RefinanceScenarioScreen({ session, onClose }: { session:
   const viewOnly = lockedReasons.length > 0;
   const kept = useMemo(() => (session.existing ? refinanceKept(session.existing) : []), [session]);
   const todaysRate = getRateForLoanType(rates, form.loanType);
+  const waitingForRate = !viewOnly && form.customRate == null && loading;
+  const changed = form !== opened || pickedTownship !== null;
+  // A rate-and-term refinance pays off a loan, so it needs one. A cash-out can start from a home owned outright.
+  const needsBalance = form.refinanceType === 'rateAndTerm' && !(form.balance > 0);
+  const savedQuoted = useMemo(() => Boolean(session.existing) && refinanceSavedQuoted(base), [session, base]);
+  // A view-only scenario, and a quoted one nobody has touched, show the numbers they were
+  // saved with. No new quote is asked for: each one spends a monthly search.
+  const asSaved = viewOnly || (savedQuoted && !changed);
+  const inputs = useMemo(() => {
+    try {
+      return buildRefinanceComputeInputs(refiGroups(form, todaysRate, base));
+    } catch {
+      // A record this screen cannot read is view-only and asks for no quote; this only keeps the type whole.
+      return buildRefinanceComputeInputs(refiGroups(form, todaysRate, blankRefinanceRecord()));
+    }
+  }, [form, todaysRate, base]);
+  const quote = useRefinanceQuote({
+    enabled: !asSaved && !waitingForRate && !needsBalance,
+    inputs,
+    city: session.lead?.subjectCity,
+    township: pickedTownship,
+  });
+  const { first, second } = quote.quotes;
   const run = useMemo(
-    () => (viewOnly ? savedRefinance(base) : runRefinance(form, todaysRate, base)),
-    [viewOnly, form, todaysRate, base],
+    () => (asSaved ? savedRefinance(base) : runRefinance(form, todaysRate, base, { first, second })),
+    [asSaved, form, todaysRate, base, first, second],
   );
   const { result, groups } = run;
   const rate = groups.loan.interestRate;
-  const waitingForRate = !viewOnly && form.customRate == null && loading;
-  const changed = form !== opened;
+  const quoted = result.closingCosts.formulaStatus === 'quoted';
+  // A quote saved with the scenario counts as applied, like one that just arrived.
+  const quoteStatus: QuoteStatus = asSaved ? (quoted ? 'quoted' : 'off') : quote.status;
+  const outsideFlorida = form.state !== 'FL';
+  const township = quote.township ?? pickedTownship;
+  const askTownship = outsideFlorida && !asSaved && (quote.townships.length > 1 || Boolean(pickedTownship));
+  const quotePending = !asSaved && ['loading', 'needs_county', 'needs_township'].includes(quoteStatus);
+
+  // Where the county has several townships and none can be picked for the user, the
+  // list opens straight after the county, as the county list does after the state.
+  const latest = useRef({ form, editing, pickedTownship });
+  latest.current = { form, editing, pickedTownship };
+  const askForTownship = (picked: { state: string; county: string }) => {
+    if (!quotesEnabled() || viewOnly || picked.state === 'FL' || !picked.county) return;
+    void loadTownships(picked.state, toQuoteCounty(picked.county)).then((list) => {
+      if (!list || chooseTownship(list, session.lead?.subjectCity) !== null) return;
+      const now = latest.current;
+      // Not if the user has moved on to something else in the meantime.
+      if (now.editing || now.form.state !== picked.state || now.form.county !== picked.county || now.pickedTownship) return;
+      setEditing('township');
+    });
+  };
   const cash = refiCash(result);
   const notes = viewOnly ? [] : refiNotes(run, form);
-  // A rate-and-term refinance pays off a loan, so it needs one. A cash-out can start from a home owned outright.
-  const needsBalance = form.refinanceType === 'rateAndTerm' && !(form.balance > 0);
 
   const { saving, run: save } = useSave(async () => {
-    const record = buildRefinanceRecord({ form, marketRate: todaysRate, existing: base, lead: session.lead });
+    const record = buildRefinanceRecord({ form, marketRate: todaysRate, existing: base, lead: session.lead, quotes: { first, second } });
     await session.onSave(record, session.existing ? undefined : refinanceName(session.lead));
   }, onClose);
 
@@ -149,15 +206,24 @@ export default function RefinanceScenarioScreen({ session, onClose }: { session:
         );
       case 'state':
       case 'county':
-        // The purchase calculator's own state and county lists.
+      case 'township':
+        // The purchase calculator's own state, county and township lists.
         return (
           <EditSheet
             editing={{ field: editing }}
-            form={{ ...DEFAULT_FORM, state: form.state, county: form.county }}
+            form={{ ...DEFAULT_FORM, state: form.state, county: form.county, township: pickedTownship }}
             result={null as never}
             todaysRate={todaysRate}
-            onChange={(next) => set({ state: next.state, county: next.county })}
+            onChange={(next) => {
+              if (next.state !== form.state || next.county !== form.county) {
+                set({ state: next.state, county: next.county });
+                setPickedTownship(null);
+              } else if (next.township !== pickedTownship) {
+                setPickedTownship(next.township);
+              }
+            }}
             onEdit={(next) => setEditing(next?.field === 'county' ? 'county' : null)}
+            onCountyPicked={askForTownship}
           />
         );
       default: return null;
@@ -174,8 +240,13 @@ export default function RefinanceScenarioScreen({ session, onClose }: { session:
       lockedReasons={lockedReasons}
       kept={kept}
       changed={changed}
-      saveLabel={saving ? 'Saving…' : waitingForRate ? 'Loading rate…' : needsBalance ? 'Enter the balance' : 'Save to lead'}
-      saveDisabled={saving || waitingForRate || needsBalance || (Boolean(session.existing) && !changed)}
+      saveLabel={
+        saving ? 'Saving…' : waitingForRate ? 'Loading rate…' : needsBalance ? 'Enter the balance'
+          : quoteStatus === 'needs_county' ? 'Choose county' : quoteStatus === 'needs_township' ? 'Choose township'
+            : quoteStatus === 'loading' ? 'Updating quote…' : 'Save to lead'
+      }
+      // A quote that arrives for a scenario saved without one is itself something to save.
+      saveDisabled={saving || waitingForRate || needsBalance || quotePending || (Boolean(session.existing) && !changed && !(quoted && !savedQuoted))}
       onSave={save}
       onBreakdown={() => setShowBreakdown(true)}
       onClose={onClose}
@@ -256,6 +327,15 @@ export default function RefinanceScenarioScreen({ session, onClose }: { session:
           value={form.county ? shortCountyName(form.county) : ''}
           onPress={() => setEditing('county')}
         />
+        {askTownship ? (
+          <Row
+            label="City / township"
+            tag={township ? undefined : 'CHOOSE'}
+            tagTone="warn"
+            value={township ?? ''}
+            onPress={() => setEditing('township')}
+          />
+        ) : null}
         <Row
           label="Property tax"
           tag={groups.taxEstimated ? 'EST.' : undefined}
@@ -273,6 +353,12 @@ export default function RefinanceScenarioScreen({ session, onClose }: { session:
         {form.monthlyHoa > 0 ? <Row label="HOA" value={`${formatMoney(form.monthlyHoa)}/mo`} onPress={() => setEditing('hoa')} /> : null}
         {form.points !== 0 ? <Row label="Discount points" value={`${formatNumber(form.points)}%`} onPress={() => setEditing('points')} /> : null}
       </View>
+
+      {outsideFlorida ? (
+        <Text style={[frameStyles.quoteNote, (QUOTE_NOTE[quoteStatus].warn || (quoteStatus === 'off' && result.closingCosts.formulaStatus !== 'reviewed')) && frameStyles.quoteNoteWarn]}>
+          {QUOTE_NOTE[quoteStatus].text ?? `${result.closingCosts.formulaStatusLabel}. ${result.closingCosts.formulaStatusDetail}`}
+        </Text>
+      ) : null}
 
       {form.monthlyHoa === 0 || form.points === 0 ? (
         <View style={frameStyles.adds}>

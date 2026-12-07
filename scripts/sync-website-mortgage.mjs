@@ -27,6 +27,7 @@ const ENTRIES = [
   'src/lib/mortgage/secondLienRecord.ts',
   'src/lib/mortgage/secondLienScenario.ts',
   'src/lib/mortgage/scenarioKind.ts',
+  'src/lib/closing-costs/refinanceQuote.ts',
   'src/data/broward-hpa.json',
 ];
 const TEST_DATA = [

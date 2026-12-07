@@ -66,12 +66,14 @@ export type QuoteScenario = {
   loanAmount: number;
   salesPrice: number;
   loanType: string;
+  /** A refinance is priced on the loan alone. Purchase when left out. */
+  transactionType?: 'purchase' | 'refinance';
 };
 
 export type QuoteRequest = {
   state: string;
   county: string;
-  transactionType: 'purchase';
+  transactionType: 'purchase' | 'refinance';
   loanAmount: number;
   purchasePrice: number;
   loanType: 'Conventional' | 'FHA' | 'VA' | 'USDA';
@@ -86,20 +88,22 @@ export const toQuoteCounty = (county: string) =>
 
 /**
  * The request for a scenario, or null when a quote does not apply: Florida keeps
- * its own formula, and a quote needs a state, a county, a price and a loan amount.
+ * its own formula, and a quote needs a state, a county, a loan amount and, for a
+ * purchase, a price.
  */
 export function buildQuoteRequest(scenario: QuoteScenario): QuoteRequest | null {
   const state = (scenario.state || '').trim().toUpperCase();
   const county = toQuoteCounty(scenario.county || '');
   const loanAmount = Math.round(scenario.loanAmount);
-  const purchasePrice = Math.round(scenario.salesPrice);
+  const transactionType = scenario.transactionType ?? 'purchase';
+  const purchasePrice = transactionType === 'purchase' ? Math.round(scenario.salesPrice) : 0;
   if (!/^[A-Z]{2}$/.test(state) || state === 'FL' || !county) return null;
   if (!Number.isFinite(loanAmount) || loanAmount <= 0) return null;
-  if (!Number.isFinite(purchasePrice) || purchasePrice <= 0) return null;
+  if (transactionType === 'purchase' && (!Number.isFinite(purchasePrice) || purchasePrice <= 0)) return null;
   return {
     state,
     county,
-    transactionType: 'purchase',
+    transactionType,
     loanAmount,
     purchasePrice,
     // Jumbo, Non-QM and other programs price title and taxes like a conventional loan.
@@ -109,7 +113,7 @@ export function buildQuoteRequest(scenario: QuoteScenario): QuoteRequest | null 
 
 export const quoteKey = (request: QuoteRequest, township: string | null) =>
   JSON.stringify([
-    request.state, request.county.toLowerCase(), (township || '').toLowerCase(),
+    request.state, request.county.toLowerCase(), (township || '').toLowerCase(), request.transactionType,
     request.loanAmount, request.purchasePrice, request.loanType,
   ]);
 
@@ -140,18 +144,19 @@ const feeItems = (value: unknown) =>
  */
 export function readQuote(
   quote: unknown,
-  scenario: Pick<QuoteScenario, 'county' | 'loanAmount' | 'salesPrice'>,
+  scenario: Pick<QuoteScenario, 'county' | 'loanAmount' | 'salesPrice' | 'transactionType'>,
 ): ExternalStateClosingCosts | null {
   if (!quote || typeof quote !== 'object') return null;
   const q = quote as Record<string, unknown>;
   const required = [q.lendersTitle, q.ownersTitleBuyer, q.mortgageTax, q.buyerTransferTax, q.sellerTransferTax,
     q.recordingFees, q.titleAgentFeesBuyer].map(amount);
-  if (typeof q.state !== 'string' || q.state.length !== 2 || q.transactionType !== 'purchase' || required.includes(null)) return null;
+  const transactionType = scenario.transactionType ?? 'purchase';
+  if (typeof q.state !== 'string' || q.state.length !== 2 || q.transactionType !== transactionType || required.includes(null)) return null;
   const [lendersTitle, ownersTitleBuyer, mortgageTax, buyerTransferTax, sellerTransferTax, recordingFees, titleAgentFees] =
     required as number[];
   return {
     state: q.state,
-    transactionType: 'purchase',
+    transactionType,
     lendersTitle,
     ownersTitleBuyer,
     mortgageTax,

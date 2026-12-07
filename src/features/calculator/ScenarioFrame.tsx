@@ -117,6 +117,8 @@ export const frameStyles = StyleSheet.create({
   fieldLine: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: 10 },
   fieldOther: { fontSize: 14, color: MUTED, flexShrink: 1, textAlign: 'right' },
   adds: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  quoteNote: { fontSize: 12, color: '#64748B', paddingHorizontal: 6, marginTop: -4 },
+  quoteNoteWarn: { color: '#92400E' },
   notes: { backgroundColor: '#EFF6FF', borderWidth: 1, borderColor: '#BFDBFE', borderRadius: 12, padding: 12, gap: 6 },
   noteText: { fontSize: 13, lineHeight: 18, color: '#1E3A8A' },
 });
