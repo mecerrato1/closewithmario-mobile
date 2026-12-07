@@ -234,7 +234,7 @@ export default function RefinanceScenarioScreen({ session, onClose }: { session:
     <ScenarioFrame
       session={session}
       big={{ label: 'New monthly payment', value: formatMoney(result.totalMonthlyPayment) }}
-      side={{ label: cash.label, value: formatMoney(cash.amount) }}
+      side={{ label: cash.label, value: formatMoney(cash.amount), waiting: quotePending ? (quoteStatus === 'needs_county' ? 'county' : quoteStatus === 'needs_township' ? 'township' : 'quote') : undefined }}
       parts={parts}
       foot={`Loan ${formatMoney(result.finalLoanAmount)}   LTV ${Number(result.actualLtv || 0).toFixed(2)}%`}
       lockedReasons={lockedReasons}

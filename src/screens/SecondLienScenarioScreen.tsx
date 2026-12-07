@@ -175,7 +175,7 @@ export default function SecondLienScenarioScreen({ session, onClose }: { session
     <ScenarioFrame
       session={session}
       big={{ label: form.interestOnly ? '2nd lien payment, interest only' : '2nd lien payment', value: formatMoney(result.secondLienPayment) }}
-      side={{ label: cash.label, value: formatMoney(cash.amount) }}
+      side={{ label: cash.label, value: formatMoney(cash.amount), waiting: quotePending ? (quoteStatus === 'needs_county' ? 'county' : quoteStatus === 'needs_township' ? 'township' : 'quote') : undefined }}
       parts={`With the first mortgage ${formatMoney(result.totalMortgagePayment)}   Housing ${formatMoney(result.totalHousingPayment)}`}
       foot={`Combined ${result.cltv.toFixed(2)}%${result.maxCltv > 0 ? ` of ${formatNumber(result.maxCltv)}% allowed` : ''}`}
       lockedReasons={lockedReasons}

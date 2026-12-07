@@ -2,7 +2,7 @@
 // switcher, what is kept from the website, and Close and Save. The purchase
 // calculator has its own, older copy of this layout.
 import React, { useState } from 'react';
-import { Alert, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Alert, ScrollView, StyleSheet, View } from 'react-native';
 import { TouchableOpacity } from '../../components/AppTouchable';
 import { Text } from '../../components/AppText';
 import { StatusBar } from 'expo-status-bar';
@@ -16,7 +16,8 @@ export function ScenarioFrame({
 }: {
   session: LeadScenarioSession;
   big: { label: string; value: string };
-  side: { label: string; value: string };
+  /** `waiting` says the amount is not final: a live quote is on its way, or a place is still to be chosen. */
+  side: { label: string; value: string; waiting?: 'quote' | 'county' | 'township' };
   parts: string;
   foot: string;
   /** Why it cannot be changed here. Empty when it can. */
@@ -68,8 +69,20 @@ export function ScenarioFrame({
             <Text style={styles.paymentValue} numberOfLines={1} adjustsFontSizeToFit>{big.value}</Text>
           </View>
           <View style={styles.cash}>
-            <Text style={styles.totalLabel}>{side.label}</Text>
-            <Text style={styles.cashValue} numberOfLines={1} adjustsFontSizeToFit>{side.value}</Text>
+            <View style={styles.cashLabel} accessibilityLiveRegion="polite">
+              {side.waiting === 'quote' ? <ActivityIndicator size="small" color="#FCD34D" style={styles.cashSpinner} /> : null}
+              <Text style={[styles.totalLabel, side.waiting && styles.waitingLabel]}>
+                {side.waiting ? `${side.label} · ${side.waiting === 'quote' ? 'updating' : `choose ${side.waiting}`}` : side.label}
+              </Text>
+            </View>
+            <Text
+              style={[styles.cashValue, side.waiting && styles.cashValueWaiting]}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              accessibilityLabel={side.waiting === 'quote' ? `${side.value}, updating with a live quote` : side.waiting ? `${side.value}, not final until you choose the ${side.waiting}` : undefined}
+            >
+              {side.value}
+            </Text>
           </View>
         </View>
         <Text style={styles.parts}>{parts}</Text>
@@ -134,6 +147,10 @@ const styles = StyleSheet.create({
   totalLabel: { fontSize: 12, color: '#B6C2D6' },
   paymentValue: { fontSize: 38, fontWeight: '800', color: '#FFFFFF', letterSpacing: -1 },
   cashValue: { fontSize: 24, fontWeight: '700', color: '#FFFFFF', marginBottom: 5 },
+  cashLabel: { flexDirection: 'row', alignItems: 'center' },
+  cashSpinner: { transform: [{ scale: 0.7 }], marginRight: 2 },
+  waitingLabel: { color: '#FCD34D', fontWeight: '600' },
+  cashValueWaiting: { opacity: 0.4 },
   parts: { fontSize: 12, color: '#CBD5E1', marginTop: 4, flexShrink: 1 },
   headerFoot: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', gap: 10 },
   link: { fontSize: 13, fontWeight: '700', color: '#93C5FD' },
