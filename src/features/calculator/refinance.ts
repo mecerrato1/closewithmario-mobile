@@ -14,7 +14,7 @@ import type { ExternalStateClosingCosts } from '../../lib/websiteMortgage/lib/mo
 import { planRefinanceQuote } from '../../lib/websiteMortgage/lib/closing-costs/refinanceQuote';
 import { resolveRefinanceCustomLoan } from '../../lib/websiteMortgage/lib/mortgage/refinanceCustomLoan';
 import {
-  LOAN_TYPES, UPFRONT_FEE_NAME, bandOf, closingCostLines, creditScoreFor, formatMoney,
+  LOAN_TYPES, UPFRONT_FEE_NAME, bandOf, closingCostDetail, creditScoreFor, formatMoney,
   type CreditBand, type LoanType, type VaUsage,
 } from './model';
 import { isStateCode } from './places';
@@ -308,7 +308,7 @@ export function refiSections({ result, groups }: RefiRun, form: RefiForm): Secti
           amount: result.closingCostsTotal,
           negative: true,
           details: [
-            ...closingCostLines({ closingCosts: costs } as never, fees, form.state).map(([label, amount]) => ({ label, amount })),
+            ...closingCostDetail({ closingCosts: costs } as never, fees, form.state),
             { label: 'Discount points', amount: result.discountPointsAmount, hideZero: true },
           ],
         },

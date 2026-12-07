@@ -249,8 +249,8 @@ export function lienSections({ result, groups, quote }: LienRun, form: LienForm)
     const lines = (quote ? items ?? [] : []).filter((item) => item.amount > 0);
     const sum = lines.reduce((all, item) => all + item.amount, 0);
     return lines.length > 0 && Math.abs(sum - total) < 0.05
-      ? lines.map((item) => ({ label: item.name.trim() || label, amount: item.amount }))
-      : [{ label, amount: total, hideZero: true }];
+      ? lines.map((item) => ({ label: item.name.trim() || label, amount: item.amount, live: true }))
+      : [{ label, amount: total, hideZero: true, live: Boolean(quote) }];
   };
   return [
     {

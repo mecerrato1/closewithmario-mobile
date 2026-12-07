@@ -6,7 +6,7 @@ import { Text } from '../../components/AppText';
 import { Ionicons } from '@expo/vector-icons';
 import { getDefaultClosingCostFees } from '../../lib/websiteMortgage/lib/mortgage/closingCostCalculator';
 import { screenTop, sheetBottom } from '../../lib/screenTop';
-import { UPFRONT_FEE_NAME, closingCostLines, formatMoney, type CalculatorForm, type CalculatorResult } from './model';
+import { UPFRONT_FEE_NAME, closingCostDetail, formatMoney, type CalculatorForm, type CalculatorResult } from './model';
 import { BLUE, INK, LINE, MUTED, PrimaryButton } from './ui';
 
 type Line = [label: string, amount: number, negative?: boolean];
@@ -34,20 +34,24 @@ export function Breakdown({ form, result, updating, missing, onClose, onCopy, on
   if (result.monthlyHoa > 0) monthly.push(['HOA', result.monthlyHoa]);
   if (result.dpaMonthlyPayment > 0) monthly.push(['Assistance payment', result.dpaMonthlyPayment]);
 
+  const closingDetail = closingCostDetail(result, getDefaultClosingCostFees(form.state, 'purchase') as unknown as Record<string, number>, form.state);
   const prepaidLines: Line[] = [
     [`Property tax (${costs.prepaidTaxMonths} months)`, costs.prepaidTaxes],
     [`Insurance (${costs.prepaidInsuranceMonths} months)`, costs.prepaidInsurance],
     ['Interest (15 days)', costs.prepaidInterest],
   ];
 
-  const line = ([label, amount, negative]: Line, i: number, indent?: boolean) => (
+  const line = ([label, amount, negative]: Line, i: number, indent?: boolean, live?: boolean) => (
     <View key={label} style={[styles.row, i > 0 && styles.border, indent && styles.indent]}>
-      <Text style={styles.label}>{label}</Text>
+      <View style={styles.labelLine}>
+        <Text style={styles.label}>{label}</Text>
+        {live ? <Text style={styles.live}>LIVE</Text> : null}
+      </View>
       <Text style={[styles.value, negative && styles.credit]}>{negative ? '-' : ''}{formatMoney(amount, indent)}</Text>
     </View>
   );
 
-  const expandable = (key: 'closing' | 'prepaids', label: string, amount: number, details: Line[]) => (
+  const expandable = (key: 'closing' | 'prepaids', label: string, amount: number, details: Line[], live: boolean[] = []) => (
     <View style={styles.border}>
       <TouchableOpacity style={styles.row} onPress={() => setOpen(open === key ? null : key)} accessibilityRole="button" accessibilityState={{ expanded: open === key }}>
         <Text style={styles.label}>{label}</Text>
@@ -56,7 +60,7 @@ export function Breakdown({ form, result, updating, missing, onClose, onCopy, on
           <Ionicons name={open === key ? 'chevron-up' : 'chevron-down'} size={15} color={BLUE} />
         </View>
       </TouchableOpacity>
-      {open === key ? details.map((detail, i) => line(detail, i, true)) : null}
+      {open === key ? details.map((detail, i) => line(detail, i, true, live[i])) : null}
     </View>
   );
 
@@ -103,7 +107,7 @@ export function Breakdown({ form, result, updating, missing, onClose, onCopy, on
           <View style={styles.card}>
             {line(['Down payment', costs.downPayment], 0)}
             {expandable('closing', 'Closing costs', costs.closingCostsTotal,
-              closingCostLines(result, getDefaultClosingCostFees(form.state, 'purchase') as unknown as Record<string, number>, form.state))}
+              closingDetail.map(({ label, amount }) => [label, amount] as Line), closingDetail.map((item) => Boolean(item.live)))}
             {expandable('prepaids', 'Prepaids', costs.prepaidsTotal, prepaidLines)}
             {costs.discountPointsAmount > 0 ? line(['Discount points', costs.discountPointsAmount], 1) : null}
             {(costs.mortgageRoundingCash ?? 0) > 0 ? line(['Loan rounding', costs.mortgageRoundingCash ?? 0], 1) : null}
@@ -157,6 +161,8 @@ const styles = StyleSheet.create({
   indent: { paddingLeft: 26, minHeight: 36, backgroundColor: '#F8FAFC' },
   right: { flexDirection: 'row', alignItems: 'center', gap: 7 },
   label: { fontSize: 15, color: MUTED, flexShrink: 1 },
+  labelLine: { flexDirection: 'row', alignItems: 'center', gap: 6, flexShrink: 1 },
+  live: { fontSize: 10, fontWeight: '700', color: '#047857', backgroundColor: '#DCFCE7', borderRadius: 5, paddingHorizontal: 6, paddingVertical: 2, overflow: 'hidden' },
   value: { fontSize: 15, fontWeight: '700', color: INK },
   credit: { color: '#047857' },
   totalLabel: { fontSize: 15, fontWeight: '800', color: INK },

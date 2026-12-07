@@ -6,7 +6,7 @@ import {
 } from './places';
 import { fetchCounties, loadQuote, resetQuoteCachesForTests, type Post } from './quoteApi';
 import { scenarioKey, statusOf } from './useQuotes';
-import { closingCostLines, readableForm } from './placesTestHelpers';
+import { closingCostLines, liveCostLabels, readableForm } from './placesTestHelpers';
 
 const scenario: QuoteScenario = {
   state: 'GA', county: 'Lee County, Georgia', loanAmount: 388000.4, salesPrice: 400000, loanType: 'Jumbo',
@@ -193,4 +193,14 @@ test('quoted title agent and recording charges are listed by name when the names
   // Names that do not add up to the amount are not shown: the one quoted line stays.
   const short = closingCostLines(true, { titleAgentFeeItems: [{ name: 'Settlement fee', amount: 500 }] });
   assert.deepEqual(short.find(([label]) => label === 'Title agent fees (quoted)'), ['Title agent fees (quoted)', 750]);
+});
+
+test('only the lines a live quote supplied are marked live', () => {
+  const live = liveCostLabels(true, {
+    titleAgentFees: 500, titleAgentFeeItems: [{ name: 'Settlement fee', amount: 500 }],
+    recordingFees: 120, recordingFeeItems: [{ name: 'Mortgage Fee', amount: 120 }],
+  });
+  assert.ok(live.includes('Settlement fee') && live.includes('Mortgage Fee') && live.includes("Lender's title"));
+  assert.ok(!live.includes('Underwriting') && !live.includes('Appraisal') && !live.includes('Survey'));
+  assert.deepEqual(liveCostLabels(false), []);
 });

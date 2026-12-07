@@ -350,8 +350,18 @@ export function tidyTaxName(name: string): string {
   return words ? words.charAt(0).toUpperCase() + words.slice(1).toLowerCase() : name;
 }
 
+export type CostLine = { label: string; amount: number; /** The amount came from the live quote. */ live?: boolean };
+
 export function closingCostLines(result: ComputeScenarioResult, fees: Record<string, number>, state = 'FL'): [string, number][] {
+  return closingCostDetail(result, fees, state).map(({ label, amount }) => [label, amount]);
+}
+
+/** The closing-cost lines, each marked when a live quote supplied it. */
+export function closingCostDetail(result: ComputeScenarioResult, fees: Record<string, number>, state = 'FL'): CostLine[] {
   const c = result.closingCosts;
+  const quoted = c.formulaStatus === 'quoted';
+  const agentLive = c.quotedTitleAgentFees !== undefined;
+  const recordingLive = c.quotedRecordingFees !== undefined;
   // A live quote brings its own title agent and recording charges, to the cent.
   // Each charge by the name the quote gave it, when the names account for the whole amount.
   const quotedLines = (items: { name: string; amount: number }[] | undefined, total: number, label: string): [string, number][] => {
@@ -368,7 +378,9 @@ export function closingCostLines(result: ComputeScenarioResult, fees: Record<str
   const florida = state === 'FL';
   const taxLines = (named: { name: string; amount: number }[] | undefined, single: [string, number]): [string, number][] =>
     named?.length ? named.map((item) => [tidyTaxName(item.name), item.amount]) : [single];
-  const lines: [string, number][] = [
+  const mark = (lines: [string, number][], live: boolean): CostLine[] => lines.map(([label, amount]) => ({ label, amount, live }));
+  const lines: CostLine[] = [
+    ...mark([
     ['Underwriting', fees.underwritingFee],
     ['Processing', fees.processingFee],
     ['Appraisal', fees.appraisalFee],
@@ -378,16 +390,21 @@ export function closingCostLines(result: ComputeScenarioResult, fees: Record<str
     ['Realtor fee', fees.realtorFee],
     ['Buffer', fees.bufferFee],
     ['Survey', fees.surveyFee],
-    ...agent,
-    ...recording,
+    ], false),
+    ...mark(agent, agentLive),
+    ...mark(recording, recordingLive),
+    ...mark([
     ["Lender's title", c.lendersTitle],
     ["Owner's title", c.ownersTitleBuyerSide],
     // A live quote that named its taxes shows each by name; the lists add up to the totals.
     ...taxLines(c.quotedMortgageTaxItems, [florida ? 'Intangible tax' : 'Mortgage tax', c.intangibleTax]),
     ...taxLines(c.quotedTransferTaxItems, [florida ? 'Doc stamps / deed tax' : 'Transfer tax', c.deedTax]),
+    ], quoted),
+    ...mark([
     ['Assistance program fee', c.dpaProgramFee],
     ['USDA guarantee fee', c.usdaCashGuaranteeFee ?? 0],
     ['USDA technology fee', c.usdaTechnologyFee ?? 0],
+    ], false),
   ];
-  return lines.filter(([, amount]) => amount > 0);
+  return lines.filter(({ amount }) => amount > 0);
 }

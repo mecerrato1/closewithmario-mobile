@@ -105,7 +105,10 @@ export function SectionsScreen({ sections, note, onClose, onCopy, onText }: {
         )}
         {expanded ? details.map((detail) => (
           <View key={detail.label} style={[styles.row, styles.border, styles.indent]}>
-            <Text style={styles.label}>{detail.label}</Text>
+            <View style={styles.labelLine}>
+              <Text style={styles.label}>{detail.label}</Text>
+              {detail.live ? <Text style={styles.live}>LIVE</Text> : null}
+            </View>
             <Text style={styles.value}>{amountOf(detail, true)}</Text>
           </View>
         )) : null}
@@ -168,6 +171,8 @@ const styles = StyleSheet.create({
   indent: { paddingLeft: 26, minHeight: 36, backgroundColor: '#F8FAFC' },
   right: { flexDirection: 'row', alignItems: 'center', gap: 7 },
   label: { fontSize: 15, color: MUTED, flexShrink: 1 },
+  labelLine: { flexDirection: 'row', alignItems: 'center', gap: 6, flexShrink: 1 },
+  live: { fontSize: 10, fontWeight: '700', color: '#047857', backgroundColor: '#DCFCE7', borderRadius: 5, paddingHorizontal: 6, paddingVertical: 2, overflow: 'hidden' },
   value: { fontSize: 15, fontWeight: '700', color: INK },
   totalLabel: { fontSize: 15, fontWeight: '800', color: INK },
   totalValue: { fontSize: 17, fontWeight: '800', color: INK },

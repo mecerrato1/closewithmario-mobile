@@ -9,6 +9,8 @@ export type SectionLine = {
   /** Something taken away, shown with a minus sign. */
   negative?: boolean;
   total?: boolean;
+  /** The amount came from the live quote. */
+  live?: boolean;
   /** Lines behind this one, shown when it is opened. */
   details?: SectionLine[];
 };
