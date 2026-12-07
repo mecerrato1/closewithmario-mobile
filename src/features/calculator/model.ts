@@ -353,9 +353,18 @@ export function tidyTaxName(name: string): string {
 export function closingCostLines(result: ComputeScenarioResult, fees: Record<string, number>, state = 'FL'): [string, number][] {
   const c = result.closingCosts;
   // A live quote brings its own title agent and recording charges, to the cent.
+  // Each charge by the name the quote gave it, when the names account for the whole amount.
+  const quotedLines = (items: { name: string; amount: number }[] | undefined, total: number, label: string): [string, number][] => {
+    const named = (items ?? []).filter((item) => item.amount > 0);
+    const sum = named.reduce((all, item) => all + item.amount, 0);
+    return named.length > 0 && Math.abs(sum - total) < 0.01 ? named.map((item) => [item.name.trim() || label, item.amount]) : [[label, total]];
+  };
   const agent: [string, number][] = c.quotedTitleAgentFees !== undefined
-    ? [['Title agent fees (quoted)', c.quotedTitleAgentFees]]
+    ? quotedLines(c.quotedTitleAgentFeeItems, c.quotedTitleAgentFees, 'Title agent fees (quoted)')
     : [['Title closing', fees.titleClosingFee], ['Title search', fees.titleSearchFee], ['Endorsements', fees.endorsements]];
+  const recording: [string, number][] = c.quotedRecordingFees !== undefined
+    ? quotedLines(c.quotedRecordingFeeItems, c.quotedRecordingFees, 'Recording (quoted)')
+    : [['Recording', fees.recordingFee]];
   const florida = state === 'FL';
   const taxLines = (named: { name: string; amount: number }[] | undefined, single: [string, number]): [string, number][] =>
     named?.length ? named.map((item) => [tidyTaxName(item.name), item.amount]) : [single];
@@ -370,7 +379,7 @@ export function closingCostLines(result: ComputeScenarioResult, fees: Record<str
     ['Buffer', fees.bufferFee],
     ['Survey', fees.surveyFee],
     ...agent,
-    c.quotedRecordingFees !== undefined ? ['Recording (quoted)', c.quotedRecordingFees] : ['Recording', fees.recordingFee],
+    ...recording,
     ["Lender's title", c.lendersTitle],
     ["Owner's title", c.ownersTitleBuyerSide],
     // A live quote that named its taxes shows each by name; the lists add up to the totals.

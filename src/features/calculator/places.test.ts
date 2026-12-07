@@ -181,3 +181,16 @@ test('a quote that names its taxes shows each one, and one that does not keeps t
   assert.ok(wrong.includes('Transfer tax') && !wrong.includes('Mansion tax'));
   assert.ok(labels().includes('Mortgage tax'));
 });
+
+test('quoted title agent and recording charges are listed by name when the names cover the amount', () => {
+  const named = closingCostLines(true, {
+    titleAgentFeeItems: [{ name: 'Settlement fee', amount: 500 }, { name: 'Title search', amount: 250 }],
+    recordingFeeItems: [{ name: 'Mortgage recording', amount: 50 }],
+  });
+  assert.deepEqual(named.filter(([label]) => ['Settlement fee', 'Title search', 'Mortgage recording'].includes(label)),
+    [['Settlement fee', 500], ['Title search', 250], ['Mortgage recording', 50]]);
+  assert.ok(!named.some(([label]) => /quoted/.test(label)));
+  // Names that do not add up to the amount are not shown: the one quoted line stays.
+  const short = closingCostLines(true, { titleAgentFeeItems: [{ name: 'Settlement fee', amount: 500 }] });
+  assert.deepEqual(short.find(([label]) => label === 'Title agent fees (quoted)'), ['Title agent fees (quoted)', 750]);
+});
