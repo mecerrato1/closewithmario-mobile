@@ -31,12 +31,14 @@ type Props = {
   todaysRate: number;
   onChange: (form: CalculatorForm) => void;
   onEdit: (editing: Editing | null) => void;
+  /** Called with the form once a county is picked, so the screen can ask for a township next. */
+  onCountyPicked?: (form: CalculatorForm) => void;
 };
 
 const NEXT = { price: 'down', down: 'rate', rate: 'tax', tax: 'insurance' } as const;
 const NEXT_LABEL = { price: 'Next: Down', down: 'Next: Rate', rate: 'Next: Taxes', tax: 'Next: Insurance' } as const;
 
-export function EditSheet({ editing, form, result, todaysRate, onChange, onEdit }: Props) {
+export function EditSheet({ editing, form, result, todaysRate, onChange, onEdit, onCountyPicked }: Props) {
   const set = (patch: Partial<CalculatorForm>) => onChange({ ...form, ...patch });
 
   // Leaving the down payment (or the price it depends on) applies the loan type's minimum.
@@ -256,8 +258,10 @@ export function EditSheet({ editing, form, result, todaysRate, onChange, onEdit 
             label={shortCountyName}
             selected={form.county}
             onPick={(county) => {
-              onChange(withCounty(form, county));
+              const next = withCounty(form, county);
+              onChange(next);
               onEdit(null);
+              onCountyPicked?.(next);
             }}
           />
         </Sheet>

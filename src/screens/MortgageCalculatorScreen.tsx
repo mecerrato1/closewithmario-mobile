@@ -19,8 +19,9 @@ import {
   DEFAULT_FORM, LOAN_LABEL, LOAN_TYPES, MIN_DOWN, VA_USAGE_LABEL, downDollars, downPercent, formatMoney, formatNumber,
   runCalculator, withLoanType, withState, yearlyTax, type CalculatorForm,
 } from '../features/calculator/model';
-import { quotesEnabled, stateCodeOf, shortCountyName, stateName, type QuoteScenario } from '../features/calculator/places';
+import { chooseTownship, quotesEnabled, toQuoteCounty, stateCodeOf, shortCountyName, stateName, type QuoteScenario } from '../features/calculator/places';
 import { useQuotes, type QuoteStatus } from '../features/calculator/useQuotes';
+import { loadTownships } from '../features/calculator/quoteApi';
 import {
   MAX_OPTIONS, OPTIONS_KEY, activeOption, addOption, addQuickOptions, compareText, letterOf, optionLabel,
   readOptionSet, removeOption, setActiveForm, singleOption, type Computed, type OptionSet,
@@ -240,6 +241,21 @@ export default function MortgageCalculatorScreen({ onClose, leadScenario, saveTo
   const notFinal = updating || Boolean(missing);
   const assisted = result.dpaTotalAmount > 0;
   const several = set.options.length > 1;
+
+  // Where the county has several townships and none can be picked for the user, the
+  // list opens straight after the county, as the county list does after the state.
+  const latest = useRef({ form, editing });
+  latest.current = { form, editing };
+  const askForTownship = (picked: CalculatorForm) => {
+    if (!quotesOn || viewOnly || picked.state === 'FL' || picked.loanType === 'USDA' || !picked.county) return;
+    void loadTownships(picked.state, toQuoteCounty(picked.county)).then((list) => {
+      if (!list || chooseTownship(list, leadScenario?.lead?.subjectCity) !== null) return;
+      const now = latest.current;
+      // Not if the user has moved on to something else in the meantime.
+      if (now.editing || now.form.state !== picked.state || now.form.county !== picked.county || now.form.township) return;
+      setEditing({ field: 'township' });
+    });
+  };
 
   const copyMessage = (message: string) => {
     Clipboard.setString(message);
@@ -687,6 +703,7 @@ export default function MortgageCalculatorScreen({ onClose, leadScenario, saveTo
           todaysRate={todaysRate}
           onChange={setForm}
           onEdit={setEditing}
+          onCountyPicked={askForTownship}
         />
       ) : null}
       {showBreakdown ? (
