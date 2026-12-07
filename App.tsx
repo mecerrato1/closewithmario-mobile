@@ -2068,6 +2068,17 @@ function LeadsScreen({ onSignOut, session, notificationLead, onNotificationHandl
                     <Image source={GIO.chat} style={styles.gioHeaderImage} resizeMode="contain" />
                   </TouchableOpacity>
                 ) : null}
+                {/* Straight to the leads list with its search box open. */}
+                <TouchableOpacity accessibilityRole="button"
+                  accessibilityLabel="Search leads"
+                  hitSlop={{ top: 10, bottom: 10, left: 8, right: 8 }}
+                  onPress={() => {
+                    setShowLeadSearch(true);
+                    openLeadListWorkspace();
+                  }}
+                >
+                  <Ionicons name="search-outline" size={24} color="#FFFFFF" />
+                </TouchableOpacity>
                 {/* Notification Bell */}
                 <TouchableOpacity accessibilityRole="button"
                   onPress={() => {
