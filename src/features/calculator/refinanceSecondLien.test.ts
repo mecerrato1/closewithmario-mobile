@@ -163,7 +163,7 @@ test('changing a 2nd lien keeps the investor, fees, debts and income set on the 
   frozen(t);
   const record = secondLien.get('investor-loandepot')!;
   const form = { ...lienFormFromRecord(record), amount: 80_000, interestOnly: true };
-  const again = asStored(buildSecondLienRecord({ form, existing: record, now: clock }));
+  const again = asStored(buildSecondLienRecord({ form, existing: record, now: clock })) as Stored;
   assert.equal(again.scenarioData.secondLienAmount, 80_000);
   assert.equal(again.scenarioData.secondLienPaymentType, 'interest_only');
   assert.equal(again.scenarioData.closingFees.investor, 'loanDepot');

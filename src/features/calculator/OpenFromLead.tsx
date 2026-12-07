@@ -6,10 +6,15 @@ import { TouchableOpacity } from '../../components/AppTouchable';
 import { Text } from '../../components/AppText';
 import { Ionicons } from '@expo/vector-icons';
 import type { CrmLeadScope, CrmLeadSummary } from '../leads/crmLeadApi';
-import { isPurchaseRecord } from './leadScenario';
+import { KIND_LABEL, type ScenarioKind } from './session';
+import { getScenarioKind } from '../../lib/websiteMortgage/lib/mortgage/scenarioKind';
 import { fetchLeadScenarios, type LeadScenarioListItem } from './leadScenarioApi';
 import { LeadSearchList, leadListStyles, leadNameOf } from './LeadSearchList';
 import { BLUE, INK, MUTED, Sheet } from './ui';
+
+const NEW_KINDS: [ScenarioKind, string][] = [
+  ['purchase', 'New purchase scenario'], ['refinance', 'New refinance'], ['second_lien', 'New 2nd lien'],
+];
 
 export function OpenFromLead({ scope, assistedLoId, onClose, onOpen, load = fetchLeadScenarios }: {
   scope: CrmLeadScope;
@@ -17,7 +22,8 @@ export function OpenFromLead({ scope, assistedLoId, onClose, onOpen, load = fetc
   onClose: () => void;
   /** The scenario to open, or null to start a new one for the lead. */
   /** `all` is every scenario saved on the lead, to jump between them once one is open. */
-  onOpen: (lead: CrmLeadSummary, scenario: LeadScenarioListItem | null, all: LeadScenarioListItem[]) => void;
+  /** `newKind` says what a new scenario is to be. */
+  onOpen: (lead: CrmLeadSummary, scenario: LeadScenarioListItem | null, all: LeadScenarioListItem[], newKind?: ScenarioKind) => void;
   load?: typeof fetchLeadScenarios;
 }) {
   const [lead, setLead] = useState<CrmLeadSummary | null>(null);
@@ -56,28 +62,23 @@ export function OpenFromLead({ scope, assistedLoId, onClose, onOpen, load = fetc
         <ScrollView style={styles.list}>
           {scenarios.length === 0 ? <Text style={styles.none}>No saved scenarios yet.</Text> : null}
           {scenarios.map((scenario) => {
-            const canOpen = isPurchaseRecord(scenario);
+            const kind = getScenarioKind(scenario);
             return (
-              <TouchableOpacity
-                key={scenario.id}
-                style={styles.row}
-                onPress={() => onOpen(lead, scenario, scenarios)}
-                disabled={!canOpen}
-                accessibilityRole="button"
-                accessibilityState={{ disabled: !canOpen }}
-              >
+              <TouchableOpacity key={scenario.id} style={styles.row} onPress={() => onOpen(lead, scenario, scenarios)} accessibilityRole="button">
                 <View style={styles.rowText}>
-                  <Text style={[styles.name, !canOpen && styles.off]} numberOfLines={1}>{scenario.name || 'Saved scenario'}</Text>
-                  {canOpen ? null : <Text style={styles.note}>Refinance and 2nd lien scenarios open on the website.</Text>}
+                  <Text style={styles.name} numberOfLines={1}>{scenario.name || 'Saved scenario'}</Text>
+                  {kind === 'purchase' ? null : <Text style={styles.note}>{KIND_LABEL[kind]}</Text>}
                 </View>
-                {canOpen ? <Ionicons name="chevron-forward" size={16} color="#CBD5E1" /> : null}
+                <Ionicons name="chevron-forward" size={16} color="#CBD5E1" />
               </TouchableOpacity>
             );
           })}
-          <TouchableOpacity style={styles.row} onPress={() => onOpen(lead, null, scenarios)} accessibilityRole="button">
-            <Ionicons name="add-circle-outline" size={22} color={BLUE} />
-            <View style={styles.rowText}><Text style={[styles.name, styles.add]}>New scenario for this lead</Text></View>
-          </TouchableOpacity>
+          {NEW_KINDS.map(([kind, label]) => (
+            <TouchableOpacity key={kind} style={styles.row} onPress={() => onOpen(lead, null, scenarios, kind)} accessibilityRole="button">
+              <Ionicons name="add-circle-outline" size={22} color={BLUE} />
+              <View style={styles.rowText}><Text style={[styles.name, styles.add]}>{label}</Text></View>
+            </TouchableOpacity>
+          ))}
         </ScrollView>
       )}
     </Sheet>
@@ -92,7 +93,6 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 54, borderBottomWidth: 1, borderBottomColor: '#EEF2F7' },
   rowText: { flex: 1 },
   name: { fontSize: 16, fontWeight: '700', color: INK },
-  off: { color: MUTED },
   add: { color: BLUE },
   note: { fontSize: 12, color: MUTED, marginTop: 1 },
 });

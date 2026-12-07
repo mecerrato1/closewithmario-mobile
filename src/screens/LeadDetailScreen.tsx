@@ -85,6 +85,7 @@ import { searchActiveRealtors } from '../lib/supabase/leadRealtorRoles';
 import { PARTNER_UPDATE_TIMEOUT_MESSAGE, useSendGuard } from '../features/messages/sendGuard';
 import MortgageCalculatorScreen, { type LeadScenarioSession } from './MortgageCalculatorScreen';
 import { formFromRecord, isPurchaseRecord, savedResult } from '../features/calculator/leadScenario';
+import { kindOfNewId, sessionId, siblingOf, type NewScenarioId } from '../features/calculator/session';
 import { Compare } from '../features/calculator/Compare';
 import { ScenarioTextSheet } from '../features/calculator/ScenarioTextSheet';
 import { compareText, type Computed } from '../features/calculator/options';
@@ -2666,8 +2667,8 @@ export function LeadDetailView({
   const [loadingScenarios, setLoadingScenarios] = useState(false);
   const [scenarioError, setScenarioError] = useState<string | null>(null);
   const [scenarioActionKey, setScenarioActionKey] = useState<string | null>(null);
-  // The scenario open in the calculator: one of the saved ones, or 'new'.
-  const [openScenario, setOpenScenario] = useState<LeadScenarioSummary | 'new' | null>(null);
+  // The scenario open in the calculator: one of the saved ones, or a new one of some kind.
+  const [openScenario, setOpenScenario] = useState<LeadScenarioSummary | NewScenarioId | null>(null);
   const [showScenarioCompare, setShowScenarioCompare] = useState(false);
   // The comparison picture waiting to be reviewed and texted.
   const [scenarioPicture, setScenarioPicture] = useState<string | null>(null);
@@ -3257,8 +3258,9 @@ export function LeadDetailView({
 
   const scenarioSession: LeadScenarioSession | null = useMemo(() => {
     if (!openScenario || !record) return null;
-    const saved = openScenario === 'new' ? null : openScenario;
+    const saved = typeof openScenario === 'string' ? null : openScenario;
     return {
+      kind: typeof openScenario === 'string' ? kindOfNewId(openScenario) ?? 'purchase' : undefined,
       leadName: [record.first_name, record.last_name].filter(Boolean).join(' ') || 'Lead',
       scenarioName: saved?.name ?? null,
       existing: saved
@@ -3276,12 +3278,8 @@ export function LeadDetailView({
       },
       leadState: (record as any).subject_state ?? null,
       scenarioId: saved?.id ?? null,
-      siblings: leadScenarios.map((scenario) => ({
-        id: scenario.id,
-        name: scenario.name || 'Saved scenario',
-        canOpen: isPurchaseRecord(scenario),
-      })),
-      onSwitch: (id) => setOpenScenario(leadScenarios.find((scenario) => scenario.id === id) ?? 'new'),
+      siblings: leadScenarios.map(siblingOf),
+      onSwitch: (id) => setOpenScenario(leadScenarios.find((scenario) => scenario.id === id) ?? (kindOfNewId(id) ? (id as NewScenarioId) : 'new')),
       onSave: async (parts, name) => {
         const payload = await fetchCrmApi('/api/leads/scenarios', {
           method: 'POST',
@@ -3525,7 +3523,7 @@ export function LeadDetailView({
         >
           {scenarioSession ? (
             <MortgageCalculatorScreen
-              key={scenarioSession.scenarioId ?? 'new'}
+              key={sessionId(scenarioSession)}
               onClose={() => setOpenScenario(null)}
               leadScenario={scenarioSession}
             />
@@ -3580,7 +3578,12 @@ export function LeadDetailView({
             ) : null}
             <TouchableOpacity
               style={scenarioShareStyles.newScenarioButton}
-              onPress={() => setOpenScenario('new')}
+              onPress={() => Alert.alert('New scenario', undefined, [
+                { text: 'Purchase', onPress: () => setOpenScenario('new') },
+                { text: 'Refinance', onPress: () => setOpenScenario('new:refinance') },
+                { text: '2nd lien', onPress: () => setOpenScenario('new:second_lien') },
+                { text: 'Cancel', style: 'cancel' },
+              ])}
               accessibilityRole="button"
               accessibilityLabel="New scenario"
             >
@@ -3804,8 +3807,6 @@ export function LeadDetailView({
                     )}
                   </View>
 
-                  {/* Refinance and 2nd lien scenarios are not purchase records; the calculator cannot show them. */}
-                  {isPurchaseRecord(scenario) ? (
                   <TouchableOpacity
                     style={scenarioShareStyles.openScenarioButton}
                     onPress={() => setOpenScenario(scenario)}
@@ -3815,7 +3816,6 @@ export function LeadDetailView({
                     <Ionicons name="calculator-outline" size={15} color="#2563EB" />
                     <Text style={scenarioShareStyles.openScenarioText}>Open in calculator</Text>
                   </TouchableOpacity>
-                  ) : null}
 
                   <View style={scenarioShareStyles.metricGrid}>
                     <View style={scenarioShareStyles.metricItem}>

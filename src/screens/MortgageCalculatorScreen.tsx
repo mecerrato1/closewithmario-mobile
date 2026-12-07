@@ -29,9 +29,13 @@ import {
 import {
   buildLeadRecord, formFromRecord, keptFromWebsite, newLeadRecord, runLeadScenario, savedResult, scenarioNameFor, viewOnlyReasons,
   type SavedRecord,
-  isPurchaseRecord,
 } from '../features/calculator/leadScenario';
-import type { PurchaseScenarioRecord, PurchaseScenarioRecordLead } from '../lib/websiteMortgage/lib/mortgage/scenarioRecord';
+import {
+  NEW_SCENARIO, kindOfNewId, kindOfSession, sessionId, siblingOf, type LeadScenarioSession, type ScenarioKind,
+} from '../features/calculator/session';
+import { ScenarioList, ScenarioStrip, scenarioTitleOf } from '../features/calculator/ScenarioSwitcher';
+import RefinanceScenarioScreen from './RefinanceScenarioScreen';
+import SecondLienScenarioScreen from './SecondLienScenarioScreen';
 import { SaveToLead } from '../features/calculator/SaveToLead';
 import { OpenFromLead } from '../features/calculator/OpenFromLead';
 import { leadNameOf } from '../features/calculator/LeadSearchList';
@@ -42,25 +46,7 @@ import { FORM_KEY, LEGACY_KEY } from '../features/calculator/storage';
 import { Ionicons } from '@expo/vector-icons';
 import { BLUE, Chip, INK, LINE, MUTED, PrimaryButton, Row, Segmented, Sheet } from '../features/calculator/ui';
 
-/** One of a lead's saved scenarios, or a new one for that lead. */
-export type LeadScenarioSession = {
-  leadName: string;
-  /** Null for a new scenario. */
-  scenarioName: string | null;
-  /** Null for a new scenario. */
-  existing: SavedRecord | null;
-  lead?: PurchaseScenarioRecordLead;
-  /** The lead's property state, where a new scenario starts. */
-  leadState?: string | null;
-  /** This scenario's id among the lead's saved scenarios. Null for a new one. */
-  scenarioId?: string | null;
-  /** The lead's saved scenarios, this one included, to jump between them. */
-  siblings?: { id: string; name: string; canOpen: boolean }[];
-  /** Opens another of the lead's scenarios, or a new one, in place of this one. */
-  onSwitch?: (id: string) => void;
-  /** Saves to the lead. Rejects with a message to show when it fails. */
-  onSave: (record: PurchaseScenarioRecord, name: string | undefined) => Promise<void>;
-};
+export { NEW_SCENARIO, type LeadScenarioSession };
 
 interface MortgageCalculatorScreenProps {
   onClose: () => void;
@@ -72,9 +58,6 @@ interface MortgageCalculatorScreenProps {
     onOpenLead: (id: string, source: CrmLeadSource) => void;
   };
 }
-
-/** Stands for "a new scenario" where a saved scenario's id is expected. */
-export const NEW_SCENARIO = 'new';
 
 /** A new scenario starts in the lead's state when it has one; otherwise in Florida. */
 function startingForm(leadState?: string | null): CalculatorForm {
@@ -92,7 +75,15 @@ const QUOTE_NOTE: Record<QuoteStatus, { text?: string; warn?: boolean }> = {
   unavailable: { text: 'Live quote not available. Using the built-in estimate.', warn: true },
 };
 
-export default function MortgageCalculatorScreen({ onClose, leadScenario, saveToLead }: MortgageCalculatorScreenProps) {
+/** A lead's refinance or 2nd lien has its own screen; everything else is the purchase calculator. */
+export default function MortgageCalculatorScreen(props: MortgageCalculatorScreenProps) {
+  const kind = props.leadScenario ? kindOfSession(props.leadScenario) : 'purchase';
+  if (kind === 'refinance') return <RefinanceScenarioScreen session={props.leadScenario!} onClose={props.onClose} />;
+  if (kind === 'second_lien') return <SecondLienScenarioScreen session={props.leadScenario!} onClose={props.onClose} />;
+  return <PurchaseCalculator {...props} />;
+}
+
+function PurchaseCalculator({ onClose, leadScenario, saveToLead }: MortgageCalculatorScreenProps) {
   const [showOptions, setShowOptions] = useState(false);
   const [showSaveToLead, setShowSaveToLead] = useState(false);
   const [showOpenFromLead, setShowOpenFromLead] = useState(false);
@@ -235,13 +226,11 @@ export default function MortgageCalculatorScreen({ onClose, leadScenario, saveTo
       { text: 'Leave', style: 'destructive', onPress: onClose },
     ]);
   };
-  const scenarioTitle = leadScenario?.existing ? leadScenario.scenarioName || 'Saved scenario' : 'New scenario';
-  const siblings = leadScenario?.siblings ?? [];
-  const siblingAt = siblings.findIndex((item) => item.id === leadScenario?.scenarioId);
+  const scenarioTitle = leadScenario ? scenarioTitleOf(leadScenario) : '';
   /** Jumps to another of the lead's scenarios, asking first when changes here would be lost. */
   const switchTo = (id: string) => {
     setShowSiblings(false);
-    if (!leadScenario?.onSwitch || id === (leadScenario.scenarioId ?? NEW_SCENARIO)) return;
+    if (!leadScenario?.onSwitch || id === sessionId(leadScenario)) return;
     const go = () => leadScenario.onSwitch?.(id);
     // The list finishes closing before a question or the next scenario appears.
     setTimeout(() => {
@@ -418,22 +407,7 @@ export default function MortgageCalculatorScreen({ onClose, leadScenario, saveTo
         </View>
       </View>
 
-      {leadScenario?.onSwitch ? (
-        <View style={styles.strip}>
-          <TouchableOpacity
-            style={styles.optionPicker}
-            onPress={() => setShowSiblings(true)}
-            accessibilityRole="button"
-            accessibilityLabel={`${scenarioTitle}. Choose another of ${leadScenario.leadName}'s scenarios or start a new one.`}
-          >
-            <Text style={styles.optionName} numberOfLines={1}>{scenarioTitle}</Text>
-            <Text style={styles.optionCount}>
-              {siblingAt >= 0 ? `${siblingAt + 1} of ${siblings.length}` : `${siblings.length} saved`}
-            </Text>
-            <Ionicons name="chevron-down" size={16} color={MUTED} />
-          </TouchableOpacity>
-        </View>
-      ) : null}
+      {leadScenario?.onSwitch ? <ScenarioStrip session={leadScenario} onPress={() => setShowSiblings(true)} /> : null}
       {leadScenario ? (
         viewOnly || kept.length > 0 ? (
           <View style={[styles.leadNote, viewOnly && styles.leadNoteLocked]}>
@@ -701,37 +675,7 @@ export default function MortgageCalculatorScreen({ onClose, leadScenario, saveTo
         </Sheet>
       ) : null}
       {showSiblings && leadScenario ? (
-        <Sheet title={`${leadScenario.leadName}'s scenarios`} onClose={() => setShowSiblings(false)}>
-          <ScrollView>
-            {siblings.map((item, index) => {
-              const on = index === siblingAt;
-              return (
-                <TouchableOpacity
-                  key={item.id}
-                  style={styles.optionRow}
-                  onPress={() => switchTo(item.id)}
-                  disabled={!item.canOpen}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: on, disabled: !item.canOpen }}
-                >
-                  <View style={styles.optionRowText}>
-                    <Text style={[styles.optionRowName, !item.canOpen && styles.optionOff]} numberOfLines={1}>{item.name}</Text>
-                    {item.canOpen ? null : <Text style={styles.optionRowNumbers}>Refinance and 2nd lien scenarios open on the website.</Text>}
-                  </View>
-                  {on ? <Ionicons name="checkmark" size={20} color={BLUE} /> : null}
-                </TouchableOpacity>
-              );
-            })}
-            {leadScenario.existing ? (
-              <TouchableOpacity style={styles.optionRow} onPress={() => switchTo(NEW_SCENARIO)} accessibilityRole="button">
-                <Ionicons name="add-circle-outline" size={22} color={BLUE} />
-                <View style={styles.optionRowText}>
-                  <Text style={[styles.optionRowName, styles.optionAdd]}>New scenario</Text>
-                </View>
-              </TouchableOpacity>
-            ) : null}
-          </ScrollView>
-        </Sheet>
+        <ScenarioList session={leadScenario} onPick={switchTo} onClose={() => setShowSiblings(false)} />
       ) : null}
       {showSaveToLead && saveToLead ? (
         <SaveToLead
@@ -755,10 +699,11 @@ export default function MortgageCalculatorScreen({ onClose, leadScenario, saveTo
           scope={saveToLead.scope}
           assistedLoId={saveToLead.assistedLoId}
           onClose={() => setShowOpenFromLead(false)}
-          onOpen={(lead, picked, all) => {
+          onOpen={(lead, picked, all, newKind) => {
             const field = (value: unknown) => (typeof value === 'string' && value ? value : null);
             setShowOpenFromLead(false);
-            const sessionFor = (scenario: typeof picked): LeadScenarioSession => ({
+            const sessionFor = (scenario: typeof picked, kind: ScenarioKind = 'purchase'): LeadScenarioSession => ({
+              kind,
               leadName: leadNameOf(lead),
               scenarioName: scenario?.name ?? null,
               existing: scenario
@@ -772,20 +717,20 @@ export default function MortgageCalculatorScreen({ onClose, leadScenario, saveTo
               lead: { subjectAddress: field(lead.subject_address), subjectCity: field(lead.subject_city), subjectZipcode: field(lead.subject_zipcode) },
               leadState: field((lead as any).subject_state),
               scenarioId: scenario?.id ?? null,
-              siblings: all.map((item) => ({ id: item.id, name: item.name || 'Saved scenario', canOpen: isPurchaseRecord(item) })),
-              onSwitch: (id) => setFromLead(sessionFor(all.find((item) => item.id === id) ?? null)),
+              siblings: all.map(siblingOf),
+              onSwitch: (id) => setFromLead(sessionFor(all.find((item) => item.id === id) ?? null, kindOfNewId(id) ?? 'purchase')),
               onSave: async (record, name) => {
                 await saveLeadScenario({ leadId: lead.id, source: lead.source, scenarioId: scenario?.id, name, record });
               },
             });
-            setTimeout(() => setFromLead(sessionFor(picked)), 400);
+            setTimeout(() => setFromLead(sessionFor(picked, newKind)), 400);
           }}
         />
       ) : null}
       {leadScenario ? null : (
         <Modal visible={fromLead != null} animationType="slide" presentationStyle="fullScreen" onRequestClose={() => setFromLead(null)}>
           {fromLead ? (
-            <MortgageCalculatorScreen key={fromLead.scenarioId ?? NEW_SCENARIO} onClose={() => setFromLead(null)} leadScenario={fromLead} />
+            <MortgageCalculatorScreen key={sessionId(fromLead)} onClose={() => setFromLead(null)} leadScenario={fromLead} />
           ) : null}
         </Modal>
       )}
