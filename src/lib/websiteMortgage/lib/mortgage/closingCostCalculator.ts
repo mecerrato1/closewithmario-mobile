@@ -47,6 +47,10 @@ export type ExternalStateClosingCosts = {
   /** The named lines behind those two totals, for display. */
   titleAgentFeeItems?: ClosingCostFeeItem[];
   recordingFeeItems?: ClosingCostFeeItem[];
+  /** The named tax lines behind the three tax totals above, for display. Each list adds up to its total. */
+  mortgageTaxItems?: ClosingCostFeeItem[];
+  buyerTransferTaxItems?: ClosingCostFeeItem[];
+  sellerTransferTaxItems?: ClosingCostFeeItem[];
   /**
    * What the quote was priced on. When present, the quote is ignored unless the
    * scenario still has the same county, loan amount and sales price, so a saved
@@ -441,6 +445,12 @@ export type ClosingCostResult = {
   /** Set only when a quote supplied the recording charges in titleBaseFees, with the named lines behind them. */
   quotedRecordingFees?: number;
   quotedRecordingFeeItems?: ClosingCostFeeItem[];
+  /**
+   * Set only when a quote named the tax lines and they add up to the total shown.
+   * The transfer tax lines are the buyer's, plus the seller's when the buyer pays them.
+   */
+  quotedMortgageTaxItems?: ClosingCostFeeItem[];
+  quotedTransferTaxItems?: ClosingCostFeeItem[];
   lendersTitle: number;
   ownersTitleBuyerSide: number;
   governmentFees: number;
@@ -530,6 +540,9 @@ function resolveExternalStateCosts(
     recordingFees: amount(costs.recordingFees),
     titleAgentFeeItems: feeItems(costs.titleAgentFeeItems),
     recordingFeeItems: feeItems(costs.recordingFeeItems),
+    mortgageTaxItems: feeItems(costs.mortgageTaxItems),
+    buyerTransferTaxItems: feeItems(costs.buyerTransferTaxItems),
+    sellerTransferTaxItems: feeItems(costs.sellerTransferTaxItems),
   };
 }
 
@@ -692,6 +705,23 @@ export function calculateClosingCosts(input: ClosingCostInput): ClosingCostResul
   );
   
   const governmentFees = intangibleTax + deedTax;
+
+  // The named tax lines, shown only when they add up to the totals above, so a
+  // quote without names (or with more lines than are kept) shows the single rows.
+  const namedTaxLines = (items: ClosingCostFeeItem[], total: number) =>
+    items.length > 0 && Math.abs(items.reduce((sum, item) => sum + item.amount, 0) - total) < 0.05 ? items : undefined;
+  const quotedMortgageTaxItems = quotedCosts
+    ? namedTaxLines(quotedCosts.mortgageTaxItems ?? [], intangibleTax)
+    : undefined;
+  const quotedTransferTaxItems = quotedCosts
+    ? namedTaxLines(
+        [
+          ...(quotedCosts.buyerTransferTaxItems ?? []),
+          ...(input.buyerPaysSellerTransfer ? quotedCosts.sellerTransferTaxItems ?? [] : []),
+        ],
+        deedTax
+      )
+    : undefined;
   
   // DPA Program Fee
   const dpaProgramFee = input.useDpa && input.dpaProgram
@@ -764,6 +794,8 @@ export function calculateClosingCosts(input: ClosingCostInput): ClosingCostResul
     ...(quotedRecordingFees !== undefined
       ? { quotedRecordingFees, quotedRecordingFeeItems: quotedCosts?.recordingFeeItems ?? [] }
       : {}),
+    ...(quotedMortgageTaxItems ? { quotedMortgageTaxItems } : {}),
+    ...(quotedTransferTaxItems ? { quotedTransferTaxItems } : {}),
     lendersTitle,
     ownersTitleBuyerSide,
     governmentFees,

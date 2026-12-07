@@ -159,3 +159,25 @@ test('a saved form from before other states were offered is Florida, and a quote
   assert.ok(!lines.some(([label]) => label === 'Title search'));
   assert.ok(closingCostLines(false).some(([label]) => label === 'Title search'));
 });
+
+test('a quote that names its taxes shows each one, and one that does not keeps the single lines', () => {
+  const named = readQuote({
+    ...quote,
+    mortgageTaxItems: [{ name: 'MortgageTax', amount: quote.mortgageTax }],
+    buyerTransferTaxItems: [{ name: 'MansionTax', amount: 12000 }, { name: 7, amount: 1 }],
+  }, scenario)!;
+  assert.deepEqual(named.buyerTransferTaxItems, [{ name: 'MansionTax', amount: 12000 }]);
+  assert.equal(readQuote(quote, scenario)!.buyerTransferTaxItems, undefined);
+
+  const labels = (extra?: Record<string, unknown>) => closingCostLines(true, extra).map(([label]) => label);
+  const withNames = labels({
+    buyerTransferTax: 12500,
+    buyerTransferTaxItems: [{ name: 'MansionTax', amount: 12000 }, { name: 'transfer_tax', amount: 500 }],
+    mortgageTaxItems: [{ name: 'MortgageTax', amount: 1164 }],
+  });
+  assert.ok(withNames.includes('Mansion tax') && withNames.includes('Transfer tax') && withNames.includes('Mortgage tax'));
+  // Names that do not add up to the total are not shown.
+  const wrong = labels({ buyerTransferTax: 12500, buyerTransferTaxItems: [{ name: 'MansionTax', amount: 12000 }] });
+  assert.ok(wrong.includes('Transfer tax') && !wrong.includes('Mansion tax'));
+  assert.ok(labels().includes('Mortgage tax'));
+});

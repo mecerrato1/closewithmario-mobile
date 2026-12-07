@@ -344,6 +344,12 @@ export function pressKey(typed: string, key: string, decimals: number): string {
 }
 
 /** Closing-cost lines that add up to the closing-cost total. */
+/** The quote service names tax lines in camel case ("MansionTax"); shown as words ("Mansion tax"), as on the website. */
+export function tidyTaxName(name: string): string {
+  const words = name.trim().replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/[_-]+/g, ' ').replace(/\s+/g, ' ');
+  return words ? words.charAt(0).toUpperCase() + words.slice(1).toLowerCase() : name;
+}
+
 export function closingCostLines(result: ComputeScenarioResult, fees: Record<string, number>, state = 'FL'): [string, number][] {
   const c = result.closingCosts;
   // A live quote brings its own title agent and recording charges, to the cent.
@@ -351,6 +357,8 @@ export function closingCostLines(result: ComputeScenarioResult, fees: Record<str
     ? [['Title agent fees (quoted)', c.quotedTitleAgentFees]]
     : [['Title closing', fees.titleClosingFee], ['Title search', fees.titleSearchFee], ['Endorsements', fees.endorsements]];
   const florida = state === 'FL';
+  const taxLines = (named: { name: string; amount: number }[] | undefined, single: [string, number]): [string, number][] =>
+    named?.length ? named.map((item) => [tidyTaxName(item.name), item.amount]) : [single];
   const lines: [string, number][] = [
     ['Underwriting', fees.underwritingFee],
     ['Processing', fees.processingFee],
@@ -365,8 +373,9 @@ export function closingCostLines(result: ComputeScenarioResult, fees: Record<str
     c.quotedRecordingFees !== undefined ? ['Recording (quoted)', c.quotedRecordingFees] : ['Recording', fees.recordingFee],
     ["Lender's title", c.lendersTitle],
     ["Owner's title", c.ownersTitleBuyerSide],
-    [florida ? 'Intangible tax' : 'Mortgage tax', c.intangibleTax],
-    [florida ? 'Doc stamps / deed tax' : 'Transfer tax', c.deedTax],
+    // A live quote that named its taxes shows each by name; the lists add up to the totals.
+    ...taxLines(c.quotedMortgageTaxItems, [florida ? 'Intangible tax' : 'Mortgage tax', c.intangibleTax]),
+    ...taxLines(c.quotedTransferTaxItems, [florida ? 'Doc stamps / deed tax' : 'Transfer tax', c.deedTax]),
     ['Assistance program fee', c.dpaProgramFee],
     ['USDA guarantee fee', c.usdaCashGuaranteeFee ?? 0],
     ['USDA technology fee', c.usdaTechnologyFee ?? 0],

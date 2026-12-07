@@ -500,6 +500,9 @@ export function buildPurchaseResultSnapshot(input: {
           miBuyoutAmount: closingCostsSnapshot.miBuyoutAmount,
           intangibleTax: closingCostsSnapshot.intangibleTax,
           deedTax: closingCostsSnapshot.deedTax,
+          // Only when a live quote named the tax lines, so older records keep their shape.
+          ...(closingCostsSnapshot.quotedMortgageTaxItems ? { quotedMortgageTaxItems: closingCostsSnapshot.quotedMortgageTaxItems } : {}),
+          ...(closingCostsSnapshot.quotedTransferTaxItems ? { quotedTransferTaxItems: closingCostsSnapshot.quotedTransferTaxItems } : {}),
           dpaProgramFee: closingCostsSnapshot.dpaProgramFee,
           closingCostsTotal: closingCostsSnapshot.closingCostsTotal,
           prepaidTaxes: closingCostsSnapshot.prepaidTaxes,

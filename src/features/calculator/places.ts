@@ -159,6 +159,10 @@ export function readQuote(
     recordingFees,
     titleAgentFeeItems: feeItems(q.titleAgentFeeItems),
     recordingFeeItems: feeItems(q.recordingFeeItems),
+    // The named lines behind the three tax totals, so a mansion tax is shown as one.
+    mortgageTaxItems: feeItems(q.mortgageTaxItems),
+    buyerTransferTaxItems: feeItems(q.buyerTransferTaxItems),
+    sellerTransferTaxItems: feeItems(q.sellerTransferTaxItems),
     buyerTransferTax,
     sellerTransferTax,
     county: scenario.county || '',
