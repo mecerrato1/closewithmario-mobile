@@ -342,7 +342,20 @@ export default function MortgageCalculatorScreen({ onClose, leadScenario, saveTo
               {leadScenario.leadName} · {leadScenario.existing ? leadScenario.scenarioName || 'Saved scenario' : 'New scenario'}
             </Text>
           </View>
-        ) : null}
+        ) : (
+          <View style={styles.leadBar}>
+            <TouchableOpacity
+              style={styles.home}
+              onPress={onClose}
+              hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+              accessibilityRole="button"
+              accessibilityLabel="Back to dashboard"
+            >
+              <Ionicons name="chevron-back" size={16} color="#93C5FD" />
+              <Text style={styles.link}>Home</Text>
+            </TouchableOpacity>
+          </View>
+        )}
         <View style={styles.totals}>
           <View style={styles.payment}>
             <Text style={styles.totalLabel}>Monthly payment</Text>
@@ -762,6 +775,7 @@ const styles = StyleSheet.create({
   content: { padding: 14, gap: 10 },
   inputs: { gap: 10 },
   leadBar: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 8 },
+  home: { flexDirection: 'row', alignItems: 'center', gap: 2 },
   leadTitle: { flex: 1, fontSize: 14, fontWeight: '700', color: '#FFFFFF', textAlign: 'right' },
   leadNote: { backgroundColor: '#EFF6FF', borderBottomWidth: 1, borderBottomColor: '#BFDBFE', paddingHorizontal: 14, paddingVertical: 9 },
   leadNoteLocked: { backgroundColor: '#FEF3C7', borderBottomColor: '#FCD34D' },
