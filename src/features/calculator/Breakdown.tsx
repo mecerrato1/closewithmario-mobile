@@ -11,9 +11,11 @@ import { BLUE, INK, LINE, MUTED, PrimaryButton } from './ui';
 
 type Line = [label: string, amount: number, negative?: boolean];
 
-export function Breakdown({ form, result, onClose, onCopy, onText }: {
+export function Breakdown({ form, result, updating, onClose, onCopy, onText }: {
   form: CalculatorForm;
   result: CalculatorResult;
+  /** A live quote is on its way: closing costs and the total are about to change. */
+  updating?: boolean;
   onClose: () => void;
   onCopy: () => void;
   onText: () => void;
@@ -56,10 +58,10 @@ export function Breakdown({ form, result, onClose, onCopy, onText }: {
     </View>
   );
 
-  const total = (label: string, amount: number) => (
+  const total = (label: string, amount: number, dim?: boolean) => (
     <View style={[styles.row, styles.border]}>
       <Text style={styles.totalLabel}>{label}</Text>
-      <Text style={styles.totalValue}>{formatMoney(amount, true)}</Text>
+      <Text style={[styles.totalValue, dim && styles.dim]}>{formatMoney(amount, true)}</Text>
     </View>
   );
 
@@ -104,8 +106,9 @@ export function Breakdown({ form, result, onClose, onCopy, onText }: {
             {costs.discountPointsAmount > 0 ? line(['Discount points', costs.discountPointsAmount], 1) : null}
             {(costs.mortgageRoundingCash ?? 0) > 0 ? line(['Loan rounding', costs.mortgageRoundingCash ?? 0], 1) : null}
             {credits.map((entry) => line(entry, 1))}
-            {total('Total', costs.cashToClose)}
+            {total('Total', costs.cashToClose, updating)}
           </View>
+          {updating ? <Text style={styles.updating}>Updating with a live title and tax quote. Closing costs and the total will change in a few seconds.</Text> : null}
 
           {form.state === 'FL' ? null : (
             <Text style={[styles.disclaimer, { marginTop: 0, marginBottom: 14 }]}>{costs.formulaStatusLabel}. {costs.formulaStatusDetail}</Text>
@@ -129,8 +132,8 @@ export function Breakdown({ form, result, onClose, onCopy, onText }: {
           </Text>
         </ScrollView>
         <View style={styles.footer}>
-          <PrimaryButton ghost label="Copy" onPress={onCopy} flex={0.6} />
-          <PrimaryButton label="Text to borrower" onPress={onText} />
+          <PrimaryButton ghost label="Copy" onPress={onCopy} flex={0.6} disabled={updating} />
+          <PrimaryButton label={updating ? 'Updating…' : 'Text to borrower'} onPress={onText} disabled={updating} />
         </View>
       </View>
     </Modal>
@@ -155,6 +158,8 @@ const styles = StyleSheet.create({
   credit: { color: '#047857' },
   totalLabel: { fontSize: 15, fontWeight: '800', color: INK },
   totalValue: { fontSize: 17, fontWeight: '800', color: INK },
+  dim: { opacity: 0.35 },
+  updating: { fontSize: 13, lineHeight: 18, color: '#92400E', marginTop: 8, marginHorizontal: 4 },
   disclaimer: { fontSize: 12, lineHeight: 17, color: MUTED, marginTop: 10, marginHorizontal: 4 },
   footer: { flexDirection: 'row', gap: 10, paddingHorizontal: 14, paddingTop: 10, paddingBottom: sheetBottom(30, 14), backgroundColor: '#FFFFFF', borderTopWidth: 1, borderTopColor: LINE },
 });

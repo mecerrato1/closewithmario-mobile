@@ -4,7 +4,7 @@
 // Up to seven versions of the estimate ("options") are kept on the device and compared.
 // Opened from a lead, it edits one of the lead's saved scenarios instead (leadScenario).
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, Clipboard, Linking, Modal, Platform, ScrollView, StyleSheet, Switch, View } from 'react-native';
+import { ActivityIndicator, Alert, Clipboard, Linking, Modal, Platform, ScrollView, StyleSheet, Switch, View } from 'react-native';
 import { hapticError, hapticSuccess } from '../lib/haptics';
 import { TouchableOpacity } from '../components/AppTouchable';
 import { Text } from '../components/AppText';
@@ -170,7 +170,7 @@ export default function MortgageCalculatorScreen({ onClose, leadScenario, saveTo
   const quotes = useQuotes(quoteScenarios, quotesOn);
   // Null keeps a saved quote for another township from being used while a new one loads.
   const quoteFor = (index: number) => (quoteScenarios[index] ? quotes[index].outcome?.costs ?? null : undefined);
-  const quoteSignature = quotes.map((quote, index) => `${quoteScenarios[index] ? 1 : 0}${quote.outcome?.costs?.retrievedAt ?? ''}`).join('|');
+  const quoteSignature = quotes.map((quote, index) => `${quoteScenarios[index] ? 1 : 0}${quote.status}${quote.outcome?.costs?.retrievedAt ?? ''}`).join('|');
   const computed: Computed[] = useMemo(
     () => set.options.map((option, index) => {
       const quote = quoteFor(index);
@@ -179,6 +179,8 @@ export default function MortgageCalculatorScreen({ onClose, leadScenario, saveTo
       return {
         option,
         form: option.form,
+        // The closing costs shown are about to be replaced by the quote.
+        updating: quote === null && quotes[index].status === 'loading',
         result: leadRecord
           ? runLeadScenario(option.form, marketRate, leadRecord, quote)
           : runCalculator(option.form, option.form.customRate ?? marketRate, undefined, quote),
@@ -226,6 +228,9 @@ export default function MortgageCalculatorScreen({ onClose, leadScenario, saveTo
   const township = quote.outcome?.township ?? form.township;
   const askTownship = outsideFlorida && !viewOnly && (townships.length > 1 || Boolean(form.township));
   const cashToClose = result.closingCosts.cashToClose;
+  const updating = Boolean(computed[activeIndex].updating);
+  // Nothing is copied, texted or saved with a number that is about to change.
+  const anyUpdating = computed.some((item) => item.updating);
   const assisted = result.dpaTotalAmount > 0;
   const several = set.options.length > 1;
 
@@ -321,8 +326,18 @@ export default function MortgageCalculatorScreen({ onClose, leadScenario, saveTo
             <Text style={styles.paymentValue} numberOfLines={1} adjustsFontSizeToFit>{formatMoney(result.totalPayment)}</Text>
           </View>
           <View style={styles.cash}>
-            <Text style={styles.totalLabel}>Cash to close</Text>
-            <Text style={styles.cashValue} numberOfLines={1} adjustsFontSizeToFit>{formatMoney(cashToClose)}</Text>
+            <View style={styles.cashLabel} accessibilityLiveRegion="polite">
+              {updating ? <ActivityIndicator size="small" color="#FCD34D" style={styles.cashSpinner} /> : null}
+              <Text style={[styles.totalLabel, updating && styles.updatingLabel]}>{updating ? 'Cash to close · updating' : 'Cash to close'}</Text>
+            </View>
+            <Text
+              style={[styles.cashValue, updating && styles.cashValueUpdating]}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              accessibilityLabel={updating ? `${formatMoney(cashToClose)}, updating with a live quote` : undefined}
+            >
+              {formatMoney(cashToClose)}
+            </Text>
           </View>
         </View>
         <Text style={styles.parts}>{parts}</Text>
@@ -523,17 +538,17 @@ export default function MortgageCalculatorScreen({ onClose, leadScenario, saveTo
           <PrimaryButton ghost label="Close" onPress={close} flex={viewOnly ? 1 : 0.6} />
           {viewOnly ? null : (
             <PrimaryButton
-              label={saving ? 'Saving…' : waitingForRate ? 'Loading rate…' : 'Save to lead'}
+              label={saving ? 'Saving…' : waitingForRate ? 'Loading rate…' : updating ? 'Updating quote…' : 'Save to lead'}
               onPress={save}
-              disabled={saving || waitingForRate || (Boolean(leadScenario.existing) && !changed)}
+              disabled={saving || waitingForRate || updating || (Boolean(leadScenario.existing) && !changed)}
             />
           )}
         </View>
       ) : (
         <View style={styles.footer}>
-          <PrimaryButton ghost label="Copy" onPress={copy} flex={0.6} />
-          {saveToLead ? <PrimaryButton ghost label="Save to lead" onPress={() => setShowSaveToLead(true)} flex={0.9} /> : null}
-          <PrimaryButton label={saveToLead ? 'Text' : 'Text to borrower'} onPress={text} />
+          <PrimaryButton ghost label="Copy" onPress={copy} flex={0.6} disabled={updating} />
+          {saveToLead ? <PrimaryButton ghost label="Save to lead" onPress={() => setShowSaveToLead(true)} flex={0.9} disabled={anyUpdating} /> : null}
+          <PrimaryButton label={updating ? 'Updating…' : saveToLead ? 'Text' : 'Text to borrower'} onPress={text} disabled={updating} />
         </View>
       )}
 
@@ -558,7 +573,7 @@ export default function MortgageCalculatorScreen({ onClose, leadScenario, saveTo
                   <View style={styles.optionRowText}>
                     <Text style={styles.optionRowName} numberOfLines={1}>{optionLabel(item.form)}</Text>
                     <Text style={styles.optionRowNumbers} numberOfLines={1}>
-                      {formatMoney(item.result.totalPayment)}/mo · {formatMoney(item.result.closingCosts.cashToClose)} to close
+                      {formatMoney(item.result.totalPayment)}/mo · {item.updating ? 'cash to close updating…' : `${formatMoney(item.result.closingCosts.cashToClose)} to close`}
                     </Text>
                   </View>
                   {on ? <Ionicons name="checkmark" size={20} color={BLUE} /> : null}
@@ -666,7 +681,7 @@ export default function MortgageCalculatorScreen({ onClose, leadScenario, saveTo
         />
       ) : null}
       {showBreakdown ? (
-        <Breakdown form={form} result={result} onClose={() => setShowBreakdown(false)} onCopy={copy} onText={text} />
+        <Breakdown form={form} result={result} updating={updating} onClose={() => setShowBreakdown(false)} onCopy={copy} onText={text} />
       ) : null}
       {showCompare ? (
         <Compare
@@ -696,6 +711,10 @@ const styles = StyleSheet.create({
   totalLabel: { fontSize: 12, color: '#B6C2D6' },
   paymentValue: { fontSize: 38, fontWeight: '800', color: '#FFFFFF', letterSpacing: -1 },
   cashValue: { fontSize: 24, fontWeight: '700', color: '#FFFFFF', marginBottom: 5 },
+  cashValueUpdating: { opacity: 0.4 },
+  cashLabel: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end' },
+  cashSpinner: { transform: [{ scale: 0.7 }], marginRight: 2 },
+  updatingLabel: { color: '#FCD34D', fontWeight: '600' },
   parts: { fontSize: 12, color: '#CBD5E1', marginTop: 4 },
   headerFoot: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', gap: 10 },
   link: { fontSize: 13, fontWeight: '700', color: '#93C5FD' },
