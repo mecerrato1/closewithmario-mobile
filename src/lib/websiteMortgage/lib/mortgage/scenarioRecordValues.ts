@@ -42,3 +42,16 @@ export function getMinimumScenarioDownPaymentPct(loanType: LoanType) {
   if (loanType === 'Jumbo') return 0;
   return 3;
 }
+
+/** The month and year of the first payment the Scenario Builder suggests: two months out. */
+export function getDefaultFirstPayment(now: Date) {
+  const date = new Date(now.getTime());
+  date.setMonth(date.getMonth() + 2);
+  date.setDate(1);
+  return { month: date.getMonth() + 1, year: date.getFullYear() };
+}
+
+/** November taxes: this year's bill until October, then next year's. */
+export function getDefaultTaxDueYear(now: Date) {
+  return now.getMonth() + 1 >= 10 ? now.getFullYear() + 1 : now.getFullYear();
+}

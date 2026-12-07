@@ -23,6 +23,10 @@ const ENTRIES = [
   'src/lib/mortgage/computeScenario.ts',
   'src/lib/mortgage/scenarioRecord.ts',
   'src/lib/mortgage/quickScenarioValues.ts',
+  'src/lib/mortgage/refinanceRecord.ts',
+  'src/lib/mortgage/secondLienRecord.ts',
+  'src/lib/mortgage/secondLienScenario.ts',
+  'src/lib/mortgage/scenarioKind.ts',
   'src/data/broward-hpa.json',
 ];
 const TEST_DATA = [
@@ -30,6 +34,8 @@ const TEST_DATA = [
   'src/lib/mortgage/__fixtures__/scenario-golden.json',
   'src/lib/mortgage/scenarioRecordGoldenCases.fixture.ts',
   'src/lib/mortgage/__fixtures__/scenario-record-golden.json',
+  'src/lib/mortgage/refinanceSecondLienGoldenCases.fixture.ts',
+  'src/lib/mortgage/__fixtures__/refinance-second-lien-record-golden.json',
 ];
 const exists = (path) => (worktree ? existsSync(join(repo, path)) : tracked.has(path));
 const read = (path) => (worktree ? readFileSync(join(repo, path), 'utf8') : git('show', `${ref}:${path}`));

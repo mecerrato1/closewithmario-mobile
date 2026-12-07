@@ -28,6 +28,8 @@ import type {
 import { supportsTemporaryBuydown } from './temporaryBuydown';
 import {
   DEFAULT_MCC_MONTHLY_INCOME,
+  getDefaultFirstPayment,
+  getDefaultTaxDueYear,
   getFiniteNumber,
   getLoanTypeValue,
   getMinimumScenarioDownPaymentPct,
@@ -732,19 +734,6 @@ export type PurchaseScenarioDefaults = Required<PurchaseScenarioInputs> & {
   options: PurchaseOptionsInput &
     Required<Pick<PurchaseOptionsInput, 'taxDueMonth' | 'taxDueYear' | 'firstPaymentMonth' | 'firstPaymentYear'>>;
 };
-
-/** The month and year of the first payment the Scenario Builder suggests: two months out. */
-function getDefaultFirstPayment(now: Date) {
-  const date = new Date(now.getTime());
-  date.setMonth(date.getMonth() + 2);
-  date.setDate(1);
-  return { month: date.getMonth() + 1, year: date.getFullYear() };
-}
-
-/** November taxes: this year's bill until October, then next year's. */
-function getDefaultTaxDueYear(now: Date) {
-  return now.getMonth() + 1 >= 10 ? now.getFullYear() + 1 : now.getFullYear();
-}
 
 /**
  * The six input groups the Scenario Builder starts a blank purchase scenario with when
