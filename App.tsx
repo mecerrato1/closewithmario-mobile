@@ -2677,11 +2677,11 @@ function LeadsScreen({ onSignOut, session, notificationLead, onNotificationHandl
 
         {showListControls && searchOpen && (
           <View style={styles.leadsSearchField}>
-            <Ionicons name="search-outline" size={17} color="#94A3B8" />
+            <Ionicons name="search-outline" size={19} color="#475569" />
             <TextInput
               style={styles.leadsSearchInput}
               placeholder="Search leads (2+ characters)"
-              placeholderTextColor="#94A3B8"
+              placeholderTextColor="#64748B"
               value={searchQuery}
               onChangeText={(text) => {
                 // Keep the current tab if typing starts before the first page loads.
@@ -2696,7 +2696,7 @@ function LeadsScreen({ onSignOut, session, notificationLead, onNotificationHandl
               blurOnSubmit
             />
             {leadDirectory.searching && (
-              <ActivityIndicator size="small" color="#93C5FD" accessibilityLabel="Searching leads" />
+              <ActivityIndicator size="small" color="#2563EB" accessibilityLabel="Searching leads" />
             )}
           </View>
         )}
