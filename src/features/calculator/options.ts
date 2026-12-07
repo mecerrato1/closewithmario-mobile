@@ -13,7 +13,18 @@ export const OPTIONS_KEY = '@mortgage_calculator_options_v1';
 export type Option = { id: string; form: CalculatorForm };
 export type OptionSet = { activeId: string; options: Option[] };
 /** `updating` is set while a live quote that will change the closing costs is still on its way. */
-export type Computed = { option: Option; form: CalculatorForm; result: CalculatorResult; updating?: boolean };
+export type Computed = {
+  option: Option;
+  form: CalculatorForm;
+  result: CalculatorResult;
+  updating?: boolean;
+  /** The place is half chosen: closing costs mean nothing until this is picked. */
+  missing?: 'county' | 'township';
+};
+
+/** What stands in for closing costs and cash to close while they cannot be trusted. */
+export const notReady = ({ updating, missing }: Pick<Computed, 'updating' | 'missing'>) =>
+  missing ? `Choose ${missing}` : updating ? UPDATING : null;
 
 export const UPDATING = 'Updating…';
 
@@ -219,12 +230,12 @@ export function compareRows(items: Computed[]): CompareRow[] {
 
     { kind: 'section', title: 'AT CLOSING' },
     value('Down payment', ({ result }) => money(result.closingCosts.downPayment)),
-    value('Closing costs', ({ result, updating }) => (updating ? UPDATING : money(result.closingCosts.closingCostsTotal))),
+    value('Closing costs', (item) => notReady(item) ?? money(item.result.closingCosts.closingCostsTotal)),
     value('Prepaids', ({ result }) => money(result.closingCosts.prepaidsTotal)),
     any(({ result }) => result.closingCosts.discountPointsAmount) && value('Points', ({ result }) => orDash(result.closingCosts.discountPointsAmount)),
     any(({ result }) => result.closingCosts.dpaCredit) && value('Assistance', ({ result }) => credit(result.closingCosts.dpaCredit)),
     any(({ result }) => result.closingCosts.sellerCredit) && value('Seller credit', ({ result }) => credit(result.closingCosts.sellerCredit)),
-    value('Cash to close', ({ result, updating }) => (updating ? UPDATING : money(result.closingCosts.cashToClose)), true),
+    value('Cash to close', (item) => notReady(item) ?? money(item.result.closingCosts.cashToClose), true),
   ];
   return rows.filter((row): row is CompareRow => Boolean(row));
 }

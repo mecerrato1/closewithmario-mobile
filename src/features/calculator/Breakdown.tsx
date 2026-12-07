@@ -11,11 +11,13 @@ import { BLUE, INK, LINE, MUTED, PrimaryButton } from './ui';
 
 type Line = [label: string, amount: number, negative?: boolean];
 
-export function Breakdown({ form, result, updating, onClose, onCopy, onText }: {
+export function Breakdown({ form, result, updating, missing, onClose, onCopy, onText }: {
   form: CalculatorForm;
   result: CalculatorResult;
   /** A live quote is on its way: closing costs and the total are about to change. */
   updating?: boolean;
+  /** The place is half chosen, so the closing costs are not final. */
+  missing?: 'county' | 'township';
   onClose: () => void;
   onCopy: () => void;
   onText: () => void;
@@ -106,9 +108,10 @@ export function Breakdown({ form, result, updating, onClose, onCopy, onText }: {
             {costs.discountPointsAmount > 0 ? line(['Discount points', costs.discountPointsAmount], 1) : null}
             {(costs.mortgageRoundingCash ?? 0) > 0 ? line(['Loan rounding', costs.mortgageRoundingCash ?? 0], 1) : null}
             {credits.map((entry) => line(entry, 1))}
-            {total('Total', costs.cashToClose, updating)}
+            {total('Total', costs.cashToClose, updating || Boolean(missing))}
           </View>
-          {updating ? <Text style={styles.updating}>Updating with a live title and tax quote. Closing costs and the total will change in a few seconds.</Text> : null}
+          {missing ? <Text style={styles.updating}>Choose the {missing} to finish. Closing costs and the total are not final until then.</Text> : null}
+          {updating && !missing ? <Text style={styles.updating}>Updating with a live title and tax quote. Closing costs and the total will change in a few seconds.</Text> : null}
 
           {form.state === 'FL' ? null : (
             <Text style={[styles.disclaimer, { marginTop: 0, marginBottom: 14 }]}>{costs.formulaStatusLabel}. {costs.formulaStatusDetail}</Text>
@@ -132,8 +135,8 @@ export function Breakdown({ form, result, updating, onClose, onCopy, onText }: {
           </Text>
         </ScrollView>
         <View style={styles.footer}>
-          <PrimaryButton ghost label="Copy" onPress={onCopy} flex={0.6} disabled={updating} />
-          <PrimaryButton label={updating ? 'Updating…' : 'Text to borrower'} onPress={onText} disabled={updating} />
+          <PrimaryButton ghost label="Copy" onPress={onCopy} flex={0.6} disabled={updating || Boolean(missing)} />
+          <PrimaryButton label={missing ? `Choose ${missing}` : updating ? 'Updating…' : 'Text to borrower'} onPress={onText} disabled={updating || Boolean(missing)} />
         </View>
       </View>
     </Modal>

@@ -41,8 +41,8 @@ export function Compare({ items, activeId, typedTax, names, title, textLabel, pi
 }) {
   const picture = useRef<ComparisonPictureHandle>(null);
   const [preparing, setPreparing] = useState(false);
-  // A live quote is still on its way for one of the columns.
-  const updating = items.some((item) => item.updating);
+  // A column is waiting on a live quote, or on a county or township to be chosen.
+  const updating = items.some((item) => item.updating || item.missing);
   const textPicture = async () => {
     if (preparing || !picture.current) return;
     setPreparing(true);
@@ -165,7 +165,7 @@ export function Compare({ items, activeId, typedTax, names, title, textLabel, pi
           <PrimaryButton ghost={Boolean(onText || onTextPicture)} label="Copy" onPress={onCopy} flex={onText || onTextPicture ? 0.6 : 1} disabled={updating} />
           {onTextPicture ? (
             <PrimaryButton label={preparing ? 'Making picture…' : textLabel ?? 'Text to borrower'} onPress={textPicture} disabled={preparing || updating} />
-          ) : onText ? <PrimaryButton label={updating ? 'Updating…' : textLabel ?? 'Text to borrower'} onPress={onText} disabled={updating} /> : null}
+          ) : onText ? <PrimaryButton label={updating ? 'Not ready…' : textLabel ?? 'Text to borrower'} onPress={onText} disabled={updating} /> : null}
         </View>
 
         {quick ? (
