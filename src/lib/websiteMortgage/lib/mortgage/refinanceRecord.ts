@@ -533,7 +533,9 @@ function readGroups(record: RefinanceScenarioRecordParts | null | undefined, now
       interestRate: getFiniteNumber(scenarioData.interestRate) ?? 0,
       termYears: loanType === 'USDA' ? 30 : (termYears && termYears > 0 ? termYears : 30),
       creditScore: getFiniteNumber(scenarioData.creditScore) ?? 740,
-      discountPoints: getFiniteNumber(scenarioData.discountPoints) ?? 0,
+      // An XML import keeps its points with the purchase settings, so look there when the
+      // refinance has none of its own. A saved value, including 0, wins.
+      discountPoints: getFiniteNumber(scenarioData.discountPoints) ?? getFiniteNumber(calculatorState.discountPoints) ?? 0,
     },
     program: {
       interestOnly: scenarioData.interestOnly === true || calculatorState.interestOnly === true,
@@ -769,7 +771,7 @@ export function getRefinanceScenarioFeatures(
     customLoanLtvMode: scenarioData.customLoanInputMode === 'ltv',
     interestOnly: scenarioData.interestOnly === true || scenarioData.paymentType === 'interest_only',
     waivedEscrows: scenarioData.waiveEscrows === true,
-    discountPoints: (getFiniteNumber(scenarioData.discountPoints) ?? 0) !== 0,
+    discountPoints: (getFiniteNumber(scenarioData.discountPoints) ?? getFiniteNumber(calculatorState.discountPoints) ?? 0) !== 0,
     floodInsurance: (getFiniteNumber(scenarioData.annualFloodIns) ?? 0) > 0,
     customFees: Object.keys(fees).some((key) => fees[key] !== defaults[key]),
     closingCostOverrides: overridden('lendersTitleOverride') || overridden('intangibleTaxOverride') || overridden('deedTaxOverride'),

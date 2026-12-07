@@ -67,19 +67,10 @@ export type RefiForm = {
   vaUsage: VaUsage;
 };
 
-/**
- * The record's answers. An imported scenario keeps its discount points with the purchase
- * settings (calculatorState) and has none of its own; the website's screen reads them from
- * there, so this does too.
- */
+/** The record's answers, as the website's shared reader gives them. */
 const groupsOf = (record: RefiRecord, options?: { now?: Date }): Groups => {
   const groups = getRefinanceInputsFromRecord(record, options);
   if (!groups) throw new Error('This is not a refinance scenario.');
-  const data = part(record.scenarioData);
-  const imported = part(data.calculatorState).discountPoints;
-  if (data.discountPoints === undefined && typeof imported === 'number' && Number.isFinite(imported)) {
-    return { ...groups, loan: { ...groups.loan, discountPoints: imported } };
-  }
   return groups;
 };
 
