@@ -35,7 +35,7 @@ export const REFI_TYPE_LABEL: Record<RefinanceType, string> = {
   rateAndTerm: 'Rate and term',
   cashout: 'Cash-out, maximum',
   specificAmount: 'Cash-out, set amount',
-  customLoanAmount: 'Set loan amount',
+  customLoanAmount: 'Custom loan amount',
 };
 export const REFI_TYPES = Object.keys(REFI_TYPE_LABEL) as RefinanceType[];
 
