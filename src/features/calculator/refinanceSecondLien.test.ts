@@ -189,3 +189,21 @@ test('a new 2nd lien starts as the website starts one and warns over the limit',
   assert.equal(secondLienName({ subjectAddress: '1 Example Way' }), '1 Example Way 2nd Lien');
   assert.match(lienNotes(runSecondLien(lienFormFromRecord(blank), blank))[0], /Enter the 2nd lien amount/);
 });
+
+test('an imported refinance with answers but no totals opens for editing with worked-out numbers', () => {
+  const record = {
+    id: 'imported', name: 'Imported from XML', borrowerInputs: {}, qualificationState: {}, resultSnapshot: {},
+    scenarioData: {
+      scenarioKind: 'refinance', refinanceType: 'custom', loanType: 'Conventional', propertyState: 'NY', county: 'Kings',
+      propertyValue: 650000, salesPrice: 650000, customLoanAmount: 367601, loanAmount: 367601, interestRate: 7.25, termYears: 30,
+      creditScore: 750, annualTax: 9000, annualIns: 2400, monthlyHoa: 0, downPaymentPct: 0, financedFeeRate: 0,
+      calculatorState: { discountPoints: 0, sellerCredit: 0, sellerCreditType: 'amount', useDpa: false, xmlImport: { file: 'loan.xml' } },
+    },
+  } as unknown as Parameters<typeof savedRefinance>[0];
+  assert.deepEqual(refinanceViewOnlyReasons(record), []);
+  const { result } = savedRefinance(record);
+  assert.ok(Number.isFinite(result.totalMonthlyPayment) && result.totalMonthlyPayment > 0);
+  assert.ok(Number.isFinite(result.cashToClose));
+  const again = asStored(buildRefinanceRecord({ form: refiFormFromRecord(record), marketRate: 0, existing: record, now: clock })) as unknown as Stored;
+  assert.deepEqual(again.scenarioData.calculatorState.xmlImport, { file: 'loan.xml' });
+});

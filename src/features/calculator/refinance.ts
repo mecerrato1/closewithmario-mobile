@@ -173,6 +173,10 @@ export function runRefinance(form: RefiForm, marketRate: number, existing: RefiR
 export function savedRefinance(record: RefiRecord): RefiRun {
   const data = part(record.scenarioData);
   const groups = { ...groupsOf(record), taxEstimated: false, insEstimated: false };
+  // Imported scenarios hold the answers but no totals: work them out as the website does on opening.
+  if (typeof data.totalMonthlyPayment !== 'number' || !Number.isFinite(data.totalMonthlyPayment)) {
+    return { groups, result: computeRefinanceScenario(buildRefinanceComputeInputs(groups)) };
+  }
   const result = {
     ...data,
     qualified: true,
@@ -205,6 +209,10 @@ function sorted(value: unknown): unknown {
  * Why a saved refinance opens for viewing only. Empty when opening it and saving it
  * unchanged leaves everything that was entered exactly as it was.
  */
+/** Every saved setting is still there with the same value; settings the save adds at their defaults are fine. */
+const keptAsSaved = (after: Part, before: Part) =>
+  Object.keys(before).every((key) => JSON.stringify(sorted(after[key])) === JSON.stringify(sorted(before[key])));
+
 export function refinanceViewOnlyReasons(record: RefiRecord): string[] {
   const data = part(record.scenarioData);
   if (data.loanType === 'USDA') return ['USDA refinances are edited on the website.'];
@@ -217,7 +225,7 @@ export function refinanceViewOnlyReasons(record: RefiRecord): string[] {
     const again = stored(buildRefinanceRecord({ form: refiFormFromRecord(record), marketRate: 0, existing: record, now }));
     const same = JSON.stringify(sorted(getRefinanceInputsFromRecord(again, { now })))
       === JSON.stringify(sorted(getRefinanceInputsFromRecord(stored(record), { now })))
-      && JSON.stringify(sorted(part(again.scenarioData).calculatorState)) === JSON.stringify(sorted(stored(part(data.calculatorState))));
+      && keptAsSaved(part(part(again.scenarioData).calculatorState), stored(part(data.calculatorState)));
     return same ? [] : ['It uses settings the app cannot show yet. Edit it on the website.'];
   } catch {
     return ['It could not be read. Edit it on the website.'];
