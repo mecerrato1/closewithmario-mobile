@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  US_STATES, buildQuoteRequest, chooseTownship, quotesEnabled, readQuote, shortCountyName, stateCodeOf, stateCostNote,
+  US_STATES, buildQuoteRequest, chooseTownship, quotesEnabled, readQuote, shortCountyName, stateCodeOf, stateCostNote, floridaStandInNote,
   toQuoteCounty, type QuoteScenario,
 } from './places';
 import { fetchCounties, loadQuote, resetQuoteCachesForTests, type Post } from './quoteApi';
@@ -203,4 +203,14 @@ test('only the lines a live quote supplied are marked live', () => {
   assert.ok(live.includes('Settlement fee') && live.includes('Mortgage Fee') && live.includes("Lender's title"));
   assert.ok(!live.includes('Underwriting') && !live.includes('Appraisal') && !live.includes('Survey'));
   assert.deepEqual(liveCostLabels(false), []);
+});
+
+test('the quote note says when title and taxes are Florida stand-ins', () => {
+  assert.match(floridaStandInNote('needs_township', 'NY'), /Until then, title and taxes are Florida estimates/);
+  assert.match(floridaStandInNote('loading', 'NY'), /Florida estimates/);
+  assert.match(floridaStandInNote('unavailable', 'NY'), /may be well off/);
+  // A state with its own formulas, a quote that arrived, and Florida itself need no warning.
+  assert.equal(floridaStandInNote('needs_township', 'GA'), '');
+  assert.equal(floridaStandInNote('quoted', 'NY'), '');
+  assert.equal(floridaStandInNote('loading', 'FL'), '');
 });

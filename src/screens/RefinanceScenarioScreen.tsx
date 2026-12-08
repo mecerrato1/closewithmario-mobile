@@ -10,7 +10,7 @@ import { EditSheet } from '../features/calculator/EditSheet';
 import {
   CREDIT_BANDS, DEFAULT_FORM, LOAN_LABEL, TERMS, VA_USAGE_LABEL, formatMoney, formatNumber, type VaUsage,
 } from '../features/calculator/model';
-import { chooseTownship, quotesEnabled, shortCountyName, stateCodeOf, stateName, toQuoteCounty } from '../features/calculator/places';
+import { chooseTownship, floridaStandInNote, quotesEnabled, shortCountyName, stateCodeOf, stateName, toQuoteCounty } from '../features/calculator/places';
 import { loadTownships } from '../features/calculator/quoteApi';
 import { buildRefinanceComputeInputs } from '../lib/websiteMortgage/lib/mortgage/refinanceRecord';
 import {
@@ -356,7 +356,9 @@ export default function RefinanceScenarioScreen({ session, onClose }: { session:
 
       {outsideFlorida ? (
         <Text style={[frameStyles.quoteNote, (QUOTE_NOTE[quoteStatus].warn || (quoteStatus === 'off' && result.closingCosts.formulaStatus !== 'reviewed')) && frameStyles.quoteNoteWarn]}>
-          {QUOTE_NOTE[quoteStatus].text ?? `${result.closingCosts.formulaStatusLabel}. ${result.closingCosts.formulaStatusDetail}`}
+          {QUOTE_NOTE[quoteStatus].text
+            ? `${QUOTE_NOTE[quoteStatus].text}${floridaStandInNote(quoteStatus, form.state)}`
+            : `${result.closingCosts.formulaStatusLabel}. ${result.closingCosts.formulaStatusDetail}`}
         </Text>
       ) : null}
 

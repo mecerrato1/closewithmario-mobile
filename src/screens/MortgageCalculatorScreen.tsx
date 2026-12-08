@@ -19,7 +19,7 @@ import {
   DEFAULT_FORM, LOAN_LABEL, LOAN_TYPES, MIN_DOWN, VA_USAGE_LABEL, downDollars, downPercent, formatMoney, formatNumber,
   runCalculator, withLoanType, withState, yearlyTax, type CalculatorForm,
 } from '../features/calculator/model';
-import { chooseTownship, quotesEnabled, toQuoteCounty, stateCodeOf, shortCountyName, stateName, type QuoteScenario } from '../features/calculator/places';
+import { chooseTownship, floridaStandInNote, quotesEnabled, toQuoteCounty, stateCodeOf, shortCountyName, stateName, type QuoteScenario } from '../features/calculator/places';
 import { useQuotes, type QuoteStatus } from '../features/calculator/useQuotes';
 import { loadTownships } from '../features/calculator/quoteApi';
 import {
@@ -525,7 +525,9 @@ function PurchaseCalculator({ onClose, leadScenario, saveToLead }: MortgageCalcu
 
         {outsideFlorida && !viewOnly ? (
           <Text style={[styles.quoteNote, (QUOTE_NOTE[quoteStatus].warn || (quoteStatus === 'off' && result.closingCosts.formulaStatus !== 'reviewed')) && styles.quoteNoteWarn]}>
-            {QUOTE_NOTE[quoteStatus].text ?? `${result.closingCosts.formulaStatusLabel}. ${result.closingCosts.formulaStatusDetail}`}
+            {QUOTE_NOTE[quoteStatus].text
+            ? `${QUOTE_NOTE[quoteStatus].text}${floridaStandInNote(quoteStatus, form.state)}`
+            : `${result.closingCosts.formulaStatusLabel}. ${result.closingCosts.formulaStatusDetail}`}
           </Text>
         ) : null}
 

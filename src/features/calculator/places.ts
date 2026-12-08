@@ -56,6 +56,20 @@ export function stateCostNote(code: string, quotes: boolean): { text: string; to
   return { text: 'Uses Florida formulas', tone: 'warn' };
 }
 
+/**
+ * What to add to the quote note while no live quote is applied and the state has
+ * no formula of its own, so the title and tax lines on screen are Florida's.
+ * The website says the same in its closing-cost banner.
+ */
+export function floridaStandInNote(status: string, state: string): string {
+  if (getClosingCostFormulaDisclosure(state).status !== 'fallback') return '';
+  if (status === 'loading' || status === 'needs_county' || status === 'needs_township') {
+    return ' Until then, title and taxes are Florida estimates.';
+  }
+  if (status === 'unavailable') return ' Title and taxes are Florida estimates and may be well off.';
+  return '';
+}
+
 export type QuoteScenario = {
   state: string;
   county: string;
