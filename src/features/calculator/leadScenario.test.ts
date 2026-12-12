@@ -54,6 +54,27 @@ test('what the app cannot show is opened view-only instead of being rewritten', 
   assert.match(viewOnlyReasons(refinance, MARKET)[0], /Refinance/);
 });
 
+test('a scenario saved before the website added newer fields still opens for editing', (t) => {
+  freeze(t);
+  // As the website saved scenarios in mid-2026: no grant, flood insurance or property
+  // state, and the seller credit as text. Saving fills these in with what their absence meant.
+  const older = asStored(record('Conventional-blank-defaults'));
+  for (const part of [older.scenarioData, older.scenarioData.calculatorState, older.borrowerInputs]) {
+    delete part.grant;
+    delete part.annualFloodIns;
+  }
+  delete older.scenarioData.propertyState;
+  older.scenarioData.calculatorState.sellerCredit = '0';
+  assert.deepEqual(viewOnlyReasons(older, MARKET), []);
+
+  // A real grant is not an empty value: it is kept as the website saved it.
+  const funded = asStored(older);
+  funded.scenarioData.calculatorState.grant = 5000;
+  funded.borrowerInputs.grant = 5000;
+  assert.deepEqual(viewOnlyReasons(funded, MARKET), []);
+  assert.ok(keptFromWebsite(funded).includes('grant'));
+});
+
 test('changing the price keeps the buydown, income and debts, and saves the numbers shown', (t) => {
   freeze(t);
   const saved = record('Conventional-buydown-2/1');

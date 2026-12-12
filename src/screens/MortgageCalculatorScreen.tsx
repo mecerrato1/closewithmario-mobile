@@ -28,7 +28,7 @@ import {
 } from '../features/calculator/options';
 import {
   buildLeadRecord, floridaHousingRateContextFor, formFromRecord, keptFromWebsite, newLeadRecord, runLeadScenario, savedRateOf,
-  savedResult, scenarioNameFor, viewOnlyReasons,
+  roundTripDifferences, savedResult, scenarioNameFor, viewOnlyReasons,
   type SavedRecord,
 } from '../features/calculator/leadScenario';
 import { activeDpaProgramNames, formatPublicationDate, isCurrentSheet } from '../features/calculator/floridaHousingRate';
@@ -141,6 +141,12 @@ function PurchaseCalculator({ onClose, leadScenario, saveToLead }: MortgageCalcu
     [leadScenario],
   );
   const viewOnly = lockedReasons.length > 0;
+  // In development, say which saved fields keep a scenario view-only (names only, no values).
+  useEffect(() => {
+    if (__DEV__ && viewOnly && leadScenario?.existing) {
+      console.log('[view-only] fields that would change on save:', roundTripDifferences(leadScenario.existing, 0));
+    }
+  }, [viewOnly, leadScenario]);
   // For a lead: the saved record, or the blank one a new scenario would be saved as.
   // Everything else the record holds is priced into the numbers shown.
   const leadRecord: SavedRecord | null = useMemo(() => {

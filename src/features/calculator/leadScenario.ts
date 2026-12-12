@@ -267,17 +267,40 @@ export function viewOnlyReasons(record: SavedRecord, marketRate: number): string
   const scenarioData = part(record.scenarioData);
   if (!(LOAN_TYPES as string[]).includes(String(scenarioData.loanType))) return ['This loan type is edited on the website.'];
   if (!(num(scenarioData.interestRate) > 0)) return [];
+  const differences = roundTripDifferences(record, marketRate);
+  if (differences === null) return ['It could not be read. Edit it on the website.'];
+  return differences.length === 0 ? [] : ['It uses settings the app cannot show yet. Edit it on the website.'];
+}
+
+/**
+ * Where saving a scenario unchanged would not give back the record as it was:
+ * the paths of the fields that differ, never their values. Null when it cannot be read.
+ * Fields the website added later are filled in on save with their empty values,
+ * which mean what their absence meant, so they do not count.
+ */
+export function roundTripDifferences(record: SavedRecord, marketRate: number): string[] | null {
   try {
     const again = stored(buildLeadRecord({ form: formFromRecord(record), marketRate, existing: record }));
     const before = stored({ ...record });
-    const unchanged =
-      JSON.stringify(sorted(entered(again.scenarioData))) === JSON.stringify(sorted(entered(before.scenarioData)))
-      && JSON.stringify(sorted(again.borrowerInputs)) === JSON.stringify(sorted(part(before.borrowerInputs)))
-      && JSON.stringify(sorted(again.qualificationState)) === JSON.stringify(sorted(part(before.qualificationState)));
-    return unchanged ? [] : ['It uses settings the app cannot show yet. Edit it on the website.'];
+    return [
+      ...differingPaths(entered(again.scenarioData), entered(before.scenarioData), 'scenarioData'),
+      ...differingPaths(again.borrowerInputs, part(before.borrowerInputs), 'borrowerInputs'),
+      ...differingPaths(again.qualificationState, part(before.qualificationState), 'qualificationState'),
+    ];
   } catch {
-    return ['It could not be read. Edit it on the website.'];
+    return null;
   }
+}
+
+function differingPaths(a: unknown, b: unknown, path: string): string[] {
+  const isObject = (value: unknown) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+  if (isObject(a) && isObject(b)) {
+    const keys = Array.from(new Set([...Object.keys(a as Part), ...Object.keys(b as Part)])).sort();
+    return keys.flatMap((key) => differingPaths((a as Part)[key], (b as Part)[key], `${path}.${key}`));
+  }
+  // A field an older record does not have reads the same as its empty value ("" or 0),
+  // and "0" the same as 0, by the rule the save itself uses (same()).
+  return same(a, b) || JSON.stringify(sorted(a)) === JSON.stringify(sorted(b)) ? [] : [path];
 }
 
 function sorted(value: unknown): unknown {
