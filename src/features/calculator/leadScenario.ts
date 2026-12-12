@@ -24,6 +24,7 @@ import {
   type Assistance, type CalculatorForm, type CalculatorResult, type LoanType, type ProgramName, type ScenarioBase,
 } from './model';
 import { isStateCode } from './places';
+import { floridaHousingRateContext, type FloridaHousingRateRecord, type RateContext } from './floridaHousingRate';
 
 type Part = Record<string, unknown>;
 export type SavedRecord = PurchaseScenarioRecordParts;
@@ -144,8 +145,13 @@ export function buildLeadRecord(input: {
   form: CalculatorForm; marketRate: number; existing: SavedRecord; lead?: PurchaseScenarioRecordLead | null; now?: Date;
   /** The live quote in use, or null for none. Leave out to keep whatever quote the record holds. */
   quote?: ExternalStateClosingCosts | null;
+  /**
+   * The Florida Housing offering and publication date of the rate entered, or null
+   * when the rate is not one of them. Leave out to keep whatever the record holds.
+   */
+  floridaHousingRate?: FloridaHousingRateRecord | null;
 }): PurchaseScenarioRecord {
-  const { form, marketRate, existing, lead, now, quote } = input;
+  const { form, marketRate, existing, lead, now, quote, floridaHousingRate } = input;
   const saved = getPurchaseScenarioInputsFromRecord(existing);
   if (!saved) throw new Error('Only purchase scenarios can be saved from the app.');
   const base = baseOf(existing);
@@ -166,6 +172,15 @@ export function buildLeadRecord(input: {
   if (!same(calculatorState.closingCostTownship, form.township)) calculatorState.closingCostTownship = form.township;
   if (quote !== undefined && JSON.stringify(calculatorState.externalStateCosts ?? null) !== JSON.stringify(quote)) {
     calculatorState.externalStateCosts = quote;
+  }
+  // Where the website keeps it, in the website's shape: { offering, rate, publishedOn? }.
+  if (floridaHousingRate === null) delete calculatorState.floridaHousingRate;
+  else if (floridaHousingRate && JSON.stringify(calculatorState.floridaHousingRate) !== JSON.stringify(floridaHousingRate)) {
+    calculatorState.floridaHousingRate = {
+      offering: floridaHousingRate.offering,
+      rate: floridaHousingRate.rate,
+      ...(floridaHousingRate.publishedOn ? { publishedOn: floridaHousingRate.publishedOn } : {}),
+    };
   }
 
   const annualTax = yearlyTax(form);
@@ -208,6 +223,35 @@ export function buildLeadRecord(input: {
     lead,
     now,
   });
+}
+
+/**
+ * The Florida Housing offerings this screen's answers could be priced on, worked
+ * out from the DPA state the save would hold. Interest-only is set on the website.
+ */
+export function floridaHousingRateContextFor(
+  form: CalculatorForm, result: CalculatorResult, record: SavedRecord | null, scenario = '',
+): RateContext {
+  const funded = form.assistance
+    .map((item, index) => ({ item, amount: result.assistanceAmounts[index] }))
+    .filter((entry) => entry.amount > 0);
+  const cs = part(part(record?.scenarioData).calculatorState);
+  return floridaHousingRateContext({
+    scenario,
+    dpa: ownedCalculatorState(form, funded),
+    propertyState: form.state,
+    termYears: form.termYears,
+    interestOnly: cs.interestOnly === true,
+    loanType: form.loanType,
+    loanAmount: result.baseLoan,
+  });
+}
+
+/** The rate the scenario was saved with, and the Florida Housing offering it came from, as saved. */
+export function savedRateOf(record: SavedRecord | null | undefined): { rate: number | null; source: unknown } {
+  const scenarioData = part(record?.scenarioData);
+  const rate = num(scenarioData.interestRate);
+  return { rate: rate > 0 ? rate : null, source: part(scenarioData.calculatorState).floridaHousingRate };
 }
 
 const RECALCULATED = ['apr', 'financedFeeRate', 'extraMonthlyHousingPayment'];

@@ -27,9 +27,13 @@ import {
   readOptionSet, removeOption, setActiveForm, singleOption, type Computed, type OptionSet,
 } from '../features/calculator/options';
 import {
-  buildLeadRecord, formFromRecord, keptFromWebsite, newLeadRecord, runLeadScenario, savedResult, scenarioNameFor, viewOnlyReasons,
+  buildLeadRecord, floridaHousingRateContextFor, formFromRecord, keptFromWebsite, newLeadRecord, runLeadScenario, savedRateOf,
+  savedResult, scenarioNameFor, viewOnlyReasons,
   type SavedRecord,
 } from '../features/calculator/leadScenario';
+import { activeDpaProgramNames, formatPublicationDate, isCurrentSheet } from '../features/calculator/floridaHousingRate';
+import { useFloridaHousingRateCheck } from '../features/calculator/useFloridaHousingRateCheck';
+import { dpaProgramLabel } from '../lib/websiteMortgage/lib/dpaProgramLabel';
 import {
   NEW_SCENARIO, kindOfNewId, kindOfSession, sessionId, siblingOf, type LeadScenarioSession, type ScenarioKind,
 } from '../features/calculator/session';
@@ -205,9 +209,11 @@ function PurchaseCalculator({ onClose, leadScenario, saveToLead }: MortgageCalcu
     if (!leadScenario || !leadRecord || saving) return;
     setSaving(true);
     try {
+      // The Florida Housing offering and date go with the rate they priced, and only while it is the rate entered.
+      const floridaHousingRate = rateCheck.rateSource;
       const record = leadScenario.existing
-        ? buildLeadRecord({ form, marketRate: todaysRate, existing: leadScenario.existing, lead: leadScenario.lead, quote: quoteFor(activeIndex) })
-        : buildLeadRecord({ form, marketRate: todaysRate, existing: leadRecord, lead: leadScenario.lead, quote: quoteFor(activeIndex) });
+        ? buildLeadRecord({ form, marketRate: todaysRate, existing: leadScenario.existing, lead: leadScenario.lead, quote: quoteFor(activeIndex), floridaHousingRate })
+        : buildLeadRecord({ form, marketRate: todaysRate, existing: leadRecord, lead: leadScenario.lead, quote: quoteFor(activeIndex), floridaHousingRate });
       await leadScenario.onSave(record, scenarioNameFor(form, leadScenario.scenarioName));
       hapticSuccess();
       onClose();
@@ -258,6 +264,36 @@ function PurchaseCalculator({ onClose, leadScenario, saveToLead }: MortgageCalcu
   const notFinal = updating || Boolean(missing);
   const assisted = result.dpaTotalAmount > 0;
   const several = set.options.length > 1;
+
+  // A saved Florida purchase scenario with a Florida Housing program can have its
+  // rate brought up to the latest published one, without leaving the calculator.
+  const rateContext = useMemo(
+    () => floridaHousingRateContextFor(form, result, leadRecord, leadScenario ? sessionId(leadScenario) : ''),
+    [form, result, leadRecord, leadScenario],
+  );
+  const saved = useMemo(() => savedRateOf(leadScenario?.existing), [leadScenario]);
+  const rateCheck = useFloridaHousingRateCheck({
+    enabled: Boolean(leadScenario?.existing) && !viewOnly,
+    context: rateContext,
+    enteredRate: form.customRate,
+    savedRate: saved.rate,
+    savedRateSource: saved.source,
+    // On the form as it is when the rate arrives, so nothing typed meanwhile is lost.
+    applyRate: (published) => setSet((current) => setActiveForm(current, { ...activeOption(current).form, customRate: published })),
+  });
+  const checkingRate = rateCheck.inlineCheck === 'checking';
+  // The programs chosen, primary first. A view-only scenario lists what the website saved.
+  const dpaNames = viewOnly
+    ? activeDpaProgramNames((leadScenario?.existing?.scenarioData as any)?.calculatorState)
+    : form.assistance.map((item) => dpaProgramLabel(item.program));
+  const scroll = useRef<ScrollView>(null);
+  const inputsTop = useRef(0);
+  const extrasTop = useRef(0);
+  const editDpa = () => {
+    // The assistance rows are where each program is changed; with none yet, the list of programs opens.
+    if (extraRows.length === 0) return setEditing({ field: 'programs' });
+    scroll.current?.scrollTo({ y: Math.max(0, inputsTop.current + extrasTop.current - 8), animated: true });
+  };
 
   // Where the county has several townships and none can be picked for the user, the
   // list opens straight after the county, as the county list does after the state.
@@ -445,9 +481,24 @@ function PurchaseCalculator({ onClose, leadScenario, saveToLead }: MortgageCalcu
       </View>
       )}
 
-      <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
+      <ScrollView ref={scroll} style={styles.scroll} contentContainerStyle={styles.content}>
+        {dpaNames.length > 0 ? (
+          <View style={styles.dpaSummary} accessibilityLabel={`Down payment assistance: ${dpaNames.join(', then ')}`}>
+            <View style={styles.dpaSummaryHead}>
+              <Text style={styles.dpaSummaryTitle}>Down payment assistance</Text>
+              {viewOnly ? null : (
+                <TouchableOpacity onPress={editDpa} hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }} accessibilityRole="button" accessibilityLabel="Edit DPA">
+                  <Text style={styles.dpaSummaryEdit}>Edit DPA</Text>
+                </TouchableOpacity>
+              )}
+            </View>
+            {dpaNames.map((name, index) => (
+              <Text key={`${index}:${name}`} style={styles.dpaSummaryName} numberOfLines={2}>{name}</Text>
+            ))}
+          </View>
+        ) : null}
         {/* A view-only scenario can be read and scrolled, not changed. */}
-        <View style={styles.inputs} pointerEvents={viewOnly ? 'none' : 'auto'}>
+        <View style={styles.inputs} pointerEvents={viewOnly ? 'none' : 'auto'} onLayout={(event) => { inputsTop.current = event.nativeEvent.layout.y; }}>
         <Segmented
           options={LOAN_TYPES.map((value) => ({ value, label: LOAN_LABEL[value] }))}
           value={form.loanType}
@@ -495,6 +546,27 @@ function PurchaseCalculator({ onClose, leadScenario, saveToLead }: MortgageCalcu
             value={loadingRates && form.customRate == null ? 'Loading…' : `${rate.toFixed(3)}%`}
             onPress={() => setEditing({ field: 'rate' })}
           />
+          {rateCheck.visible ? (
+            <View style={styles.rateCheck} accessibilityLiveRegion="polite">
+              <Text style={styles.rateCheckText}>
+                {rateCheck.publishedOn ? `Dated ${formatPublicationDate(rateCheck.publishedOn)}` : 'Rate undated'}
+              </Text>
+              {rateCheck.canCheck && rateCheck.inlineCheck !== 'choose' ? (
+                <TouchableOpacity
+                  onPress={rateCheck.check}
+                  disabled={checkingRate}
+                  hitSlop={{ top: 12, bottom: 12, left: 8, right: 8 }}
+                  accessibilityRole="button"
+                  accessibilityLabel={checkingRate ? 'Checking Florida Housing rates' : 'Check Florida Housing rates'}
+                  accessibilityState={{ disabled: checkingRate, busy: checkingRate }}
+                >
+                  <Text style={[styles.rateCheckLink, checkingRate && styles.rateCheckBusy]}>{checkingRate ? 'Checking…' : 'Check rates'}</Text>
+                </TouchableOpacity>
+              ) : null}
+              {rateCheck.inlineCheck === 'unavailable' ? <Text style={styles.rateCheckStatus}>Rates unavailable</Text> : null}
+              {rateCheck.inlineCheck === 'older' ? <Text style={styles.rateCheckStatus}>Saved rate is newer</Text> : null}
+            </View>
+          ) : null}
           <Row label="Term · Credit" value={`${form.termYears} yr · ${form.creditBand}`} onPress={() => setEditing({ field: 'loan' })} />
           <Row label="State" value={stateName(form.state)} onPress={() => setEditing({ field: 'state' })} />
           <Row
@@ -532,7 +604,7 @@ function PurchaseCalculator({ onClose, leadScenario, saveToLead }: MortgageCalcu
         ) : null}
 
         {extraRows.length > 0 ? (
-          <View style={styles.card}>
+          <View style={styles.card} onLayout={(event) => { extrasTop.current = event.nativeEvent.layout.y; }}>
             {extraRows.map((row, i) => (
               <Row key={row.key} first={i === 0} label={row.label} value={row.value} onPress={() => setEditing(row.edit)} />
             ))}
@@ -674,6 +746,39 @@ function PurchaseCalculator({ onClose, leadScenario, saveToLead }: MortgageCalcu
               </TouchableOpacity>
             ) : null}
           </ScrollView>
+        </Sheet>
+      ) : null}
+      {rateCheck.choices.length > 0 && rateCheck.sheet && !editing ? (
+        <Sheet title="Florida Housing rate" action="Cancel" onClose={rateCheck.dismissChoice}>
+          <Text style={styles.rateChoiceIntro}>
+            {rateCheck.programLabel} · published {formatPublicationDate(rateCheck.sheet.publishedOn)}. More than one offering could apply. Choose the one for this loan.
+          </Text>
+          <ScrollView>
+            {rateCheck.choices.map((choice) => (
+              <TouchableOpacity
+                key={choice.value}
+                style={styles.optionRow}
+                disabled={choice.disabled}
+                onPress={() => rateCheck.choose(choice.value)}
+                accessibilityRole="button"
+                accessibilityState={{ disabled: choice.disabled }}
+                accessibilityLabel={`${choice.label}, ${choice.rate === null ? 'unavailable' : `${choice.rate.toFixed(3)} percent`}`}
+              >
+                <View style={styles.optionRowText}>
+                  <Text style={[styles.optionRowName, choice.disabled && styles.optionOff]}>{choice.product}</Text>
+                  {choice.tiers ? <Text style={styles.optionRowNumbers}>{choice.tiers}</Text> : null}
+                </View>
+                <Text style={[styles.rateChoiceRate, choice.disabled && styles.optionOff]}>
+                  {choice.rate === null ? 'Unavailable' : `${choice.rate.toFixed(3)}%`}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </ScrollView>
+          <Text style={styles.rateChoiceNote}>
+            {isCurrentSheet(rateCheck.sheet)
+              ? 'Confirm the rate in eHPortal before locking.'
+              : 'Latest posted rates, for estimates. Confirm the current rate in eHPortal before locking.'}
+          </Text>
         </Sheet>
       ) : null}
       {showSiblings && leadScenario ? (
@@ -831,5 +936,18 @@ const styles = StyleSheet.create({
   disclaimer: { fontSize: 11, color: MUTED, textAlign: 'center' },
   quoteNote: { fontSize: 12, color: MUTED, paddingHorizontal: 6, marginTop: -4 },
   quoteNoteWarn: { color: '#92400E' },
+  rateCheck: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 12, rowGap: 2, paddingHorizontal: 14, marginTop: -8, paddingBottom: 9 },
+  rateCheckText: { fontSize: 12, color: MUTED },
+  rateCheckLink: { fontSize: 12, fontWeight: '700', color: BLUE },
+  rateCheckBusy: { color: MUTED },
+  rateCheckStatus: { fontSize: 12, color: '#92400E' },
+  rateChoiceIntro: { fontSize: 13, lineHeight: 18, color: MUTED, marginBottom: 4 },
+  rateChoiceRate: { fontSize: 16, fontWeight: '800', color: INK },
+  rateChoiceNote: { fontSize: 12, color: MUTED, marginTop: 10 },
+  dpaSummary: { backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: LINE, borderRadius: 16, paddingHorizontal: 14, paddingVertical: 10, gap: 3 },
+  dpaSummaryHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
+  dpaSummaryTitle: { fontSize: 12, fontWeight: '600', color: MUTED },
+  dpaSummaryEdit: { fontSize: 13, fontWeight: '700', color: BLUE },
+  dpaSummaryName: { fontSize: 15, fontWeight: '700', color: INK },
   footer: { flexDirection: 'row', gap: 10, paddingHorizontal: 14, paddingVertical: 9, backgroundColor: '#FFFFFF', borderTopWidth: 1, borderTopColor: LINE },
 });

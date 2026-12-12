@@ -9,13 +9,23 @@
 //
 //   node scripts/sync-website-mortgage.mjs <path to the website checkout> WORKTREE
 //
+// To bring over only some files without replacing the rest of the copy (when
+// src/lib/websiteMortgage has work in progress), name them after the ref:
+//
+//   node scripts/sync-website-mortgage.mjs ../marios-personal origin/main src/lib/mortgage/floridaHousingRates.ts
+//
+// The named files are copied, with any file they import that the copy does not
+// have yet. Files already in the copy are left as they are, and SOURCE.md gets a
+// line saying what was copied from where. Add the files to ENTRIES as well, so
+// the next full sync keeps them.
+//
 // The only edit made is dropping ".js" from relative imports, which Metro
 // cannot resolve to ".ts" files.
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, posix } from 'node:path';
 
-const [repo = '../marios-personal', ref = 'origin/main'] = process.argv.slice(2);
+const [repo = '../marios-personal', ref = 'origin/main', ...only] = process.argv.slice(2);
 const git = (...args) => execFileSync('git', ['-C', repo, ...args], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
 const OUT = 'src/lib/websiteMortgage';
 const worktree = ref === 'WORKTREE';
@@ -23,6 +33,9 @@ const ENTRIES = [
   'src/lib/mortgage/computeScenario.ts',
   'src/lib/mortgage/scenarioRecord.ts',
   'src/lib/mortgage/quickScenarioValues.ts',
+  // Florida Housing published rates on a saved scenario, and DPA program names as the website shows them.
+  'src/lib/mortgage/floridaHousingRates.ts',
+  'src/lib/dpaProgramLabel.ts',
   'src/lib/mortgage/refinanceRecord.ts',
   'src/lib/mortgage/secondLienRecord.ts',
   'src/lib/mortgage/secondLienScenario.ts',
@@ -56,27 +69,48 @@ function add(path) {
   }
 }
 
+const outPath = (path) => join(OUT, path.replace(/^src\//, ''));
+const copyOf = (source) => source.replace(/((?:from|import)\s+['"]\.[^'"]*?)\.js(['"])/g, '$1$2');
+const version = worktree
+  ? `an UNMERGED website checkout (branch ${git('rev-parse', '--abbrev-ref', 'HEAD').trim()}, based on commit ${git('rev-parse', 'HEAD').trim()})`
+  : `commit ${git('rev-parse', ref).trim()} (${git('log', '-1', '--format=%cs', ref).trim()})`;
+
+if (only.length > 0) {
+  for (const entry of only) add(entry);
+  const copied = [];
+  for (const [path, source] of files) {
+    const out = outPath(path);
+    if (!only.includes(path) && existsSync(out)) {
+      if (readFileSync(out, 'utf8') !== copyOf(source)) console.warn(`Left as it is, though the website's differs: ${out}`);
+      continue;
+    }
+    mkdirSync(dirname(out), { recursive: true });
+    writeFileSync(out, copyOf(source));
+    copied.push(path.replace(/^src\//, ''));
+  }
+  const sourceNote = join(OUT, 'SOURCE.md');
+  writeFileSync(sourceNote, `${readFileSync(sourceNote, 'utf8').trimEnd()}\n\nAlso copied on their own from ${version}:\n${copied.map((path) => `- ${path}`).join('\n')}\n`);
+  console.log(`Copied ${copied.length} files into ${OUT}: ${copied.join(', ')}`);
+  process.exit(0);
+}
+
 for (const entry of [...ENTRIES, ...TEST_DATA]) add(entry);
 
 rmSync(OUT, { recursive: true, force: true });
 for (const [path, source] of files) {
-  const out = join(OUT, path.replace(/^src\//, ''));
+  const out = outPath(path);
   mkdirSync(dirname(out), { recursive: true });
-  writeFileSync(out, source.replace(/((?:from|import)\s+['"]\.[^'"]*?)\.js(['"])/g, '$1$2'));
+  writeFileSync(out, copyOf(source));
 }
 writeFileSync(join(OUT, 'SOURCE.md'), [
   '# Website mortgage math (copied, do not edit)',
   '',
   ...(worktree
     ? [
-        `Copied from an UNMERGED website checkout (branch ${git('rev-parse', '--abbrev-ref', 'HEAD').trim()},`,
-        `based on commit ${git('rev-parse', 'HEAD').trim()}) by scripts/sync-website-mortgage.mjs.`,
+        `Copied from ${version} by scripts/sync-website-mortgage.mjs.`,
         'Sync again from origin/main once that branch is merged, and before any build.',
       ]
-    : [
-        `Copied from the website repository at commit ${git('rev-parse', ref).trim()}`,
-        `(${git('log', '-1', '--format=%cs', ref).trim()}) by scripts/sync-website-mortgage.mjs.`,
-      ]),
+    : [`Copied from the website repository at ${version} by scripts/sync-website-mortgage.mjs.`]),
   '',
 ].join('\n'));
 console.log(`Copied ${files.size} files into ${OUT}`);
