@@ -42,6 +42,7 @@ import RefinanceScenarioScreen from './RefinanceScenarioScreen';
 import SecondLienScenarioScreen from './SecondLienScenarioScreen';
 import { SaveToLead } from '../features/calculator/SaveToLead';
 import { OpenFromLead } from '../features/calculator/OpenFromLead';
+import { IncomeLimitsScreen } from '../features/incomeLimits/IncomeLimitsScreen';
 import { leadNameOf } from '../features/calculator/LeadSearchList';
 import { saveLeadScenario } from '../features/calculator/leadScenarioApi';
 import type { CrmLeadScope, CrmLeadSource } from '../features/leads/crmLeadApi';
@@ -91,6 +92,7 @@ function PurchaseCalculator({ onClose, leadScenario, saveToLead }: MortgageCalcu
   const [showOptions, setShowOptions] = useState(false);
   const [showSaveToLead, setShowSaveToLead] = useState(false);
   const [showOpenFromLead, setShowOpenFromLead] = useState(false);
+  const [showIncomeLimits, setShowIncomeLimits] = useState(false);
   const [showSiblings, setShowSiblings] = useState(false);
   // A lead's saved scenario opened from this tab, edited in its own full screen.
   const [fromLead, setFromLead] = useState<LeadScenarioSession | null>(null);
@@ -751,9 +753,25 @@ function PurchaseCalculator({ onClose, leadScenario, saveToLead }: MortgageCalcu
                 </View>
               </TouchableOpacity>
             ) : null}
+            {/* PROVISIONAL entry point, until the way in is chosen. */}
+            <TouchableOpacity
+              style={styles.optionRow}
+              onPress={() => {
+                setShowOptions(false);
+                setTimeout(() => setShowIncomeLimits(true), 400);
+              }}
+              accessibilityRole="button"
+            >
+              <Ionicons name="cash-outline" size={22} color={BLUE} />
+              <View style={styles.optionRowText}>
+                <Text style={[styles.optionRowName, styles.optionAdd]}>Income limits</Text>
+                <Text style={styles.optionRowNumbers}>HUD and DPA program limits by county</Text>
+              </View>
+            </TouchableOpacity>
           </ScrollView>
         </Sheet>
       ) : null}
+      {showIncomeLimits ? <IncomeLimitsScreen onClose={() => setShowIncomeLimits(false)} /> : null}
       {rateCheck.choices.length > 0 && rateCheck.sheet && !editing ? (
         <Sheet title="Florida Housing rate" action="Cancel" onClose={rateCheck.dismissChoice}>
           <Text style={styles.rateChoiceIntro}>

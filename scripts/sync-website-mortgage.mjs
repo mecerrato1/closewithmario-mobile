@@ -29,6 +29,7 @@ const [repo = '../marios-personal', ref = 'origin/main', ...only] = process.argv
 const git = (...args) => execFileSync('git', ['-C', repo, ...args], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
 const OUT = 'src/lib/websiteMortgage';
 const worktree = ref === 'WORKTREE';
+const CATALOG = 'public/down-payment-assistance.data.json';
 const ENTRIES = [
   'src/lib/mortgage/computeScenario.ts',
   'src/lib/mortgage/scenarioRecord.ts',
@@ -42,6 +43,13 @@ const ENTRIES = [
   'src/lib/mortgage/scenarioKind.ts',
   'src/lib/closing-costs/refinanceQuote.ts',
   'src/data/broward-hpa.json',
+  // Income Limits tool: county matching, program grouping and the HUD tier math.
+  'src/dpa/finder/incomeToolPrograms.ts',
+  'src/dpa/finder/incomeLimit.ts',
+  'src/dpa/finder/catalog.ts',
+  'src/lib/hudIncomeLimits.ts',
+  'src/data/floridaCountyGeographies.ts',
+  'src/dpa/programCaps.ts',
 ];
 const TEST_DATA = [
   'src/lib/mortgage/scenarioGoldenCases.fixture.ts',
@@ -50,11 +58,13 @@ const TEST_DATA = [
   'src/lib/mortgage/__fixtures__/scenario-record-golden.json',
   'src/lib/mortgage/refinanceSecondLienGoldenCases.fixture.ts',
   'src/lib/mortgage/__fixtures__/refinance-second-lien-record-golden.json',
+  // The published DPA catalog, for the Income Limits tests. The app itself fetches the live file.
+  CATALOG,
 ];
 const exists = (path) => (worktree ? existsSync(join(repo, path)) : tracked.has(path));
 const read = (path) => (worktree ? readFileSync(join(repo, path), 'utf8') : git('show', `${ref}:${path}`));
 
-const tracked = worktree ? new Set() : new Set(git('ls-tree', '-r', '--name-only', ref, 'src').split('\n'));
+const tracked = worktree ? new Set() : new Set(git('ls-tree', '-r', '--name-only', ref, 'src', CATALOG).split('\n'));
 const files = new Map();
 
 function add(path) {

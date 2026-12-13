@@ -9,6 +9,7 @@ import { CallQueueRow } from './src/features/today/CallQueueRow';
 import { TodayCallsScreen } from './src/features/today/TodayCallsScreen';
 import { useCallQueue } from './src/features/today/useCallQueue';
 import { GioScreen } from './src/features/gio/GioScreen';
+import { IncomeLimitsScreen } from './src/features/incomeLimits/IncomeLimitsScreen';
 import { useGio } from './src/features/gio/useGio';
 import { GIO } from './src/features/gio/gioImages';
 import { useAiConsent } from './src/features/ai/useAiConsent';
@@ -458,6 +459,7 @@ function LeadsScreen({ onSignOut, session, notificationLead, onNotificationHandl
   };
   const gio = useGio(session?.user?.id, session?.user?.email, usesCallQueue);
   const [showGio, setShowGio] = useState(false);
+  const [showIncomeLimits, setShowIncomeLimits] = useState(false);
   const { requestAiConsent, aiConsentModal } = useAiConsent(session?.user?.id);
   // Gio sends what is typed to OpenAI, so it opens only after the one-time AI permission.
   const openGio = async () => {
@@ -1878,6 +1880,7 @@ function LeadsScreen({ onSignOut, session, notificationLead, onNotificationHandl
 
     return (
       <View style={[styles.container, { backgroundColor: colors.background }]}>
+        {showIncomeLimits ? <IncomeLimitsScreen onClose={() => setShowIncomeLimits(false)} /> : null}
         {/* Profile Menu Modal */}
         <Modal
           visible={showProfileMenu}
@@ -1969,6 +1972,20 @@ function LeadsScreen({ onSignOut, session, notificationLead, onNotificationHandl
                 <Text style={[styles.profileMenuText, { color: colors.textPrimary }]}>Ask Gio</Text>
               </TouchableOpacity>
             ) : null}
+
+              <TouchableOpacity accessibilityRole="button"
+                style={styles.profileMenuItem}
+                onPress={() => {
+                  setShowProfileMenu(false);
+                  // The menu finishes closing before the tool slides up.
+                  setTimeout(() => setShowIncomeLimits(true), 300);
+                }}
+              >
+                <View style={styles.profileMenuIconContainer}>
+                  <Ionicons name="cash-outline" size={20} color={brand.colors.accent} />
+                </View>
+                <Text style={[styles.profileMenuText, { color: colors.textPrimary }]}>Income Limits</Text>
+              </TouchableOpacity>
 
               <TouchableOpacity accessibilityRole="button"
                 style={styles.profileMenuItem}
