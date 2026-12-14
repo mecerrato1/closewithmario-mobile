@@ -38,7 +38,6 @@ import { Text, TextInput } from '../components/AppText';
 import { StatusBar } from 'expo-status-bar';
 import { senderNames } from '../features/leads/senderName';
 import { submittedAtLabel } from '../features/leads/submittedAt';
-import { openingTab } from '../features/leads/openingTab';
 import { LeadDetailHeader } from '../features/leads/LeadDetailHeader';
 import { StatusSheet } from '../features/leads/StatusSheet';
 import { NurtureReasonSheet } from '../features/leads/NurtureReasonSheet';
@@ -2591,7 +2590,7 @@ export function LeadDetailView({
   const { colors, isDark } = useThemeColors();
   const { width: windowWidth } = useWindowDimensions();
   const isMobileSectionCollapseEnabled = Platform.OS === 'ios' || Platform.OS === 'android';
-  const [activeDetailTab, setActiveDetailTab] = useState<'activity' | 'info' | 'messages' | 'dm'>('activity');
+  const [activeDetailTab, setActiveDetailTab] = useState<'activity' | 'info' | 'messages' | 'dm'>('info');
   // The header shrinks once you scroll into the lead.
   const [headerScrolled, setHeaderScrolled] = useState(false);
   const [openActivityIds, setOpenActivityIds] = useState<ReadonlySet<string>>(new Set());
@@ -5233,14 +5232,14 @@ export function LeadDetailView({
   })();
 
   // Each newly opened lead starts on its default tab unless a notification targets one.
-  // A lead not reached yet opens on Info, for the first call; others on Activity.
+  // Every lead opens on Info, unless a notification asked for its messages.
   // Tracked by id so clearing the notification target, or a status change, does not switch tabs.
   const tabbedLeadIdRef = useRef<string | null>(null);
   useEffect(() => {
     if (!record || tabbedLeadIdRef.current === record.id) return;
     tabbedLeadIdRef.current = record.id;
     if (!initialDetailTab) {
-      setActiveDetailTab(openingTab(record.status));
+      setActiveDetailTab('info');
     }
     setHeaderScrolled(false);
     setOpenActivityIds(new Set());
