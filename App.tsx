@@ -86,6 +86,7 @@ import {
   registerForPushNotifications,
 } from './src/lib/notifications';
 import { runSignOut } from './src/features/session/signOutCleanup';
+import { shouldRegisterPushOnAuthEvent } from './src/features/session/pushRegistration';
 import { styles } from './src/styles/appStyles';
 import { sheetBottom } from './src/lib/screenTop';
 import { useThemeColors } from './src/styles/theme';
@@ -3843,8 +3844,9 @@ function RootApp() {
     } = supabase.auth.onAuthStateChange((event, newSession) => {
       if (cancelled) return;
       adoptSession(newSession);
-      // Token refreshes and the initial event must not re-register the device.
-      if (event === 'SIGNED_IN' && newSession?.user?.id) {
+      // Save the device after sign-in, and again once the two-step code is verified
+      // (the database refuses it until then). Token refreshes never re-register it.
+      if (shouldRegisterPushOnAuthEvent(event) && newSession?.user?.id) {
         registerForPushNotifications(newSession.user.id);
       }
     });
